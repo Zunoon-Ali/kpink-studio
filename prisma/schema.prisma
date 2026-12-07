@@ -103,12 +103,12 @@ model SiteSettings {
   tagline          String   @default("Made with Love, Gifted with Meaning.")
   logoUrl          String?
   faviconUrl       String?
-  primaryColor     String   @default("#D3A6A0")
-  softPinkColor    String   @default("#F2E3DD")
-  backgroundColor  String   @default("#FAF7F1")
-  creamColor       String   @default("#F2EDE3")
-  textColor        String   @default("#302927")
-  accentColor      String   @default("#784D4B")
+  primaryColor     String   @default("#B18B68")
+  softPinkColor    String   @default("#F1E8E2")
+  backgroundColor  String   @default("#FAF8F3")
+  creamColor       String   @default("#F0EEE7")
+  textColor        String   @default("#2E2B27")
+  accentColor      String   @default("#655248")
   headingFont      String   @default("Playfair Display")
   bodyFont         String   @default("Plus Jakarta Sans")
   contactEmail     String   @default("hello@kpinkstudio.com")
