@@ -1,11 +1,18 @@
+import { Suspense } from "react";
+import { io } from "next/cache";
 import { prisma } from "@/lib/db/prisma";
+import { RouteFallback } from "@/components/RouteFallback";
 
 export const instant = false;
 
-export default async function AdminOrdersPage() {
+export default function AdminOrdersPage() {
+  return <Suspense fallback={<RouteFallback />}><OrdersContent /></Suspense>;
+}
+
+async function OrdersContent() {
+  await io();
   const orders = await prisma.order
-    .findMany({ include: { items: true }, orderBy: { createdAt: "desc" } })
-    .catch(() => []);
+    .findMany({ include: { items: true }, orderBy: { createdAt: "desc" } });
 
   return (
     <div className="admin-page">

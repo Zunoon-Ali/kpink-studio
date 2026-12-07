@@ -2,7 +2,7 @@ import type { SiteSettings } from "@prisma/client";
 import type { IBrandingService } from "@/contracts/services";
 import { prisma } from "@/lib/db/prisma";
 import { recordAuditLog } from "@/lib/security/audit";
-import { cacheLife, cacheTag, revalidateTag } from "next/cache";
+import { cacheLife, cacheTag, io, revalidateTag } from "next/cache";
 
 export function defaultSiteSettings(): SiteSettings {
   return {
@@ -36,26 +36,23 @@ export function defaultSiteSettings(): SiteSettings {
   };
 }
 
-async function getSiteSettings(): Promise<SiteSettings> {
+async function getCachedSiteSettings(): Promise<SiteSettings> {
   "use cache";
   cacheLife("max");
   cacheTag("site-settings");
 
-  if (
-    !process.env.DATABASE_URL ||
-    process.env.DATABASE_URL.includes("ep-example.us-east-2.aws.neon.tech")
-  ) {
+  if (!process.env.DATABASE_URL) {
     return defaultSiteSettings();
   }
-  try {
-    const existing = await prisma.siteSettings.findUnique({
-      where: { id: "default" },
-    });
-    if (existing) return existing;
-    return defaultSiteSettings();
-  } catch {
-    return defaultSiteSettings();
-  }
+  const existing = await prisma.siteSettings.findUnique({
+    where: { id: "default" },
+  });
+  return existing ?? defaultSiteSettings();
+}
+
+async function getSiteSettings(): Promise<SiteSettings> {
+  await io();
+  return getCachedSiteSettings();
 }
 
 export const brandingService: IBrandingService = {

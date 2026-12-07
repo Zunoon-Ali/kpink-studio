@@ -1,39 +1,24 @@
-import { brandingService } from "@/services/branding.service";
-import { StorefrontHeader } from "@/components/layout/StorefrontHeader";
-import { StorefrontFooter } from "@/components/layout/StorefrontFooter";
-import { ChatbotWidget } from "@/components/chatbot/ChatbotWidget";
-import { StoreStructuredData } from "@/components/seo/StoreStructuredData";
+import { AnnouncementMarquee } from "@/components/layout/AnnouncementMarquee";
+import { Navbar } from "@/components/layout/Navbar";
+import { CustomCursor } from "@/components/layout/CustomCursor";
+import { PageLoader } from "@/components/layout/PageLoader";
+import { CartDrawer } from "@/components/layout/CartDrawer";
+import { Footer } from "@/components/layout/Footer";
 
-export default async function StorefrontLayout({
+export default function StorefrontLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const settings = await brandingService.getSettings();
-
   return (
-    <div className="flex min-h-screen flex-col">
-      <StoreStructuredData
-        brandName={settings.brandName}
-        description={settings.brandStory}
-        contactEmail={settings.contactEmail}
-        logoUrl={settings.logoUrl}
-      />
-      <StorefrontHeader
-        brandName={settings.brandName}
-        announcementText={settings.announcementText}
-        announcementLink={settings.announcementLink}
-      />
-      <main className="flex-1">{children}</main>
-      <StorefrontFooter
-        brandName={settings.brandName}
-        tagline={settings.tagline}
-        locationText={settings.locationText}
-        footerText={settings.footerText}
-      />
-      {settings.chatbotEnabled && (
-        <ChatbotWidget welcomeMessage={settings.chatbotWelcome} />
-      )}
+    <div className="flex min-h-screen flex-col bg-[var(--cream)] text-[var(--dark-brown)]">
+      <PageLoader />
+      <CustomCursor />
+      <AnnouncementMarquee />
+      <Navbar />
+      <main className="flex-1 pt-20">{children}</main>
+      <Footer />
+      <CartDrawer />
     </div>
   );
 }

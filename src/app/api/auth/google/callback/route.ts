@@ -71,7 +71,7 @@ export async function GET(req: Request) {
 
     const challenge = await issueEmailMfa(user.id, email);
     const response = NextResponse.redirect(new URL("/login/verify", origin));
-    setMfaCookie(response, challenge);
+    setMfaCookie(response, challenge, "google");
     for (const name of COOKIE_NAMES) response.cookies.set(name, "", { path: "/api/auth/google", maxAge: 0 });
     return response;
   } catch {

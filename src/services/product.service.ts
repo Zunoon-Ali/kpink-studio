@@ -11,8 +11,7 @@ const PUBLIC_STATUSES: ProductStatus[] = [
 
 export const productService: IProductService = {
   async listPublic(filters) {
-    try {
-      return await prisma.product.findMany({
+    return prisma.product.findMany({
         where: {
           status: filters?.status
             ? filters.status
@@ -51,9 +50,6 @@ export const productService: IProductService = {
         orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
         ...(filters?.featured ? { take: 6 } : {}),
       });
-    } catch {
-      return [];
-    }
   },
 
   async listPublicPage(filters) {
@@ -80,7 +76,6 @@ export const productService: IProductService = {
         ? [{ salePrice: { sort: "desc" as const, nulls: "last" as const } }, { basePrice: "desc" as const }]
         : [{ isFeatured: "desc" as const }, { createdAt: "desc" as const }];
 
-    try {
       const [products, total] = await Promise.all([
         prisma.product.findMany({
           where,
@@ -96,14 +91,10 @@ export const productService: IProductService = {
         prisma.product.count({ where }),
       ]);
       return { products, total, page, pageSize };
-    } catch {
-      return { products: [], total: 0, page, pageSize };
-    }
   },
 
   async getBySlug(slug: string): Promise<ProductDetail | null> {
-    try {
-      return await prisma.product.findUnique({
+    return prisma.product.findUnique({
         where: { slug },
         include: {
           images: { orderBy: { sortOrder: "asc" } },
@@ -113,8 +104,5 @@ export const productService: IProductService = {
           reviews: { where: { isApproved: true }, orderBy: { createdAt: "desc" } },
         },
       });
-    } catch {
-      return null;
-    }
   },
 };

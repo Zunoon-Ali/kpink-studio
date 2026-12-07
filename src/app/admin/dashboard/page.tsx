@@ -1,9 +1,17 @@
+import { Suspense } from "react";
+import { io } from "next/cache";
 import { prisma } from "@/lib/db/prisma";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import { RouteFallback } from "@/components/RouteFallback";
 
 export const instant = false;
 
-export default async function AdminDashboardPage() {
+export default function AdminDashboardPage() {
+  return <Suspense fallback={<RouteFallback />}><DashboardContent /></Suspense>;
+}
+
+async function DashboardContent() {
+  await io();
   const [
     totalOrders,
     pendingOrders,
@@ -13,20 +21,17 @@ export default async function AdminDashboardPage() {
     revenueAgg,
     recentOrders,
   ] = await Promise.all([
-    prisma.order.count().catch(() => 0),
-    prisma.order.count({ where: { orderStatus: "PENDING" } }).catch(() => 0),
-    prisma.order.count({ where: { orderStatus: "DELIVERED" } }).catch(() => 0),
-    prisma.product.count().catch(() => 0),
-    prisma.product.count({ where: { status: "PUBLISHED" } }).catch(() => 0),
+    prisma.order.count(),
+    prisma.order.count({ where: { orderStatus: "PENDING" } }),
+    prisma.order.count({ where: { orderStatus: "DELIVERED" } }),
+    prisma.product.count(),
+    prisma.product.count({ where: { status: "PUBLISHED" } }),
     prisma.order
       .aggregate({
         _sum: { total: true },
         where: { orderStatus: { not: "CANCELLED" } },
-      })
-      .catch(() => ({ _sum: { total: 0 } })),
-    prisma.order
-      .findMany({ orderBy: { createdAt: "desc" }, take: 5 })
-      .catch(() => []),
+      }),
+    prisma.order.findMany({ orderBy: { createdAt: "desc" }, take: 5 }),
   ]);
 
   const metrics = [

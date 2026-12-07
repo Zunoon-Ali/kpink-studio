@@ -28,8 +28,7 @@ async function CollectionsContent() {
       where: { isActive: true },
       orderBy: { sortOrder: "asc" },
       include: { _count: { select: { products: true } } },
-    })
-    .catch(() => []);
+    });
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">

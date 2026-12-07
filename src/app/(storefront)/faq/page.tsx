@@ -37,8 +37,7 @@ export default function FaqPage() {
 async function FaqContent() {
   await io();
   const dbFaqs = await prisma.faq
-    .findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } })
-    .catch(() => []);
+    .findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } });
   const faqs = dbFaqs.length > 0 ? dbFaqs : DEFAULT_FAQS;
 
   return (

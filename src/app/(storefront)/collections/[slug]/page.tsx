@@ -18,7 +18,7 @@ type CollectionDetailPageProps = {
 export async function generateMetadata({ params }: CollectionDetailPageProps): Promise<Metadata> {
   await io();
   const { slug } = await params;
-  const collection = await prisma.collection.findFirst({ where: { slug, isActive: true } }).catch(() => null);
+  const collection = await prisma.collection.findFirst({ where: { slug, isActive: true } });
   if (!collection) return { title: "Collection not found", robots: { index: false, follow: false } };
 
   const description = metaDescription(collection.description || `Explore ${collection.name}, a thoughtful handmade gift collection from K Pink Studio.`);
@@ -54,7 +54,7 @@ async function CollectionDetailContent({
   const { slug } = await params;
   const collection = await prisma.collection
     .findFirst({ where: { slug, isActive: true } })
-    .catch(() => null);
+    ;
 
   if (!collection || !collection.isActive) notFound();
 

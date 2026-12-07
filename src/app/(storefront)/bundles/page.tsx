@@ -26,8 +26,7 @@ async function BundlesContent() {
     .findMany({
       where: { isActive: true },
       include: { items: { include: { product: true } } },
-    })
-    .catch(() => []);
+    });
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">

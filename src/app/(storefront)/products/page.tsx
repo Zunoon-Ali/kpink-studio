@@ -39,7 +39,7 @@ async function ProductsPageContent({ searchParams }: ProductsPageProps) {
   const page = Number.isFinite(requestedPage) && requestedPage > 0 ? Math.min(requestedPage, 10000) : 1;
   const [{ products, total, pageSize }, categories] = await Promise.all([
     productService.listPublicPage({ search: q, categorySlug: category, sort, page, pageSize: 12 }),
-    prisma.category.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" }, select: { name: true, slug: true } }).catch(() => []),
+    prisma.category.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" }, select: { name: true, slug: true } }),
   ]);
   const pages = Math.max(Math.ceil(total / pageSize), 1);
   const currentPage = Math.min(page, pages);

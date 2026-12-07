@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { prisma } from "@/lib/db/prisma";
 
 const MFA_COOKIE = "kpink_login_mfa";
+const MFA_METHOD_COOKIE = "kpink_login_method";
 const MFA_TTL_SECONDS = 5 * 60;
 
 function authSecret(): string {
@@ -20,8 +21,15 @@ function hashCode(token: string, code: string): string {
   return createHmac("sha256", authSecret()).update(`${token}:${code}`).digest("hex");
 }
 
-export function setMfaCookie(response: import("next/server").NextResponse, token: string) {
+export function setMfaCookie(response: import("next/server").NextResponse, token: string, method: "password" | "google" = "password") {
   response.cookies.set(MFA_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/api/auth",
+    maxAge: MFA_TTL_SECONDS,
+  });
+  response.cookies.set(MFA_METHOD_COOKIE, method, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -38,9 +46,20 @@ export function clearMfaCookie(response: import("next/server").NextResponse) {
     path: "/api/auth",
     maxAge: 0,
   });
+  response.cookies.set(MFA_METHOD_COOKIE, "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/api/auth",
+    maxAge: 0,
+  });
 }
 
-async function sendCode(email: string, code: string) {
+export async function getMfaLoginMethod(): Promise<"password" | "google"> {
+  return (await cookies()).get(MFA_METHOD_COOKIE)?.value === "google" ? "google" : "password";
+}
+
+function createMailer() {
   const host = process.env.SMTP_HOST;
   const user = process.env.SMTP_USER;
   const password = process.env.SMTP_PASSWORD;
@@ -55,13 +74,40 @@ async function sendCode(email: string, code: string) {
     secure: process.env.SMTP_SECURE === "true" || port === 465,
     auth: { user, pass: password },
   });
+  return { transporter, from: process.env.SMTP_FROM || user };
+}
+
+async function sendCode(email: string, code: string) {
+  if (
+    process.env.NODE_ENV !== "production" &&
+    (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASSWORD)
+  ) {
+    console.info(`[DEV MFA] Sign-in code for ${email}: ${code}`);
+    return;
+  }
+  const { transporter, from } = createMailer();
   try {
     await transporter.sendMail({
-      from: process.env.SMTP_FROM || user,
+      from,
       to: email,
       subject: "Your K Pink Studio sign-in code",
       text: `Your sign-in code is ${code}. It expires in five minutes. If you did not request this, ignore this email.`,
       html: `<div style="font-family:Arial,sans-serif;color:#302927"><p>Your K Pink Studio sign-in code:</p><p style="font-size:28px;font-weight:700;letter-spacing:8px">${code}</p><p>This code expires in five minutes. If you did not request it, ignore this email.</p></div>`,
+    });
+  } finally {
+    transporter.close();
+  }
+}
+
+export async function sendPasswordResetEmail(email: string, resetUrl: string) {
+  const { transporter, from } = createMailer();
+  try {
+    await transporter.sendMail({
+      from,
+      to: email,
+      subject: "Reset your K Pink Studio admin password",
+      text: `Use this one-time link to reset your admin password. It expires in 15 minutes: ${resetUrl}\n\nIf you did not request this, ignore this email.`,
+      html: `<div style="font-family:Arial,sans-serif;color:#302927"><p>We received a request to reset your K Pink Studio admin password.</p><p><a href="${resetUrl}">Reset your password</a></p><p>This one-time link expires in 15 minutes. If you did not request this, ignore this email.</p></div>`,
     });
   } finally {
     transporter.close();

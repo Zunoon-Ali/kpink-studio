@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createSessionToken, setSessionCookie } from "@/lib/auth/session";
 import { isAllowedAdminEmail } from "@/lib/auth/admin-allowlist";
-import { clearMfaCookie, verifyEmailMfa } from "@/lib/auth/email-mfa";
+import { clearMfaCookie, getMfaLoginMethod, verifyEmailMfa } from "@/lib/auth/email-mfa";
 import { loginCodeSchema } from "@/lib/validation/schemas";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { recordAuditLog } from "@/lib/security/audit";
@@ -18,12 +18,14 @@ export async function POST(req: Request) {
   try {
     const user = await verifyEmailMfa(parsed.data.code);
     if (!user || !user.isActive || !isAllowedAdminEmail(user.email)) {
+      await recordAuditLog({ action: "ADMIN_MFA_FAILED", entity: "AuthAttempt", ipAddress: ip, details: { method: "email-otp", outcome: "invalid_or_expired" } });
       return NextResponse.json({ error: "That code is invalid or expired. Sign in again to get a new one." }, { status: 401 });
     }
 
     const token = await createSessionToken({ userId: user.id, email: user.email, name: user.name, role: user.role });
     await setSessionCookie(token);
-    await recordAuditLog({ userId: user.id, action: "ADMIN_LOGIN", entity: "User", entityId: user.id, ipAddress: ip, details: { method: "password+email-otp" } });
+    const method = await getMfaLoginMethod();
+    await recordAuditLog({ userId: user.id, action: "ADMIN_LOGIN", entity: "User", entityId: user.id, ipAddress: ip, details: { method: `${method}+email-otp` } });
 
     const response = NextResponse.json({ ok: true, role: user.role });
     clearMfaCookie(response);

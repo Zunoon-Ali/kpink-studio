@@ -23,14 +23,11 @@ export const chatbotService: IChatbotService = {
               : undefined,
           },
           take: 4,
-        })
-        .catch(() => []),
+        }),
       prisma.faq
-        .findMany({ where: { isActive: true }, take: 3 })
-        .catch(() => []),
+        .findMany({ where: { isActive: true }, take: 3 }),
       prisma.knowledgeDocument
-        .findMany({ where: { isActive: true }, take: 3 })
-        .catch(() => []),
+        .findMany({ where: { isActive: true }, take: 3 }),
     ]);
 
     const sources = products.map((p) => ({
@@ -95,22 +92,17 @@ export const chatbotService: IChatbotService = {
       }
     }
 
-    try {
-      const conv = await prisma.chatbotConversation.create({
-        data: {
-          sessionId,
-          messages: {
-            create: [
-              { role: "user", content: query },
-              { role: "assistant", content: answer },
-            ],
-          },
+    await prisma.chatbotConversation.create({
+      data: {
+        sessionId,
+        messages: {
+          create: [
+            { role: "user", content: query },
+            { role: "assistant", content: answer },
+          ],
         },
-      });
-      void conv;
-    } catch {
-      // non-fatal logging
-    }
+      },
+    });
 
     return { answer, sources };
   },

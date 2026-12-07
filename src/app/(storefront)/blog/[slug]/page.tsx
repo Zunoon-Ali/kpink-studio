@@ -12,7 +12,7 @@ import { RouteFallback } from "@/components/RouteFallback";
 type BlogArticleProps = { params: Promise<{ slug: string }> };
 
 async function getPublishedPost(slug: string) {
-  return prisma.blogPost.findFirst({ where: { slug, isPublished: true } }).catch(() => null);
+  return prisma.blogPost.findFirst({ where: { slug, isPublished: true } });
 }
 
 export async function generateMetadata({ params }: BlogArticleProps): Promise<Metadata> {

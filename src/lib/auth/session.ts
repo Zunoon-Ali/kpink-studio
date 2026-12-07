@@ -2,6 +2,8 @@ import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import type { UserRole } from "@prisma/client";
+import { prisma } from "@/lib/db/prisma";
+import { passwordFingerprint } from "@/lib/auth/password-reset";
 
 const SESSION_COOKIE = "kpink_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
@@ -11,6 +13,7 @@ export interface SessionPayload {
   email: string;
   name: string;
   role: UserRole;
+  passwordFingerprint: string;
 }
 
 function getJwtSecret(): Uint8Array {
@@ -33,9 +36,11 @@ export async function verifyPassword(
 }
 
 export async function createSessionToken(
-  payload: SessionPayload
+  payload: Omit<SessionPayload, "passwordFingerprint">
 ): Promise<string> {
-  return new SignJWT({ ...payload })
+  const user = await prisma.user.findUnique({ where: { id: payload.userId }, select: { passwordHash: true, isActive: true } });
+  if (!user?.isActive) throw new Error("Admin account is not active.");
+  return new SignJWT({ ...payload, passwordFingerprint: passwordFingerprint(user.passwordHash) })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(`${SESSION_TTL_SECONDS}s`)
@@ -47,11 +52,15 @@ export async function verifySessionToken(
 ): Promise<SessionPayload | null> {
   try {
     const { payload } = await jwtVerify(token, getJwtSecret());
+    const userId = String(payload.userId);
+    const user = await prisma.user.findUnique({ where: { id: userId }, select: { email: true, name: true, role: true, passwordHash: true, isActive: true } });
+    if (!user?.isActive || payload.email !== user.email || payload.passwordFingerprint !== passwordFingerprint(user.passwordHash)) return null;
     return {
-      userId: String(payload.userId),
-      email: String(payload.email),
-      name: String(payload.name),
-      role: payload.role as UserRole,
+      userId,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      passwordFingerprint: passwordFingerprint(user.passwordHash),
     };
   } catch {
     return null;

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { cacheLife, cacheTag } from "next/cache";
+import { cacheLife, cacheTag, io } from "next/cache";
 import { prisma } from "@/lib/db/prisma";
 import { getSiteUrl } from "@/lib/seo/site";
 
@@ -13,26 +13,24 @@ async function getSitemapEntries() {
       .findMany({
         where: { status: { in: ["PUBLISHED", "MADE_TO_ORDER"] } },
         select: { slug: true, updatedAt: true },
-      })
-      .catch(() => []),
+      }),
     prisma.collection
       .findMany({
         where: { isActive: true },
         select: { slug: true, updatedAt: true },
-      })
-      .catch(() => []),
+      }),
     prisma.blogPost
       .findMany({
         where: { isPublished: true },
         select: { slug: true, updatedAt: true },
-      })
-      .catch(() => []),
+      }),
   ]);
 
   return { products, collections, posts };
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await io();
   const baseUrl = getSiteUrl().toString().replace(/\/$/, "");
 
   const staticRoutes: MetadataRoute.Sitemap = [
