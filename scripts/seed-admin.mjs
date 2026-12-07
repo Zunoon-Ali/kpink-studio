@@ -18,8 +18,8 @@ try {
   const passwordHash = await bcrypt.hash(password, 12);
   await prisma.$transaction(emails.map((email) => prisma.user.upsert({
     where: { email },
-    update: { name: "KPink Studio Admin", passwordHash, role: "SUPER_ADMIN", isActive: true, failedLogins: 0, lockedUntil: null },
-    create: { email, name: "KPink Studio Admin", passwordHash, role: "SUPER_ADMIN", isActive: true },
+    update: { name: "KPink Studio Admin", passwordHash, role: "ADMIN", isActive: true, failedLogins: 0, lockedUntil: null },
+    create: { email, name: "KPink Studio Admin", passwordHash, role: "ADMIN", isActive: true },
   })));
   console.log(`Seeded ${emails.length} allowlisted admin accounts. Password hashes are stored in PostgreSQL.`);
 } catch (error) {
