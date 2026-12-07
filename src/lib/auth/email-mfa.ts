@@ -1,0 +1,126 @@
+import { createHash, createHmac, randomInt, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
+import nodemailer from "nodemailer";
+import { cookies } from "next/headers";
+import { prisma } from "@/lib/db/prisma";
+
+const MFA_COOKIE = "kpink_login_mfa";
+const MFA_TTL_SECONDS = 5 * 60;
+
+function authSecret(): string {
+  const secret = process.env.AUTH_SECRET;
+  if (!secret || secret.length < 32) throw new Error("AUTH_SECRET must be set to at least 32 characters");
+  return secret;
+}
+
+function hashToken(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+function hashCode(token: string, code: string): string {
+  return createHmac("sha256", authSecret()).update(`${token}:${code}`).digest("hex");
+}
+
+export function setMfaCookie(response: import("next/server").NextResponse, token: string) {
+  response.cookies.set(MFA_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/api/auth",
+    maxAge: MFA_TTL_SECONDS,
+  });
+}
+
+export function clearMfaCookie(response: import("next/server").NextResponse) {
+  response.cookies.set(MFA_COOKIE, "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/api/auth",
+    maxAge: 0,
+  });
+}
+
+async function sendCode(email: string, code: string) {
+  const host = process.env.SMTP_HOST;
+  const user = process.env.SMTP_USER;
+  const password = process.env.SMTP_PASSWORD;
+  const port = Number(process.env.SMTP_PORT || 587);
+  if (!host || !user || !password || !Number.isFinite(port)) {
+    throw new Error("SMTP is not configured");
+  }
+
+  const transporter = nodemailer.createTransport({
+    host,
+    port,
+    secure: process.env.SMTP_SECURE === "true" || port === 465,
+    auth: { user, pass: password },
+  });
+  try {
+    await transporter.sendMail({
+      from: process.env.SMTP_FROM || user,
+      to: email,
+      subject: "Your K Pink Studio sign-in code",
+      text: `Your sign-in code is ${code}. It expires in five minutes. If you did not request this, ignore this email.`,
+      html: `<div style="font-family:Arial,sans-serif;color:#302927"><p>Your K Pink Studio sign-in code:</p><p style="font-size:28px;font-weight:700;letter-spacing:8px">${code}</p><p>This code expires in five minutes. If you did not request it, ignore this email.</p></div>`,
+    });
+  } finally {
+    transporter.close();
+  }
+}
+
+export async function issueEmailMfa(userId: string, email: string): Promise<string> {
+  const token = randomBytes(32).toString("base64url");
+  const code = String(randomInt(100_000, 1_000_000));
+  const challengeId = randomUUID();
+  await prisma.$executeRaw`
+    INSERT INTO "AdminLoginChallenge" ("id", "userId", "tokenHash", "codeHash", "expiresAt", "createdAt", "attempts")
+    VALUES (${challengeId}, ${userId}, ${hashToken(token)}, ${hashCode(token, code)}, ${new Date(Date.now() + MFA_TTL_SECONDS * 1000)}, NOW(), 0)
+  `;
+
+  try {
+    await sendCode(email, code);
+    return token;
+  } catch (error) {
+    await prisma.$executeRaw`DELETE FROM "AdminLoginChallenge" WHERE "id" = ${challengeId}`.catch(() => undefined);
+    throw error;
+  }
+}
+
+export async function verifyEmailMfa(code: string) {
+  const token = (await cookies()).get(MFA_COOKIE)?.value;
+  if (!token || !/^\d{6}$/.test(code)) return null;
+
+  const challenges = await prisma.$queryRaw<Array<{
+    id: string;
+    userId: string;
+    codeHash: string;
+    expiresAt: Date;
+    attempts: number;
+    consumedAt: Date | null;
+  }>>`
+    SELECT "id", "userId", "codeHash", "expiresAt", "attempts", "consumedAt"
+    FROM "AdminLoginChallenge" WHERE "tokenHash" = ${hashToken(token)} LIMIT 1
+  `;
+  const challenge = challenges[0];
+  if (!challenge || challenge.consumedAt || challenge.expiresAt <= new Date()) return null;
+
+  const attempts = await prisma.$queryRaw<Array<{ id: string }>>`
+    UPDATE "AdminLoginChallenge" SET "attempts" = "attempts" + 1
+    WHERE "id" = ${challenge.id} AND "consumedAt" IS NULL AND "expiresAt" > NOW() AND "attempts" < 5
+    RETURNING "id"
+  `;
+  if (attempts.length !== 1) return null;
+
+  const expected = Buffer.from(challenge.codeHash, "hex");
+  const supplied = Buffer.from(hashCode(token, code), "hex");
+  if (expected.length !== supplied.length || !timingSafeEqual(expected, supplied)) return null;
+
+  const consumed = await prisma.$queryRaw<Array<{ id: string }>>`
+    UPDATE "AdminLoginChallenge" SET "consumedAt" = NOW()
+    WHERE "id" = ${challenge.id} AND "consumedAt" IS NULL AND "expiresAt" > NOW() AND "attempts" <= 5
+    RETURNING "id"
+  `;
+  if (consumed.length !== 1) return null;
+
+  return prisma.user.findUnique({ where: { id: challenge.userId } });
+}

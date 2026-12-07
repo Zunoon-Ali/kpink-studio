@@ -1,0 +1,87 @@
+import type { SiteSettings } from "@prisma/client";
+import type { IBrandingService } from "@/contracts/services";
+import { prisma } from "@/lib/db/prisma";
+import { recordAuditLog } from "@/lib/security/audit";
+import { cacheLife, cacheTag, revalidateTag } from "next/cache";
+
+export function defaultSiteSettings(): SiteSettings {
+  return {
+    id: "default",
+    brandName: "KPink Studio",
+    tagline: "Made with Love, Gifted with Meaning.",
+    logoUrl: null,
+    faviconUrl: null,
+    primaryColor: "#D3A6A0",
+    softPinkColor: "#F2E3DD",
+    backgroundColor: "#FAF7F1",
+    creamColor: "#F2EDE3",
+    textColor: "#302927",
+    accentColor: "#784D4B",
+    headingFont: "Playfair Display",
+    bodyFont: "Plus Jakarta Sans",
+    contactEmail: "hello@kpinkstudio.com",
+    contactPhone: null,
+    locationText: "Karachi, Pakistan",
+    brandStory:
+      "KPink Studio is a creative gifting brand built around handmade inspiration, floral details, and meaningful little surprises.",
+    footerText: "© 2026 KPink Studio · Handmade in Karachi",
+    announcementText: "Handmade in Karachi · Made with Love, Gifted with Meaning.",
+    announcementLink: "/collections",
+    chatbotEnabled: true,
+    chatbotWelcome:
+      "Assalam-o-Alaikum! Welcome to KPink Studio. How can I help you find the perfect handmade gift today?",
+    adsenseEnabled: false,
+    adsenseClientId: null,
+    updatedAt: new Date(),
+  };
+}
+
+async function getSiteSettings(): Promise<SiteSettings> {
+  "use cache";
+  cacheLife("max");
+  cacheTag("site-settings");
+
+  if (
+    !process.env.DATABASE_URL ||
+    process.env.DATABASE_URL.includes("ep-example.us-east-2.aws.neon.tech")
+  ) {
+    return defaultSiteSettings();
+  }
+  try {
+    const existing = await prisma.siteSettings.findUnique({
+      where: { id: "default" },
+    });
+    if (existing) return existing;
+    return defaultSiteSettings();
+  } catch {
+    return defaultSiteSettings();
+  }
+}
+
+export const brandingService: IBrandingService = {
+  getSettings: getSiteSettings,
+
+  async updateSettings(
+    data: Partial<SiteSettings>,
+    actorId: string
+  ): Promise<SiteSettings> {
+    const updated = await prisma.siteSettings.upsert({
+      where: { id: "default" },
+      update: data,
+      create: {
+        ...defaultSiteSettings(),
+        ...data,
+        id: "default",
+      },
+    });
+    revalidateTag("site-settings", "max");
+    await recordAuditLog({
+      userId: actorId,
+      action: "UPDATE_BRANDING",
+      entity: "SiteSettings",
+      entityId: "default",
+      details: data as Record<string, unknown>,
+    });
+    return updated;
+  },
+};

@@ -1,0 +1,101 @@
+import { z } from "zod";
+
+export const loginSchema = z.object({
+  email: z.string().email("Valid email is required"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+});
+
+export const loginCodeSchema = z.object({
+  code: z.string().regex(/^\d{6}$/, "Enter the six-digit email code"),
+});
+
+export const productInputSchema = z.object({
+  title: z.string().min(2).max(160),
+  slug: z.string().min(2).max(160).regex(/^[a-z0-9-]+$/),
+  sku: z.string().min(2).max(64),
+  shortDescription: z.string().max(300).optional(),
+  description: z.string().min(10),
+  basePrice: z.coerce.number().nonnegative(),
+  salePrice: z.coerce.number().nonnegative().nullable().optional(),
+  costPrice: z.coerce.number().nonnegative().nullable().optional(),
+  status: z.enum([
+    "DRAFT",
+    "CONCEPT",
+    "COMING_SOON",
+    "PUBLISHED",
+    "MADE_TO_ORDER",
+    "OUT_OF_STOCK",
+    "ARCHIVED",
+  ]),
+  inventoryQty: z.coerce.number().int().nonnegative().default(0),
+  isFeatured: z.boolean().default(false),
+  isNewArrival: z.boolean().default(false),
+  materials: z.string().max(300).optional(),
+  categoryId: z.string().nullable().optional(),
+  collectionId: z.string().nullable().optional(),
+  seoTitle: z.string().max(160).optional(),
+  seoDescription: z.string().max(320).optional(),
+  imageUrl: z.union([z.string().url(), z.literal("")]).nullable().optional(),
+  imageAlt: z.string().max(240).optional(),
+  tags: z.array(z.string().max(40)).max(20).default([]),
+});
+
+export const createOrderSchema = z.object({
+  idempotencyKey: z.string().max(100).optional(),
+  customerName: z.string().min(2).max(120),
+  customerEmail: z.string().email(),
+  customerPhone: z.string().min(7).max(30),
+  shippingAddress: z.string().min(5).max(500),
+  city: z.string().min(2).max(80).default("Karachi"),
+  notes: z.string().max(500).optional(),
+  hearAboutUs: z.string().max(60).optional(),
+  paymentMethod: z.enum(["COD", "BANK_TRANSFER"]).default("COD"),
+  couponCode: z.string().max(40).optional(),
+  items: z
+    .array(
+      z.object({
+        productId: z.string().min(1),
+        variantId: z.string().nullable().optional(),
+        quantity: z.number().int().min(1).max(50),
+        customization: z.string().max(300).nullable().optional(),
+      })
+    )
+    .min(1, "Cart cannot be empty"),
+});
+
+export const couponInputSchema = z.object({
+  code: z.string().min(2).max(40).transform((v) => v.trim().toUpperCase()),
+  description: z.string().max(240).optional(),
+  discountType: z.enum(["PERCENTAGE", "FIXED_AMOUNT", "FREE_DELIVERY"]),
+  discountValue: z.coerce.number().nonnegative(),
+  minOrderValue: z.coerce.number().nonnegative().nullable().optional(),
+  maxDiscount: z.coerce.number().nonnegative().nullable().optional(),
+  usageLimit: z.coerce.number().int().positive().nullable().optional(),
+  perCustomerLimit: z.coerce.number().int().positive().default(1),
+  isActive: z.boolean().default(true),
+});
+
+export const brandingUpdateSchema = z.object({
+  brandName: z.string().min(2).max(80).optional(),
+  tagline: z.string().max(200).optional(),
+  primaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  softPinkColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  backgroundColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  creamColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  textColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  accentColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  contactEmail: z.string().email().optional(),
+  contactPhone: z.string().max(30).nullable().optional(),
+  locationText: z.string().max(120).optional(),
+  brandStory: z.string().max(2000).optional(),
+  footerText: z.string().max(200).optional(),
+  announcementText: z.string().max(200).nullable().optional(),
+  announcementLink: z.string().max(500).nullable().optional(),
+  chatbotEnabled: z.boolean().optional(),
+  chatbotWelcome: z.string().max(500).optional(),
+});
+
+export const chatbotRequestSchema = z.object({
+  sessionId: z.string().min(4).max(120),
+  message: z.string().min(1).max(1000),
+});

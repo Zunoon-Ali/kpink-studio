@@ -1,0 +1,34 @@
+import { NextResponse } from "next/server";
+import { createSessionToken, setSessionCookie } from "@/lib/auth/session";
+import { isAllowedAdminEmail } from "@/lib/auth/admin-allowlist";
+import { clearMfaCookie, verifyEmailMfa } from "@/lib/auth/email-mfa";
+import { loginCodeSchema } from "@/lib/validation/schemas";
+import { checkRateLimit } from "@/lib/security/rate-limit";
+import { recordAuditLog } from "@/lib/security/audit";
+
+export async function POST(req: Request) {
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (!checkRateLimit(`mfa-verify:${ip}`, 10, 60_000).allowed) {
+    return NextResponse.json({ error: "Too many verification attempts. Try again later." }, { status: 429 });
+  }
+
+  const parsed = loginCodeSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Enter the six-digit code from your email." }, { status: 400 });
+
+  try {
+    const user = await verifyEmailMfa(parsed.data.code);
+    if (!user || !user.isActive || !isAllowedAdminEmail(user.email)) {
+      return NextResponse.json({ error: "That code is invalid or expired. Sign in again to get a new one." }, { status: 401 });
+    }
+
+    const token = await createSessionToken({ userId: user.id, email: user.email, name: user.name, role: user.role });
+    await setSessionCookie(token);
+    await recordAuditLog({ userId: user.id, action: "ADMIN_LOGIN", entity: "User", entityId: user.id, ipAddress: ip, details: { method: "password+email-otp" } });
+
+    const response = NextResponse.json({ ok: true, role: user.role });
+    clearMfaCookie(response);
+    return response;
+  } catch {
+    return NextResponse.json({ error: "Could not verify the code. Please try again." }, { status: 503 });
+  }
+}
