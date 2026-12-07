@@ -28,9 +28,10 @@ export async function POST(req: Request) {
       const resetUrl = new URL(`/login/forgot-password?token=${encodeURIComponent(token)}`, baseUrl).toString();
       await sendPasswordResetEmail(user.email, resetUrl);
     }
-  } catch {
-    // Keep account existence and mail configuration private from the requestor.
-    console.error("Admin password reset request could not be completed.");
+  } catch (error) {
+    // Keep account existence and mail configuration private from the requestor;
+    // retain a safe server-side diagnostic for delivery and database failures.
+    console.error("Admin password reset request failed:", error instanceof Error ? `${error.name}: ${error.message}` : "Unknown error");
   }
 
   return NextResponse.json(ACCEPTED);

@@ -1,5 +1,6 @@
 import { randomBytes, createHash } from "node:crypto";
 import { NextResponse } from "next/server";
+import { getGoogleBaseUrl, getGoogleRedirectUri } from "@/lib/auth/google-config";
 
 const COOKIE_OPTIONS = {
   httpOnly: true,
@@ -9,19 +10,15 @@ const COOKIE_OPTIONS = {
   maxAge: 300,
 };
 
-function baseUrl(requestUrl: string) {
-  return (process.env.NEXT_PUBLIC_SITE_URL || new URL(requestUrl).origin).replace(/\/$/, "");
-}
-
 export async function GET(req: Request) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
-  if (!clientId) return NextResponse.redirect(new URL("/login?authError=google", baseUrl(req.url)));
+  if (!clientId) return NextResponse.redirect(new URL("/login?authError=google-config", getGoogleBaseUrl(req.url)));
 
   const state = randomBytes(32).toString("base64url");
   const nonce = randomBytes(32).toString("base64url");
   const verifier = randomBytes(48).toString("base64url");
   const challenge = createHash("sha256").update(verifier).digest("base64url");
-  const redirectUri = process.env.GOOGLE_REDIRECT_URI || `${baseUrl(req.url)}/api/auth/google/callback`;
+  const redirectUri = getGoogleRedirectUri(req.url);
   const authorizeUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   authorizeUrl.search = new URLSearchParams({
     client_id: clientId,

@@ -73,7 +73,8 @@ export async function POST(req: Request) {
     const response = NextResponse.json({ ok: true, mfaRequired: true });
     setMfaCookie(response, challenge);
     return response;
-  } catch {
+  } catch (error) {
+    console.error("Admin login/MFA request failed:", error instanceof Error ? `${error.name}: ${error.message}` : "Unknown error");
     return NextResponse.json({ error: "Could not send the verification code. Check email delivery settings." }, { status: 503 });
   }
 }

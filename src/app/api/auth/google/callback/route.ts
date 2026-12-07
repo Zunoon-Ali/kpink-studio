@@ -5,22 +5,19 @@ import { prisma } from "@/lib/db/prisma";
 import { isAllowedAdminEmail } from "@/lib/auth/admin-allowlist";
 import { issueEmailMfa, setMfaCookie } from "@/lib/auth/email-mfa";
 import { checkRateLimit } from "@/lib/security/rate-limit";
+import { getGoogleBaseUrl, getGoogleRedirectUri } from "@/lib/auth/google-config";
 
 const GOOGLE_KEYS = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
 const COOKIE_NAMES = ["kpink_google_state", "kpink_google_nonce", "kpink_google_verifier"];
 
-function baseUrl(requestUrl: string) {
-  return (process.env.NEXT_PUBLIC_SITE_URL || new URL(requestUrl).origin).replace(/\/$/, "");
-}
-
 function failureRedirect(requestUrl: string, reason = "google") {
-  const response = NextResponse.redirect(new URL(`/login?authError=${encodeURIComponent(reason)}`, baseUrl(requestUrl)));
+  const response = NextResponse.redirect(new URL(`/login?authError=${encodeURIComponent(reason)}`, getGoogleBaseUrl(requestUrl)));
   for (const name of COOKIE_NAMES) response.cookies.set(name, "", { path: "/api/auth/google", maxAge: 0 });
   return response;
 }
 
 export async function GET(req: Request) {
-  const origin = baseUrl(req.url);
+  const origin = getGoogleBaseUrl(req.url);
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
   if (!clientId || !clientSecret) return failureRedirect(req.url, "google-config");
@@ -37,7 +34,7 @@ export async function GET(req: Request) {
   }
 
   try {
-    const redirectUri = process.env.GOOGLE_REDIRECT_URI || `${origin}/api/auth/google/callback`;
+    const redirectUri = getGoogleRedirectUri(req.url);
     const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -74,7 +71,8 @@ export async function GET(req: Request) {
     setMfaCookie(response, challenge, "google");
     for (const name of COOKIE_NAMES) response.cookies.set(name, "", { path: "/api/auth/google", maxAge: 0 });
     return response;
-  } catch {
+  } catch (error) {
+    console.error("Google admin sign-in failed:", error instanceof Error ? `${error.name}: ${error.message}` : "Unknown error");
     return failureRedirect(req.url, "google");
   }
 }
