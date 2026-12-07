@@ -2,6 +2,7 @@ import { brandingService } from "@/services/branding.service";
 import { StorefrontHeader } from "@/components/layout/StorefrontHeader";
 import { StorefrontFooter } from "@/components/layout/StorefrontFooter";
 import { ChatbotWidget } from "@/components/chatbot/ChatbotWidget";
+import { StoreStructuredData } from "@/components/seo/StoreStructuredData";
 
 export default async function StorefrontLayout({
   children,
@@ -12,6 +13,12 @@ export default async function StorefrontLayout({
 
   return (
     <div className="flex min-h-screen flex-col">
+      <StoreStructuredData
+        brandName={settings.brandName}
+        description={settings.brandStory}
+        contactEmail={settings.contactEmail}
+        logoUrl={settings.logoUrl}
+      />
       <StorefrontHeader
         brandName={settings.brandName}
         announcementText={settings.announcementText}

@@ -1,10 +1,17 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { io } from "next/cache";
 import { productService } from "@/services/product.service";
 import { ProductCard } from "@/components/products/ProductCard";
 import { RouteFallback } from "@/components/RouteFallback";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 export const instant = false;
+export const metadata: Metadata = {
+  title: "Coming Soon",
+  description: "A first look at the new handmade flowers and keepsakes taking shape at K Pink Studio.",
+  alternates: { canonical: "/upcoming" },
+};
 
 export default function UpcomingPage() {
   return (
@@ -38,19 +45,20 @@ async function UpcomingContent() {
           Upcoming concepts will appear here soon.
         </p>
       ) : (
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((p) => (
-            <ProductCard
-              key={p.id}
-              slug={p.slug}
-              title={p.title}
-              shortDescription={p.shortDescription}
-              basePrice={Number(p.basePrice)}
-              salePrice={p.salePrice ? Number(p.salePrice) : null}
-              status={p.status}
-              categoryName={p.category?.name}
-              imageUrl={p.images?.[0]?.url}
-            />
+        <div className="product-grid mt-10">
+          {items.map((p, index) => (
+            <ScrollReveal key={p.id} delay={(index % 3) * 70}>
+              <ProductCard
+                slug={p.slug}
+                title={p.title}
+                shortDescription={p.shortDescription}
+                basePrice={Number(p.basePrice)}
+                salePrice={p.salePrice ? Number(p.salePrice) : null}
+                status={p.status}
+                categoryName={p.category?.name}
+                imageUrl={p.images?.[0]?.url}
+              />
+            </ScrollReveal>
           ))}
         </div>
       )}

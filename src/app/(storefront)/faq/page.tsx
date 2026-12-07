@@ -1,9 +1,15 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { io } from "next/cache";
 import { prisma } from "@/lib/db/prisma";
 import { RouteFallback } from "@/components/RouteFallback";
 
 export const instant = false;
+export const metadata: Metadata = {
+  title: "Gift & Order FAQs",
+  description: "Answers about custom handmade gifts, orders, delivery, payment and caring for your K Pink Studio keepsake.",
+  alternates: { canonical: "/faq" },
+};
 
 const DEFAULT_FAQS = [
   {

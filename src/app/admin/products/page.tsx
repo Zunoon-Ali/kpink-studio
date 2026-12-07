@@ -79,13 +79,13 @@ export default function AdminProductsPage() {
   const labelClass = "block text-xs font-medium text-[var(--kp-text)]";
 
   return (
-    <div className="mx-auto max-w-6xl pb-10">
-      <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+    <div className="admin-page mx-auto max-w-6xl pb-10">
+      <div className="admin-page-heading mb-7 flex flex-wrap items-end justify-between gap-4">
         <div><p className="text-xs font-semibold uppercase tracking-[.2em] text-[var(--kp-accent)]">Your handmade collection</p><h1 className="mt-2 font-serif-display text-3xl font-semibold">Products</h1><p className="mt-2 text-sm text-[var(--kp-text)]/65">Add a piece, tell its story, and choose when it appears in the shop.</p></div>
         <button type="button" onClick={startCreate} className="inline-flex items-center gap-2 rounded-full bg-[var(--kp-accent)] px-5 py-3 text-xs font-semibold text-white"><Plus size={16} />Add a piece</button>
       </div>
 
-      {editing && <form onSubmit={save} className="mb-8 space-y-5 rounded-2xl border border-[var(--kp-soft-pink)] bg-white p-5 sm:p-7">
+      {editing && <form onSubmit={save} className="admin-panel mb-8 space-y-5 p-5 sm:p-7">
         <div className="flex items-start justify-between gap-4"><div><p className="text-[10px] font-semibold uppercase tracking-[.18em] text-[var(--kp-accent)]">{form.id ? "Update the details" : "A new little creation"}</p><h2 className="mt-1 font-serif-display text-2xl font-semibold">{form.id ? form.title : "Add a product"}</h2></div><button type="button" onClick={() => { setEditing(false); setForm(blank); }} aria-label="Close product form" className="rounded-full p-2 hover:bg-[var(--kp-soft-pink)]"><X size={18} /></button></div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <label className={`${labelClass} sm:col-span-2`}>Product name<input className={inputClass} required minLength={2} maxLength={160} value={form.title} onChange={(e) => { const title = e.target.value; const slug = title.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); const sku = `KPS-${title.toUpperCase().trim().replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 54)}`; setForm((v) => v.id ? { ...v, title } : { ...v, title, slug, sku }); }} /></label>
@@ -107,7 +107,7 @@ export default function AdminProductsPage() {
 
       {notice && <p role="status" className="mb-4 text-xs text-green-800">{notice}</p>}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><form onSubmit={(e) => { e.preventDefault(); setPage(1); void load(); }} className="flex min-w-0 flex-1 gap-2 sm:max-w-md"><label className="flex h-11 flex-1 items-center gap-2 rounded-xl border border-[var(--kp-soft-pink)] bg-white px-3"><Search size={16} className="shrink-0 text-[var(--kp-accent)]" /><span className="sr-only">Search products</span><input value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} maxLength={120} className="min-w-0 flex-1 bg-transparent text-sm outline-none" placeholder="Search name or SKU" /></label></form><span className="text-xs text-[var(--kp-text)]/60">{data.total} products</span></div>
-      <div className="overflow-hidden rounded-2xl border border-[var(--kp-soft-pink)] bg-white">
+      <div className="admin-panel overflow-hidden">
         {loading ? <div className="flex items-center gap-2 p-8 text-sm text-[var(--kp-text)]/65"><LoaderCircle className="h-4 w-4 animate-spin" /> Loading products…</div> : error && !editing ? <p role="alert" className="p-6 text-sm text-red-700">{error}</p> : data.products.length === 0 ? <div className="p-10 text-center"><p className="font-serif-display text-xl">No products yet.</p><button type="button" onClick={startCreate} className="mt-3 text-xs text-[var(--kp-accent)] underline">Add your first piece</button></div> : <>
           <div className="divide-y divide-[var(--kp-soft-pink)]">{data.products.map((product) => <div key={product.id} className="flex items-center gap-3 p-4 sm:gap-4 sm:p-5">
             <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[var(--kp-cream)] sm:h-16 sm:w-16">{product.images[0]?.url && <Image src={product.images[0].url} alt="" fill sizes="64px" unoptimized className="object-cover" />}</div>

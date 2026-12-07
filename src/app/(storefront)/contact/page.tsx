@@ -1,6 +1,12 @@
 import { brandingService } from "@/services/branding.service";
+import type { Metadata } from "next";
 
 export const instant = false;
+export const metadata: Metadata = {
+  title: "Contact the Studio",
+  description: "Get in touch with K Pink Studio in Karachi for a custom bouquet, meaningful gift or order question.",
+  alternates: { canonical: "/contact" },
+};
 
 export default async function ContactPage() {
   const settings = await brandingService.getSettings();

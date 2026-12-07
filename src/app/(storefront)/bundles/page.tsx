@@ -1,9 +1,16 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { io } from "next/cache";
 import { prisma } from "@/lib/db/prisma";
 import { RouteFallback } from "@/components/RouteFallback";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 export const instant = false;
+export const metadata: Metadata = {
+  title: "Gift Bundles",
+  description: "Explore carefully paired handmade gifts and ready-to-give bundles from K Pink Studio.",
+  alternates: { canonical: "/bundles" },
+};
 
 export default function BundlesPage() {
   return (
@@ -38,29 +45,29 @@ async function BundlesContent() {
           Gift bundles will appear here once created in the Admin Dashboard.
         </p>
       ) : (
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {bundles.map((b) => (
-            <div
-              key={b.id}
-              className="rounded-3xl border border-[var(--kp-soft-pink)] bg-white p-6 shadow-sm"
-            >
-              <h2 className="font-serif-display text-2xl font-semibold">
-                {b.title}
-              </h2>
-              <p className="mt-2 text-sm text-[var(--kp-text)]/75">
-                {b.description}
-              </p>
-              <ul className="mt-4 space-y-1 text-xs text-[var(--kp-text)]/70">
-                {b.items.map((item) => (
-                  <li key={item.id}>
-                    • {item.quantity}x {item.product.title}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-5 text-lg font-semibold text-[var(--kp-accent)]">
-                PKR {Number(b.bundlePrice).toLocaleString()}
-              </p>
-            </div>
+        <div className="bundle-grid mt-10">
+          {bundles.map((bundle, index) => (
+            <ScrollReveal key={bundle.id} delay={(index % 3) * 70}>
+              <article className="bundle-card rounded-3xl border border-[var(--kp-soft-pink)] bg-white p-6 shadow-sm">
+                <p className="eyebrow">A gift, already thought through</p>
+                <h2 className="font-serif-display text-2xl font-semibold">
+                  {bundle.title}
+                </h2>
+                <p className="mt-2 text-sm text-[var(--kp-text)]/75">
+                  {bundle.description}
+                </p>
+                <ul className="mt-4 space-y-1 text-xs text-[var(--kp-text)]/70">
+                  {bundle.items.map((item) => (
+                    <li key={item.id}>
+                      {item.quantity} × {item.product.title}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-5 text-lg font-semibold text-[var(--kp-accent)]">
+                  PKR {Number(bundle.bundlePrice).toLocaleString("en-PK")}
+                </p>
+              </article>
+            </ScrollReveal>
           ))}
         </div>
       )}

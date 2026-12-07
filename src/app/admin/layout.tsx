@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/auth/session";
 import {
@@ -32,26 +33,27 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="flex min-h-screen bg-[var(--kp-bg)]">
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-[var(--kp-soft-pink)] bg-white p-5 md:flex">
+    <div className="admin-shell flex min-h-screen">
+      <aside className="admin-sidebar hidden w-64 shrink-0 flex-col border-r p-5 md:flex">
         <Link
           href="/admin/dashboard"
-          className="font-serif-display text-xl font-semibold text-[var(--kp-accent)]"
+          className="admin-brand"
         >
-          KPink Admin
+          <Image src="/logo.png" alt="" width={38} height={38} />
+          <span>K Pink Studio<small>Studio desk</small></span>
         </Link>
-        <p className="mt-0.5 text-xs text-[var(--kp-text)]/60">
+        <p className="mt-3 text-xs text-[var(--kp-text)]/60">
           {session.name} ({session.role})
         </p>
 
-        <nav className="mt-8 flex-1 space-y-1">
+        <nav className="admin-sidebar-nav mt-8 flex-1 space-y-1" aria-label="Admin sections">
           {ADMIN_NAV.map((item) => {
             const Icon = item.icon;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--kp-text)]/80 hover:bg-[var(--kp-soft-pink)]/40 hover:text-[var(--kp-accent)]"
+                className="flex items-center gap-3 border border-transparent px-3 py-2.5 text-sm font-medium text-[var(--kp-text)]/80 hover:bg-[var(--kp-cream)] hover:text-[var(--kp-accent)]"
               >
                 <Icon className="h-4 w-4" />
                 {item.label}
@@ -62,20 +64,20 @@ export default async function AdminLayout({
 
         <Link
           href="/"
-          className="mt-4 rounded-xl border border-[var(--kp-soft-pink)] px-3 py-2 text-center text-xs font-medium text-[var(--kp-text)] hover:bg-[var(--kp-cream)]"
+          className="mt-4 border border-[var(--kp-line)] px-3 py-3 text-center text-[10px] font-medium uppercase tracking-[.1em] text-[var(--kp-text)] hover:bg-[var(--kp-cream)]"
         >
           View Storefront →
         </Link>
       </aside>
 
       <div className="min-w-0 flex-1">
-        <nav aria-label="Admin navigation" className="flex gap-2 overflow-x-auto border-b border-[var(--kp-soft-pink)] bg-white px-4 py-3 md:hidden">
+        <nav aria-label="Admin navigation" className="admin-mobile-nav flex gap-2 overflow-x-auto border-b border-[var(--kp-line)] px-4 py-3 md:hidden">
           {ADMIN_NAV.map((item) => {
             const Icon = item.icon;
-            return <Link key={item.href} href={item.href} className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[var(--kp-soft-pink)] px-3 py-2 text-xs font-medium text-[var(--kp-text)]"><Icon className="h-3.5 w-3.5" />{item.label}</Link>;
+            return <Link key={item.href} href={item.href} className="inline-flex shrink-0 items-center gap-2 border px-3 py-2 text-xs font-medium text-[var(--kp-text)]"><Icon className="h-3.5 w-3.5" />{item.label}</Link>;
           })}
         </nav>
-        <main className="p-4 sm:p-8">{children}</main>
+        <main className="admin-main p-4 sm:p-8">{children}</main>
       </div>
     </div>
   );

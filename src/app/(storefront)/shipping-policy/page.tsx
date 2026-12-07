@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
 
-export const metadata: Metadata = { title: "Shipping Policy" };
+export const metadata: Metadata = {
+  title: "Shipping Policy",
+  description: "Find shipping, delivery and order dispatch information for K Pink Studio gifts in Pakistan.",
+  alternates: { canonical: "/shipping-policy" },
+};
 export const instant = false;
 
 export default function ShippingPolicyPage() {

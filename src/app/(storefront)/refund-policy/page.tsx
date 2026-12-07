@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
 
-export const metadata: Metadata = { title: "Refund & Returns Policy" };
+export const metadata: Metadata = {
+  title: "Refund & Returns Policy",
+  description: "Read the K Pink Studio policy for order changes, returns and refunds on handmade gifts.",
+  alternates: { canonical: "/refund-policy" },
+};
 export const instant = false;
 
 export default function RefundPolicyPage() {

@@ -1,7 +1,13 @@
 import { brandingService } from "@/services/branding.service";
 import { Flower2 } from "lucide-react";
+import type { Metadata } from "next";
 
 export const instant = false;
+export const metadata: Metadata = {
+  title: "Our Story",
+  description: "Meet the hands and heart behind K Pink Studio's handmade flowers, keepsakes and meaningful gifts.",
+  alternates: { canonical: "/about" },
+};
 
 export default async function AboutPage() {
   const settings = await brandingService.getSettings();

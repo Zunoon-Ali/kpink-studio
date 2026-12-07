@@ -71,8 +71,8 @@ export default function AdminBrandingPage() {
   if (loading) return <div className="flex items-center gap-2 p-8 text-sm text-[var(--kp-text)]/65"><LoaderCircle className="h-4 w-4 animate-spin" /> Loading studio settings…</div>;
 
   return (
-    <div className="mx-auto max-w-5xl pb-12">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div className="admin-page mx-auto max-w-5xl pb-12">
+      <div className="admin-page-heading mb-8 flex flex-wrap items-end justify-between gap-4">
         <div><p className="text-xs font-semibold uppercase tracking-[.2em] text-[var(--kp-accent)]">Make it yours</p><h1 className="mt-2 font-serif-display text-3xl font-semibold">Studio &amp; storefront</h1><p className="mt-2 max-w-xl text-sm text-[var(--kp-text)]/65">Shape the details customers see, from your colour palette to the note at the top of the shop.</p></div>
         <a href="/" target="_blank" rel="noreferrer" className="text-xs font-medium text-[var(--kp-accent)] underline underline-offset-4">Preview storefront ↗</a>
       </div>

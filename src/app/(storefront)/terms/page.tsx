@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
 
-export const metadata: Metadata = { title: "Terms of Service" };
+export const metadata: Metadata = {
+  title: "Terms of Service",
+  description: "Review the terms for using the K Pink Studio shop and placing an order.",
+  alternates: { canonical: "/terms" },
+};
 export const instant = false;
 
 export default function TermsPage() {

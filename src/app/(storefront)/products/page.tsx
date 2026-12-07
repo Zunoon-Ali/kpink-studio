@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { io } from "next/cache";
 import Link from "next/link";
 import { Search, SlidersHorizontal } from "lucide-react";
@@ -6,8 +7,14 @@ import { productService } from "@/services/product.service";
 import { prisma } from "@/lib/db/prisma";
 import { ProductCard } from "@/components/products/ProductCard";
 import { RouteFallback } from "@/components/RouteFallback";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 export const instant = false;
+export const metadata: Metadata = {
+  title: "Shop Handmade Gifts",
+  description: "Shop handmade floral gifts, crochet keepsakes and thoughtful surprises from K Pink Studio in Karachi, Pakistan.",
+  alternates: { canonical: "/products" },
+};
 
 type SearchValue = string | string[] | undefined;
 type ProductsPageProps = {
@@ -99,18 +106,19 @@ async function ProductsPageContent({ searchParams }: ProductsPageProps) {
         ) : (
           <>
             <div className="product-grid">
-              {products.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  slug={product.slug}
-                  title={product.title}
-                  shortDescription={product.shortDescription}
-                  basePrice={Number(product.basePrice)}
-                  salePrice={product.salePrice ? Number(product.salePrice) : null}
-                  status={product.status}
-                  categoryName={product.category?.name}
-                  imageUrl={product.images?.[0]?.url}
-                />
+              {products.map((product, index) => (
+                <ScrollReveal key={product.id} delay={(index % 3) * 70}>
+                  <ProductCard
+                    slug={product.slug}
+                    title={product.title}
+                    shortDescription={product.shortDescription}
+                    basePrice={Number(product.basePrice)}
+                    salePrice={product.salePrice ? Number(product.salePrice) : null}
+                    status={product.status}
+                    categoryName={product.category?.name}
+                    imageUrl={product.images?.[0]?.url}
+                  />
+                </ScrollReveal>
               ))}
             </div>
             {pages > 1 && (

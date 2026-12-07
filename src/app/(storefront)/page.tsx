@@ -29,20 +29,11 @@ async function HomePageContent() {
     }).catch(() => []),
   ]);
   const brandStory = settings.brandStory || "Little things, made slowly and thoughtfully, can make an ordinary day feel unforgettable.";
+  const heroProduct = featuredProducts.find((product) => product.images?.[0]?.url);
 
   return (
     <div className="home-page">
       <section className="home-hero" aria-labelledby="home-title">
-        <div className="home-banner">
-          <Image
-            src="/banner.png"
-            alt="Handmade K Pink Studio flowers, keepsakes and thoughtful gifts"
-            fill
-            priority
-            sizes="100vw"
-            className="home-banner-image"
-          />
-        </div>
         <div className="home-hero-copy">
           <div>
             <span className="hero-kicker"><Sparkles size={14} /> Made slowly in Karachi</span>
@@ -53,6 +44,20 @@ async function HomePageContent() {
             <Link href="/products" className="button button-dark">Find their something <ArrowRight size={16} /></Link>
             <a href="#find-your-feeling" className="hero-scroll-link"><span>Scroll to find a gift</span><span className="scroll-line" /></a>
           </div>
+        </div>
+        <div className="home-hero-art">
+          <Image
+            src={heroProduct?.images[0]?.url || "/icon.svg"}
+            alt={heroProduct ? heroProduct.images[0]?.altText || heroProduct.title : `${settings.brandName} floral emblem`}
+            fill
+            priority
+            unoptimized={Boolean(heroProduct?.images[0]?.url)}
+            sizes="(max-width: 760px) 100vw, 48vw"
+            className={heroProduct ? "home-hero-product-image" : "home-hero-logo-image"}
+          />
+          <span className="hero-image-label">{heroProduct ? "A little made-by-hand magic" : "Handmade with love · Karachi"}</span>
+          {heroProduct && <Link className="hero-product-link" href={`/products/${heroProduct.slug}`}><span>{heroProduct.title}</span><ArrowRight size={16} /></Link>}
+          <span className="hero-image-index">01 / made to be kept</span>
         </div>
       </section>
 

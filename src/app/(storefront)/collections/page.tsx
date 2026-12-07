@@ -1,10 +1,17 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { prisma } from "@/lib/db/prisma";
 import { RouteFallback } from "@/components/RouteFallback";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 export const instant = false;
+export const metadata: Metadata = {
+  title: "Gift Collections",
+  description: "Browse thoughtful handmade gift collections, floral keepsakes and little creations made in Karachi.",
+  alternates: { canonical: "/collections" },
+};
 
 export default function CollectionsPage() {
   return (
@@ -40,25 +47,26 @@ async function CollectionsContent() {
           Collections will appear here once added from the Admin Dashboard.
         </p>
       ) : (
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {collections.map((c) => (
-            <Link
-              key={c.id}
-              href={`/collections/${c.slug}`}
-              className="rounded-3xl border border-[var(--kp-soft-pink)] bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-md"
-            >
-              <h2 className="font-serif-display text-2xl font-semibold">
-                {c.name}
-              </h2>
-              {c.description && (
-                <p className="mt-2 text-sm text-[var(--kp-text)]/75">
-                  {c.description}
+        <div className="collection-index-grid mt-10">
+          {collections.map((collection, index) => (
+            <ScrollReveal key={collection.id} delay={(index % 3) * 70}>
+              <Link
+                href={`/collections/${collection.slug}`}
+                className="collection-index-card rounded-3xl border border-[var(--kp-soft-pink)] bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-md"
+              >
+                <h2 className="font-serif-display text-2xl font-semibold">
+                  {collection.name}
+                </h2>
+                {collection.description && (
+                  <p className="mt-2 text-sm text-[var(--kp-text)]/75">
+                    {collection.description}
+                  </p>
+                )}
+                <p className="mt-4 text-xs font-medium text-[var(--kp-accent)]">
+                  {collection._count.products} pieces →
                 </p>
-              )}
-              <p className="mt-4 text-xs font-medium text-[var(--kp-accent)]">
-                {c._count.products} items →
-              </p>
-            </Link>
+              </Link>
+            </ScrollReveal>
           ))}
         </div>
       )}

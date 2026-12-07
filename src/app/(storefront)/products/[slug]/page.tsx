@@ -1,16 +1,46 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import { productService } from "@/services/product.service";
 import { AddToCartForm } from "@/components/products/AddToCartForm";
 import { RouteFallback } from "@/components/RouteFallback";
+import { absoluteSiteUrl, metaDescription } from "@/lib/seo/site";
 
 export const instant = false;
 
 type ProductDetailPageProps = {
   params: Promise<{ slug: string }>;
 };
+
+export async function generateMetadata({ params }: ProductDetailPageProps): Promise<Metadata> {
+  await io();
+  const { slug } = await params;
+  const product = await productService.getBySlug(slug);
+  if (!product) {
+    return { title: "Product not found", robots: { index: false, follow: false } };
+  }
+
+  const description = metaDescription(product.shortDescription || product.description);
+  const image = product.images?.[0]?.url || "/opengraph-image";
+
+  return {
+    title: product.title,
+    description,
+    alternates: { canonical: `/products/${product.slug}` },
+    keywords: [product.title, product.category?.name, "handmade gift", "K Pink Studio"].filter((keyword): keyword is string => Boolean(keyword)),
+    openGraph: {
+      type: "website",
+      title: product.title,
+      description,
+      url: absoluteSiteUrl(`/products/${product.slug}`),
+      images: [{ url: image, alt: product.images?.[0]?.altText || product.title }],
+    },
+    twitter: { card: "summary_large_image", title: product.title, description, images: [image] },
+    robots: { index: !["DRAFT", "ARCHIVED"].includes(product.status), follow: true },
+  };
+}
 
 export default function ProductDetailPage(props: ProductDetailPageProps) {
   return (
@@ -26,14 +56,37 @@ async function ProductDetailContent({
   await io();
   const { slug } = await params;
   const product = await productService.getBySlug(slug);
-  if (!product) notFound();
+  if (!product || ["DRAFT", "ARCHIVED"].includes(product.status)) notFound();
 
   const purchasable =
     product.status === "PUBLISHED" || product.status === "MADE_TO_ORDER";
   const displayPrice = Number(product.salePrice ?? product.basePrice);
+  const productStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.title,
+    description: product.shortDescription || product.description,
+    sku: product.sku,
+    brand: { "@type": "Brand", name: "K Pink Studio" },
+    category: product.category?.name,
+    image: product.images?.map((image) => image.url),
+    ...(purchasable
+      ? {
+          offers: {
+            "@type": "Offer",
+            priceCurrency: "PKR",
+            price: displayPrice,
+            availability: product.status === "MADE_TO_ORDER" ? "https://schema.org/PreOrder" : "https://schema.org/InStock",
+            url: absoluteSiteUrl(`/products/${product.slug}`),
+            itemCondition: "https://schema.org/NewCondition",
+          },
+        }
+      : {}),
+  };
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productStructuredData).replace(/</g, "\\u003c") }} />
       <div className="grid gap-10 md:grid-cols-2">
         <div className="relative aspect-square overflow-hidden rounded-3xl border border-[var(--kp-soft-pink)] bg-[var(--kp-cream)]">
           {product.images?.[0]?.url ? (

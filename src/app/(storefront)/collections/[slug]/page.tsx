@@ -1,16 +1,43 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db/prisma";
 import { productService } from "@/services/product.service";
 import { ProductCard } from "@/components/products/ProductCard";
 import { RouteFallback } from "@/components/RouteFallback";
+import { absoluteSiteUrl, metaDescription } from "@/lib/seo/site";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 export const instant = false;
 
 type CollectionDetailPageProps = {
   params: Promise<{ slug: string }>;
 };
+
+export async function generateMetadata({ params }: CollectionDetailPageProps): Promise<Metadata> {
+  await io();
+  const { slug } = await params;
+  const collection = await prisma.collection.findFirst({ where: { slug, isActive: true } }).catch(() => null);
+  if (!collection) return { title: "Collection not found", robots: { index: false, follow: false } };
+
+  const description = metaDescription(collection.description || `Explore ${collection.name}, a thoughtful handmade gift collection from K Pink Studio.`);
+  const image = collection.bannerUrl || "/opengraph-image";
+  return {
+    title: collection.name,
+    description,
+    alternates: { canonical: `/collections/${collection.slug}` },
+    keywords: [collection.name, "handmade gift collection", "K Pink Studio"],
+    openGraph: {
+      type: "website",
+      title: collection.name,
+      description,
+      url: absoluteSiteUrl(`/collections/${collection.slug}`),
+      images: [{ url: image, alt: `${collection.name} gift collection` }],
+    },
+    twitter: { card: "summary_large_image", title: collection.name, description, images: [image] },
+  };
+}
 
 export default function CollectionDetailPage(props: CollectionDetailPageProps) {
   return (
@@ -26,10 +53,10 @@ async function CollectionDetailContent({
   await io();
   const { slug } = await params;
   const collection = await prisma.collection
-    .findUnique({ where: { slug } })
+    .findFirst({ where: { slug, isActive: true } })
     .catch(() => null);
 
-  if (!collection) notFound();
+  if (!collection || !collection.isActive) notFound();
 
   const products = await productService.listPublic({ collectionSlug: slug });
 
@@ -46,19 +73,20 @@ async function CollectionDetailContent({
         )}
       </div>
 
-      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {products.map((p) => (
-          <ProductCard
-            key={p.id}
-            slug={p.slug}
-            title={p.title}
-            shortDescription={p.shortDescription}
-            basePrice={Number(p.basePrice)}
-            salePrice={p.salePrice ? Number(p.salePrice) : null}
-            status={p.status}
-            categoryName={p.category?.name}
-            imageUrl={p.images?.[0]?.url}
-          />
+      <div className="product-grid mt-10">
+        {products.map((p, index) => (
+          <ScrollReveal key={p.id} delay={(index % 3) * 70}>
+            <ProductCard
+              slug={p.slug}
+              title={p.title}
+              shortDescription={p.shortDescription}
+              basePrice={Number(p.basePrice)}
+              salePrice={p.salePrice ? Number(p.salePrice) : null}
+              status={p.status}
+              categoryName={p.category?.name}
+              imageUrl={p.images?.[0]?.url}
+            />
+          </ScrollReveal>
         ))}
       </div>
     </div>

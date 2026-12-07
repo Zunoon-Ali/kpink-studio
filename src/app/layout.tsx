@@ -3,6 +3,7 @@ import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { brandingService } from "@/services/branding.service";
 import { CartProvider } from "@/providers/CartProvider";
+import { getSiteUrl } from "@/lib/seo/site";
 
 export const instant = false;
 
@@ -20,21 +21,60 @@ const jakarta = Plus_Jakarta_Sans({
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await brandingService.getSettings();
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const siteUrl = getSiteUrl();
+  const story = settings.brandStory.replace(/\s+/g, " ").trim();
+  const description = story.length > 160 ? `${story.slice(0, 157).trimEnd()}…` : story;
+  const title = `${settings.brandName} | Handmade Flowers & Thoughtful Gifts`;
 
   return {
-    metadataBase: new URL(siteUrl),
+    metadataBase: siteUrl,
     title: {
-      default: `${settings.brandName} | Handmade Gifts & Floral Creations`,
+      default: title,
       template: `%s | ${settings.brandName}`,
     },
-    description: settings.brandStory,
+    description,
+    applicationName: settings.brandName,
+    category: "shopping",
+    keywords: [
+      "handmade gifts Pakistan",
+      "handmade flowers Karachi",
+      "crochet gifts Pakistan",
+      "personalized keepsakes",
+      "K Pink Studio",
+    ],
+    authors: [{ name: settings.brandName }],
+    creator: settings.brandName,
+    publisher: settings.brandName,
+    alternates: { canonical: "/" },
+    icons: {
+      icon: settings.faviconUrl || "/icon.svg",
+      shortcut: settings.faviconUrl || "/icon.svg",
+      apple: settings.faviconUrl || settings.logoUrl || "/logo.png",
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
     openGraph: {
-      title: `${settings.brandName} | ${settings.tagline}`,
-      description: settings.brandStory,
+      title,
+      description,
       type: "website",
       locale: "en_PK",
       siteName: settings.brandName,
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${settings.brandName} handmade gifts` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/opengraph-image"],
     },
   };
 }

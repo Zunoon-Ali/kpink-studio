@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 export const instant = false;
 
@@ -41,61 +42,53 @@ export default async function AdminDashboardPage() {
   ];
 
   return (
-    <div>
-      <h1 className="font-serif-display text-3xl font-semibold">
-        Dashboard Overview
-      </h1>
-      <p className="mt-1 text-sm text-[var(--kp-text)]/70">
-        Real-time store metrics from PostgreSQL.
-      </p>
+    <div className="admin-page">
+      <header className="admin-page-heading">
+        <p className="admin-page-kicker">The studio desk</p>
+        <h1>Good things, at a glance.</h1>
+        <p>A calm overview of the orders and creations moving through your studio.</p>
+      </header>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {metrics.map((m) => (
-          <div
-            key={m.label}
-            className="rounded-2xl border border-[var(--kp-soft-pink)] bg-white p-5"
-          >
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--kp-accent)]">
-              {m.label}
-            </p>
-            <p className="mt-2 font-serif-display text-2xl font-semibold">
-              {m.value}
-            </p>
-          </div>
+      <div className="admin-metric-grid" aria-label="Store summary">
+        {metrics.map((metric, index) => (
+          <ScrollReveal key={metric.label} delay={index * 55}>
+            <article className="admin-metric-card">
+              <p className="admin-metric-label">{metric.label}</p>
+              <p className="admin-metric-value">{metric.value}</p>
+            </article>
+          </ScrollReveal>
         ))}
       </div>
 
-      <div className="mt-10 rounded-2xl border border-[var(--kp-soft-pink)] bg-white p-6">
-        <h2 className="font-serif-display text-xl font-semibold">
-          Recent Orders
-        </h2>
-        {recentOrders.length === 0 ? (
-          <p className="mt-4 text-sm text-[var(--kp-text)]/60">No orders yet.</p>
-        ) : (
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-[var(--kp-soft-pink)] text-xs uppercase text-[var(--kp-text)]/60">
-                  <th className="py-2">Order #</th>
-                  <th className="py-2">Customer</th>
-                  <th className="py-2">Status</th>
-                  <th className="py-2">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentOrders.map((o) => (
-                  <tr key={o.id} className="border-b border-[var(--kp-soft-pink)]/40">
-                    <td className="py-2.5 font-mono text-xs">{o.orderNumber}</td>
-                    <td className="py-2.5">{o.customerName}</td>
-                    <td className="py-2.5">{o.orderStatus}</td>
-                    <td className="py-2.5">PKR {Number(o.total).toLocaleString()}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      <ScrollReveal>
+        <section className="admin-panel" aria-labelledby="recent-orders-title">
+          <header className="admin-panel-heading">
+            <div><p>From the shop</p><h2 id="recent-orders-title">Recent orders</h2></div>
+            <span className="text-xs text-[var(--kp-text)]/55">Latest five</span>
+          </header>
+          {recentOrders.length === 0 ? (
+            <p className="p-6 text-sm text-[var(--kp-muted)]">No orders yet. New orders will find their place here.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="admin-table">
+                <thead>
+                  <tr><th>Order #</th><th>Customer</th><th>Status</th><th>Total</th></tr>
+                </thead>
+                <tbody>
+                  {recentOrders.map((order) => (
+                    <tr key={order.id}>
+                      <td className="font-mono text-[11px]">{order.orderNumber}</td>
+                      <td>{order.customerName}</td>
+                      <td>{order.orderStatus}</td>
+                      <td>PKR {Number(order.total).toLocaleString("en-PK")}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </ScrollReveal>
     </div>
   );
 }

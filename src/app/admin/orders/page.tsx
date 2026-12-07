@@ -8,14 +8,14 @@ export default async function AdminOrdersPage() {
     .catch(() => []);
 
   return (
-    <div>
-      <h1 className="font-serif-display text-3xl font-semibold">Orders</h1>
-      <div className="mt-6 rounded-2xl border border-[var(--kp-soft-pink)] bg-white p-6">
+    <div className="admin-page">
+      <header className="admin-page-heading"><p className="admin-page-kicker">The shop floor</p><h1>Orders</h1><p>Every thoughtful gift currently on its way.</p></header>
+      <div className="admin-panel overflow-hidden">
         {orders.length === 0 ? (
           <p className="text-sm text-[var(--kp-text)]/60">No orders found.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="admin-table">
               <thead>
                 <tr className="border-b border-[var(--kp-soft-pink)] text-xs uppercase text-[var(--kp-text)]/60">
                   <th className="py-2">Order #</th>

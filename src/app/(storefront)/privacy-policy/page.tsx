@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
 
-export const metadata: Metadata = { title: "Privacy Policy" };
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description: "Learn how K Pink Studio handles information used for orders, delivery and customer support.",
+  alternates: { canonical: "/privacy-policy" },
+};
 export const instant = false;
 
 export default function PrivacyPolicyPage() {
