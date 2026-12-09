@@ -42,7 +42,7 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="flex min-h-screen bg-[var(--cream)] text-[var(--dark-brown)]">
+    <div className="flex min-h-screen bg-gradient-to-br from-[#F6C9D3]/50 via-[#FCEEF2] to-[#E8789A]/20 text-[var(--dark-brown)]">
       <aside className="hidden w-64 shrink-0 flex-col border-r border-[var(--gold)]/30 bg-white/80 p-5 backdrop-blur-sm md:flex">
         <Link href="/admin/dashboard" className="block">
           <Logo variant="cream" showTagline />

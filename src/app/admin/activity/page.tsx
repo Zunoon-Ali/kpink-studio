@@ -43,10 +43,10 @@ async function ActivityContent({ searchParams }: ActivityProps) {
       <section className="admin-panel">
         <form className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--kp-line)] p-5">
           <label className="grid gap-2 text-xs font-medium text-[var(--kp-text)]/70">Activity date (Karachi)
-            <input type="date" name="date" value={date} max={today} className="rounded-xl border border-[var(--kp-soft-pink)] px-3 py-2 text-sm text-[var(--kp-text)]" />
+            <input type="date" name="date" defaultValue={date} max={today} className="rounded-xl border border-[var(--gold)]/40 bg-white px-3 py-2 text-sm text-[var(--dark-brown)]" />
           </label>
-          <p className="text-xs text-[var(--kp-text)]/60">{total} event{total === 1 ? "" : "s"}</p>
-          <button className="button button-dark" type="submit">View day</button>
+          <p className="text-xs text-[var(--dark-brown)]/60">{total} event{total === 1 ? "" : "s"}</p>
+          <button className="rounded-full bg-[var(--maroon)] px-5 py-2 text-xs font-semibold text-[var(--cream)] hover:bg-[var(--burgundy)]" type="submit">View day</button>
         </form>
         {events.length ? (
           <ol className="divide-y divide-[var(--kp-line)]">
