@@ -30,7 +30,8 @@ export async function GET(req: Request) {
   const expectedNonce = cookieStore.get("kpink_google_nonce")?.value;
   const verifier = cookieStore.get("kpink_google_verifier")?.value;
   if (!code || !returnedState || !expectedState || returnedState !== expectedState || !expectedNonce || !verifier) {
-    return failureRedirect(req.url);
+    console.warn("Google admin callback rejected: state or verifier cookie missing/mismatched.");
+    return failureRedirect(req.url, "google-state");
   }
 
   try {
@@ -48,9 +49,16 @@ export async function GET(req: Request) {
       }),
       cache: "no-store",
     });
-    if (!tokenResponse.ok) return failureRedirect(req.url);
+    if (!tokenResponse.ok) {
+      const providerError = await tokenResponse.json().catch(() => ({})) as { error?: string };
+      console.error("Google OAuth code exchange rejected:", { status: tokenResponse.status, code: providerError.error || "unknown" });
+      return failureRedirect(req.url, "google-token");
+    }
     const tokenBody = await tokenResponse.json() as { id_token?: string };
-    if (!tokenBody.id_token) return failureRedirect(req.url);
+    if (!tokenBody.id_token) {
+      console.error("Google OAuth token response did not include an ID token.");
+      return failureRedirect(req.url, "google-token");
+    }
 
     const { payload } = await jwtVerify(tokenBody.id_token, GOOGLE_KEYS, {
       issuer: ["https://accounts.google.com", "accounts.google.com"],
@@ -58,17 +66,31 @@ export async function GET(req: Request) {
       clockTolerance: 5,
     });
     const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
-    if (payload.nonce !== expectedNonce || payload.email_verified !== true || !isAllowedAdminEmail(email)) {
-      return failureRedirect(req.url);
+    if (payload.nonce !== expectedNonce) {
+      console.warn("Google admin callback rejected: nonce mismatch.");
+      return failureRedirect(req.url, "google-state");
+    }
+    if (payload.email_verified !== true) {
+      console.warn("Google admin callback rejected: provider email is not verified.");
+      return failureRedirect(req.url, "google-email");
+    }
+    if (!isAllowedAdminEmail(email)) {
+      console.warn("Google admin callback rejected: email is not on the admin allowlist.");
+      return failureRedirect(req.url, "google-allowlist");
     }
 
     const user = await prisma.user.findUnique({ where: { email } });
-    if (!user || !user.isActive) return failureRedirect(req.url);
+    if (!user || !user.isActive) {
+      console.warn("Google admin callback rejected: allowlisted user is missing or inactive in the database.");
+      return failureRedirect(req.url, "google-user");
+    }
     if (!checkRateLimit(`email-mfa:${user.id}`, 5, 15 * 60_000).allowed) return failureRedirect(req.url, "rate-limit");
 
     const challenge = await issueEmailMfa(user.id, email);
-    const response = NextResponse.redirect(new URL("/login/verify", origin));
-    setMfaCookie(response, challenge, "google");
+    const verifyUrl = new URL("/login/verify", origin);
+    if (!challenge.emailSent) verifyUrl.searchParams.set("delivery", "failed");
+    const response = NextResponse.redirect(verifyUrl);
+    setMfaCookie(response, challenge.token, "google");
     for (const name of COOKIE_NAMES) response.cookies.set(name, "", { path: "/api/auth/google", maxAge: 0 });
     return response;
   } catch (error) {
