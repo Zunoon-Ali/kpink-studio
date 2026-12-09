@@ -3,19 +3,30 @@
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { PRODUCTS } from "@/data/products";
-import { ProductCard } from "@/components/ui/ProductCard";
+import { ProductCard } from "@/components/products/ProductCard";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function DiscoverGrid() {
+export interface DbProductCard {
+  id: string;
+  slug: string;
+  title: string;
+  shortDescription?: string | null;
+  basePrice: number;
+  salePrice?: number | null;
+  status: string;
+  categoryName?: string | null;
+  imageUrl?: string | null;
+}
+
+export function DiscoverGrid({ products }: { products: DbProductCard[] }) {
   const gridRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduced) return;
+      if (reduced || !gridRef.current) return;
 
       gsap.from(".discover-card", {
         y: 40,
@@ -51,13 +62,28 @@ export function DiscoverGrid() {
           </MagneticButton>
         </div>
 
-        <div ref={gridRef} className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {PRODUCTS.map((product) => (
-            <div key={product.id} className="discover-card">
-              <ProductCard product={product} />
-            </div>
-          ))}
-        </div>
+        {products.length === 0 ? (
+          <div className="mt-12 rounded-3xl border border-dashed border-[var(--gold)]/40 bg-white/60 p-12 text-center text-sm text-[var(--dark-brown)]/70">
+            No published products yet. Add products from the Admin Dashboard.
+          </div>
+        ) : (
+          <div ref={gridRef} className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {products.map((product) => (
+              <div key={product.id} className="discover-card">
+                <ProductCard
+                  slug={product.slug}
+                  title={product.title}
+                  shortDescription={product.shortDescription}
+                  basePrice={product.basePrice}
+                  salePrice={product.salePrice}
+                  status={product.status}
+                  categoryName={product.categoryName}
+                  imageUrl={product.imageUrl}
+                />
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
