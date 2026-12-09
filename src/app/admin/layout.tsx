@@ -9,8 +9,12 @@ import {
   Package,
   ShoppingCart,
   Palette,
+  Type,
+  FileText,
   Activity,
 } from "lucide-react";
+
+export const instant = false;
 
 export const metadata: Metadata = {
   title: "Admin Dashboard | KPink Studio",
@@ -21,7 +25,9 @@ const ADMIN_NAV = [
   { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
   { label: "Products & Inventory", href: "/admin/products", icon: Package },
   { label: "Orders", href: "/admin/orders", icon: ShoppingCart },
-  { label: "Branding & CMS", href: "/admin/branding", icon: Palette },
+  { label: "Branding & Content", href: "/admin/branding", icon: Palette },
+  { label: "Theme & Fonts", href: "/admin/theme", icon: Type },
+  { label: "Blogs & Stories", href: "/admin/blogs", icon: FileText },
   { label: "Activity Logs", href: "/admin/activity", icon: Activity },
 ];
 
