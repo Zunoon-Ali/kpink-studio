@@ -1,11 +1,13 @@
 import { createHash, createHmac, randomInt, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
-import nodemailer from "nodemailer";
+import nodemailer, { type Transporter } from "nodemailer";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/db/prisma";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 
 const MFA_COOKIE = "kpink_login_mfa";
 const MFA_METHOD_COOKIE = "kpink_login_method";
-const MFA_TTL_SECONDS = 5 * 60;
+const MFA_CODE_TTL_SECONDS = 5 * 60;
+const MFA_SESSION_TTL_SECONDS = 10 * 60;
 
 function authSecret(): string {
   const secret = process.env.AUTH_SECRET;
@@ -27,14 +29,14 @@ export function setMfaCookie(response: import("next/server").NextResponse, token
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/api/auth",
-    maxAge: MFA_TTL_SECONDS,
+    maxAge: MFA_SESSION_TTL_SECONDS,
   });
   response.cookies.set(MFA_METHOD_COOKIE, method, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/api/auth",
-    maxAge: MFA_TTL_SECONDS,
+    maxAge: MFA_SESSION_TTL_SECONDS,
   });
 }
 
@@ -59,6 +61,14 @@ export async function getMfaLoginMethod(): Promise<"password" | "google"> {
   return (await cookies()).get(MFA_METHOD_COOKIE)?.value === "google" ? "google" : "password";
 }
 
+export async function refreshMfaCookie(response: import("next/server").NextResponse) {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(MFA_COOKIE)?.value;
+  if (!token) return;
+  const method = cookieStore.get(MFA_METHOD_COOKIE)?.value === "google" ? "google" : "password";
+  setMfaCookie(response, token, method);
+}
+
 function createMailer() {
   const host = process.env.SMTP_HOST;
   const user = process.env.SMTP_USER;
@@ -77,25 +87,36 @@ function createMailer() {
   return { transporter, from: process.env.SMTP_FROM || user };
 }
 
-async function sendCode(email: string, code: string) {
+async function sendCode(email: string, code: string): Promise<boolean> {
   if (
     process.env.NODE_ENV !== "production" &&
     (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASSWORD)
   ) {
     console.info(`[DEV MFA] Sign-in code for ${email}: ${code}`);
-    return;
+    return false;
   }
-  const { transporter, from } = createMailer();
+  let transporter: Transporter | null = null;
   try {
+    const mailer = createMailer();
+    transporter = mailer.transporter;
     await transporter.sendMail({
-      from,
+      from: mailer.from,
       to: email,
       subject: "Your K Pink Studio sign-in code",
       text: `Your sign-in code is ${code}. It expires in five minutes. If you did not request this, ignore this email.`,
       html: `<div style="font-family:Arial,sans-serif;color:#302927"><p>Your K Pink Studio sign-in code:</p><p style="font-size:28px;font-weight:700;letter-spacing:8px">${code}</p><p>This code expires in five minutes. If you did not request it, ignore this email.</p></div>`,
     });
+    return true;
+  } catch (error) {
+    console.error("Admin MFA email delivery failed:", error instanceof Error ? `${error.name}: ${error.message}` : "Unknown error");
+    if (process.env.NODE_ENV !== "production") {
+      console.warn("[DEV MFA] SMTP delivery failed; using the local terminal code.");
+      console.info(`[DEV MFA] Sign-in code for ${email}: ${code}`);
+      return false;
+    }
+    return false;
   } finally {
-    transporter.close();
+    transporter?.close();
   }
 }
 
@@ -114,22 +135,71 @@ export async function sendPasswordResetEmail(email: string, resetUrl: string) {
   }
 }
 
-export async function issueEmailMfa(userId: string, email: string): Promise<string> {
+export async function issueEmailMfa(userId: string, email: string): Promise<{ token: string; emailSent: boolean }> {
   const token = randomBytes(32).toString("base64url");
   const code = String(randomInt(100_000, 1_000_000));
   const challengeId = randomUUID();
   await prisma.$executeRaw`
     INSERT INTO "AdminLoginChallenge" ("id", "userId", "tokenHash", "codeHash", "expiresAt", "createdAt", "attempts")
-    VALUES (${challengeId}, ${userId}, ${hashToken(token)}, ${hashCode(token, code)}, ${new Date(Date.now() + MFA_TTL_SECONDS * 1000)}, NOW(), 0)
+    VALUES (${challengeId}, ${userId}, ${hashToken(token)}, ${hashCode(token, code)}, ${new Date(Date.now() + MFA_CODE_TTL_SECONDS * 1000)}, NOW(), 0)
   `;
 
-  try {
-    await sendCode(email, code);
-    return token;
-  } catch (error) {
-    await prisma.$executeRaw`DELETE FROM "AdminLoginChallenge" WHERE "id" = ${challengeId}`.catch(() => undefined);
-    throw error;
+  const emailSent = await sendCode(email, code);
+  return { token, emailSent };
+}
+
+type MfaResendResult = { status: "sent" | "delivery-failed" | "rate-limited" } | null;
+
+export async function resendEmailMfa(): Promise<MfaResendResult> {
+  const token = (await cookies()).get(MFA_COOKIE)?.value;
+  if (!token) return null;
+
+  const challenges = await prisma.$queryRaw<Array<{
+    id: string;
+    userId: string;
+    email: string;
+    isActive: boolean;
+    createdAt: Date;
+    consumedAt: Date | null;
+  }>>`
+    SELECT c."id", c."userId", u."email", u."isActive", c."createdAt", c."consumedAt"
+    FROM "AdminLoginChallenge" c
+    JOIN "User" u ON u."id" = c."userId"
+    WHERE c."tokenHash" = ${hashToken(token)}
+    LIMIT 1
+  `;
+  const challenge = challenges[0];
+  if (
+    !challenge || challenge.consumedAt || !challenge.isActive ||
+    !isAllowedAdminEmail(challenge.email) ||
+    Date.now() - challenge.createdAt.getTime() > MFA_SESSION_TTL_SECONDS * 1000
+  ) return null;
+
+  if (!checkRateLimit(`email-mfa:${challenge.userId}`, 5, 15 * 60_000).allowed) {
+    return { status: "rate-limited" };
   }
+
+  const code = String(randomInt(100_000, 1_000_000));
+  const emailSent = await sendCode(challenge.email, code);
+  if (!emailSent && process.env.NODE_ENV === "production") {
+    return { status: "delivery-failed" };
+  }
+
+  const updated = await prisma.$queryRaw<Array<{ id: string }>>`
+    UPDATE "AdminLoginChallenge"
+    SET "codeHash" = ${hashCode(token, code)},
+        "expiresAt" = ${new Date(Date.now() + MFA_CODE_TTL_SECONDS * 1000)},
+        "attempts" = 0,
+        "createdAt" = NOW()
+    WHERE "id" = ${challenge.id}
+      AND "tokenHash" = ${hashToken(token)}
+      AND "consumedAt" IS NULL
+      AND "userId" = ${challenge.userId}
+    RETURNING "id"
+  `;
+  if (updated.length !== 1) return null;
+
+  return { status: emailSent ? "sent" : "delivery-failed" };
 }
 
 export async function verifyEmailMfa(code: string) {
