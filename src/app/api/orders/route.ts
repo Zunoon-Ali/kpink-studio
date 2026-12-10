@@ -27,7 +27,7 @@ export async function POST(req: Request) {
     const lines = order.items.map((item) => `• ${item.quantity} × ${item.productTitle}${item.variantName ? ` (${item.variantName})` : ""} — PKR ${Number(item.lineTotal).toLocaleString("en-PK")}`).join("\n");
     const whatsappText = encodeURIComponent(`Assalam-o-Alaikum KPink Studio, I have placed order ${order.orderNumber}.\n\n${lines}\n\nSubtotal: PKR ${Number(order.subtotal).toLocaleString("en-PK")}\nDelivery: PKR ${Number(order.deliveryFee).toLocaleString("en-PK")}\nTotal: PKR ${Number(order.total).toLocaleString("en-PK")}\n\nCustomer: ${order.customerName}\nEmail: ${order.customerEmail}\nPhone / WhatsApp: ${order.customerPhone}\nDelivery address: ${order.shippingAddress}, ${order.city}${order.notes ? `\nNotes: ${order.notes}` : ""}`);
     return NextResponse.json(
-      { orderNumber: order.orderNumber, total: Number(order.total), deliveryFee: Number(order.deliveryFee), emailSent, whatsappUrl: `https://wa.me/923333318167?text=${whatsappText}` },
+      { orderNumber: order.orderNumber, total: Number(order.total), deliveryFee: Number(order.deliveryFee), emailSent, whatsappUrl: `https://wa.me/923333183167?text=${whatsappText}` },
       { status: 201 }
     );
   } catch (err: unknown) {
