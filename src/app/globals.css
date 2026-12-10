@@ -40,13 +40,13 @@ body {
 .scroll-reveal { will-change: auto; }
 .hero-word:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 .kp-royal-hero {
-  background: radial-gradient(ellipse at 50% 42%, #fffdf9 0%, var(--cream) 48%, #f6e6df 100%);
+  background: radial-gradient(ellipse at 76% 46%, #632b3c 0%, #431a2b 40%, #2d111e 78%);
 }
 .kp-royal-hero::before {
-  content: ""; position: absolute; inset: 1rem; border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
-  border-radius: 45% 45% 2rem 2rem; pointer-events: none;
+  content: ""; position: absolute; inset: 1.2rem; z-index: -1; pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--gold-light) 22%, transparent); border-radius: 1.5rem;
 }
-@media (max-width: 640px) { .kp-royal-hero::before { inset: .5rem; border-radius: 45% 45% 1.25rem 1.25rem; } }
+@media (max-width: 640px) { .kp-royal-hero::before { inset: .5rem; border-radius: 1rem; } }
 
 /* ---------- KPink design tokens (admin-editable via SiteSettings) ---------- */
 :root {
@@ -143,7 +143,10 @@ body {
   display: grid;
   gap: 1.75rem;
   grid-template-columns: repeat(1, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
 }
+.product-grid > * { min-width: 0; height: 100%; }
+.product-grid > * > a { height: 100%; }
 @media (min-width: 640px) { .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 

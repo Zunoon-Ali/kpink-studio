@@ -39,9 +39,9 @@ export function ProductCard({
   return (
     <Link
       href={`/products/${slug}`}
-      className="group flex flex-col overflow-hidden rounded-3xl border border-[var(--gold)]/30 bg-white/90 p-3 shadow-sm transition-all hover:-translate-y-1 hover:shadow-md"
+      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[1.5rem] border border-[var(--gold)]/35 bg-[#fffdf9] p-3 shadow-[0_8px_30px_rgba(46,16,29,.06)] transition-all duration-300 hover:-translate-y-1 hover:border-[var(--gold)]/70 hover:shadow-[0_18px_40px_rgba(46,16,29,.12)]"
     >
-      <div className="relative aspect-[4/5] w-full overflow-hidden arch-mask bg-[var(--blush-pink)]/20">
+      <div className="relative aspect-[4/5] w-full shrink-0 overflow-hidden rounded-[1.15rem] border border-[var(--gold)]/15 bg-[linear-gradient(145deg,#f6e9e3,#fff9f2_50%,#eedbd0)]">
         {imageUrl ? (
           <Image
             src={imageUrl}
@@ -50,7 +50,7 @@ export function ProductCard({
             sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 25vw"
             unoptimized={imageUrl.startsWith("http://") || imageUrl.startsWith("https://")}
             style={{ filter: `brightness(${Math.min(200, Math.max(0, imageFilters?.brightness ?? 100))}%) contrast(${Math.min(200, Math.max(0, imageFilters?.contrast ?? 100))}%) saturate(${Math.min(200, Math.max(0, imageFilters?.saturation ?? 100))}%)` }}
-            className="object-contain p-3 transition-transform duration-500 group-hover:scale-[1.03]"
+            className="object-contain p-4 transition-transform duration-500 group-hover:scale-[1.045] sm:p-5"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-xs uppercase tracking-widest text-[var(--maroon)]/70">
@@ -64,30 +64,33 @@ export function ProductCard({
         )}
       </div>
 
-      <div className="flex flex-1 flex-col px-2 pt-4 pb-2">
+      <div className="flex flex-1 flex-col px-2 pb-2 pt-4">
         {(brandName || categoryName) && (
-          <span className="text-[11px] font-semibold uppercase tracking-widest text-[var(--gold)]">
+          <span className="min-h-4 text-[10px] font-semibold uppercase tracking-[.18em] text-[#9a783c]">
             {brandName || categoryName}
           </span>
         )}
-        <h3 className="mt-1 font-display text-lg font-medium text-[var(--maroon)]">
+        {!brandName && !categoryName && <span className="min-h-4" aria-hidden="true" />}
+        <h3 className="mt-1 line-clamp-2 min-h-[3.3rem] font-display text-[1.08rem] font-medium leading-[1.5rem] text-[var(--maroon)]">
           {title}
         </h3>
-        {shortDescription && (
-          <p className="mt-1 line-clamp-2 text-xs text-[var(--dark-brown)]/70">
+        {shortDescription ? (
+          <p className="mt-1 line-clamp-2 min-h-9 text-[11px] leading-[1.15rem] text-[var(--dark-brown)]/70">
             {shortDescription}
           </p>
+        ) : (
+          <p className="mt-1 min-h-9" aria-hidden="true" />
         )}
-        <div className="mt-auto flex items-center justify-between pt-4">
-          <span className="flex flex-wrap items-baseline gap-2 text-sm font-semibold text-[var(--dark-brown)]">
+        <div className="mt-auto flex min-h-12 items-center justify-between gap-2 border-t border-[var(--gold)]/20 pt-3">
+          <span className="min-w-0 text-[13px] font-semibold leading-5 text-[var(--dark-brown)]">
             PKR {displayPrice.toLocaleString("en-PK")}
             {salePrice != null && salePrice < basePrice && (
-              <span className="text-xs font-normal text-[var(--dark-brown)]/50 line-through">
+              <span className="ml-1 block text-[10px] font-normal text-[var(--dark-brown)]/50 line-through sm:inline">
                 PKR {basePrice.toLocaleString("en-PK")}
               </span>
             )}
           </span>
-          <span className="rounded-full bg-[var(--maroon)] px-4 py-1.5 text-xs font-medium text-[var(--cream)] transition-colors group-hover:bg-[var(--burgundy)]">
+          <span className="shrink-0 rounded-full bg-[var(--maroon)] px-3 py-2 text-[10px] font-semibold text-[var(--cream)] transition-colors group-hover:bg-[var(--burgundy)] sm:px-3.5 sm:text-[11px]">
             View Details
           </span>
         </div>

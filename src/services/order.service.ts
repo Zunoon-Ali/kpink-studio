@@ -5,7 +5,6 @@ import { prisma } from "@/lib/db/prisma";
 import { couponService } from "@/services/coupon.service";
 import { recordAuditLog } from "@/lib/security/audit";
 
-const STANDARD_DELIVERY_FEE = 250;
 
 function generateOrderNumber(): string {
   const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, "");
@@ -94,7 +93,6 @@ export const orderService: IOrderService = {
       }
 
       let discountAmount = 0;
-      let freeDelivery = false;
       let couponId: string | null = null;
 
       if (input.couponCode) {
@@ -107,11 +105,11 @@ export const orderService: IOrderService = {
           throw new Error(evalResult.reason || "Invalid coupon");
         }
         discountAmount = evalResult.discountAmount;
-        freeDelivery = evalResult.freeDelivery;
         couponId = evalResult.couponId ?? null;
       }
 
-      const deliveryFee = freeDelivery ? 0 : STANDARD_DELIVERY_FEE;
+      // Delivery is quoted over WhatsApp after the destination is confirmed.
+      const deliveryFee = 0;
       const total = Math.max(0, Math.round((subtotal - discountAmount + deliveryFee) * 100) / 100);
 
       const order = await tx.order.create({

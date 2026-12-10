@@ -41,7 +41,7 @@ export function GiftFinderSection({ products, categories, content }: { products:
           ))}
         </div>
 
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="product-grid mt-12">
           {filtered.map((product) => (
             <ProductCard
               key={product.id}

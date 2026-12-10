@@ -63,7 +63,7 @@ export function DiscoverGrid({ products, content }: { products: DbProductCard[];
             No published products yet.
           </div>
         ) : (
-          <div ref={gridRef} className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div ref={gridRef} className="product-grid mt-12">
             {products.map((product) => (
               <div key={product.id} className="discover-card">
                 <ProductCard

@@ -16,7 +16,7 @@ export function CollectionsHorizontal({ collections, content }: { collections: C
   if (collections.length === 0) return null;
 
   return (
-    <section className="bg-[var(--cream)] px-6 py-24">
+    <section id="collections" className="bg-[var(--cream)] px-6 py-24">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-wrap items-end justify-between gap-4">
           {(content?.eyebrow || content?.title) && <div>

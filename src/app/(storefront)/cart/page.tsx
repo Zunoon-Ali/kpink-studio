@@ -13,7 +13,6 @@ export default function CartPage() {
 function CartContents() {
   const { items, updateQty, removeItem } = useCartStore();
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const delivery = items.length ? 250 : 0;
 
   if (items.length === 0) {
     return (
@@ -154,11 +153,11 @@ function CartContents() {
               </div>
               <div className="flex justify-between text-[var(--kp-text)]/80">
                 <span>Delivery</span>
-                <span>PKR {delivery.toLocaleString()}</span>
+                <span className="max-w-36 text-right text-xs text-[var(--kp-text)]/60">Quoted on WhatsApp by location</span>
               </div>
               <div className="flex justify-between border-t border-[var(--kp-soft-pink)] pt-3 text-base font-bold text-[var(--kp-text)]">
-                <span>Estimated Total</span>
-                <span>PKR {(subtotal + delivery).toLocaleString()}</span>
+                <span>Product subtotal</span>
+                <span>PKR {subtotal.toLocaleString()}</span>
               </div>
             </div>
             <Link

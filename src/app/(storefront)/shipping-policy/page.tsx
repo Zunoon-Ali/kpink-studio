@@ -33,8 +33,8 @@ export default function ShippingPolicyPage() {
       <section>
         <h2>Delivery Fees</h2>
         <p>
-          A standard delivery fee of PKR 250 applies at checkout. Free delivery
-          may be offered through coupons or selected bundles.
+          Delivery charges are confirmed on WhatsApp after we check your delivery
+          location. No delivery fee is added to the online checkout total.
         </p>
       </section>
       <section>

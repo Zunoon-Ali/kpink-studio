@@ -20,8 +20,7 @@ export default function CheckoutPage() {
   const idempotencyKey = useRef<string | null>(null);
 
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const delivery = items.length ? 250 : 0;
-  const total = subtotal + delivery;
+  const total = subtotal;
 
   async function submitOrder(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -54,7 +53,7 @@ export default function CheckoutPage() {
       <p className="mt-3 text-sm text-[var(--dark-brown)]/80">Your order <strong>{placed.orderNumber}</strong> is saved. We’ll confirm the handmade customization and delivery details with you on WhatsApp.</p>
       <p className="mt-3 text-xs text-[var(--dark-brown)]/65">{placed.emailSent ? `Confirmation sent to ${email}.` : `Email confirmation could not be sent; please keep order ${placed.orderNumber} for reference.`}</p>
       <a href={placed.whatsappUrl} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex rounded-full bg-[#187b55] px-7 py-3 text-sm font-semibold text-white">Send order details to KPink on WhatsApp</a>
-      <p className="mt-3 text-xs text-[var(--dark-brown)]/60">PKR {placed.total.toLocaleString("en-PK")} total, including PKR {placed.deliveryFee.toLocaleString("en-PK")} delivery.</p>
+      <p className="mt-3 text-xs text-[var(--dark-brown)]/60">Product subtotal: PKR {placed.total.toLocaleString("en-PK")} · Delivery will be quoted on WhatsApp after checking your location.</p>
       <Link href="/products" className="mt-6 inline-block text-sm text-[var(--maroon)] underline">Continue shopping</Link>
     </div>
   );
@@ -79,7 +78,7 @@ export default function CheckoutPage() {
         <h2 className="font-display text-xl text-[var(--maroon)]">Order summary</h2>
         {items.map((item) => <div key={`${item.productId}-${item.variant ?? ""}`} className="flex justify-between gap-3 text-xs"><span>{item.quantity} × {item.title}{item.variant ? ` · ${item.variant}` : ""}</span><span>PKR {(item.price * item.quantity).toLocaleString("en-PK")}</span></div>)}
         {giftWrap && <p className="text-xs text-[var(--dark-brown)]/70">Complimentary gift wrap included</p>}
-        <div className="space-y-1 border-t border-[var(--gold)]/25 pt-3 text-sm"><div className="flex justify-between"><span>Subtotal</span><span>PKR {subtotal.toLocaleString("en-PK")}</span></div><div className="flex justify-between"><span>Delivery to {city || "Karachi"}</span><span>PKR {delivery.toLocaleString("en-PK")}</span></div><div className="flex justify-between font-semibold text-[var(--maroon)]"><span>Total</span><span>PKR {total.toLocaleString("en-PK")}</span></div></div>
+        <div className="space-y-2 border-t border-[var(--gold)]/25 pt-3 text-sm"><div className="flex justify-between font-semibold text-[var(--maroon)]"><span>Product subtotal</span><span>PKR {total.toLocaleString("en-PK")}</span></div><p className="text-xs leading-relaxed text-[var(--dark-brown)]/65">Delivery is not charged here. We’ll confirm its cost on WhatsApp after checking your delivery location.</p></div>
       </aside>
     </div>
   </div>;

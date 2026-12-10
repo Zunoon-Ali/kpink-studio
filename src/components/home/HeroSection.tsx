@@ -1,152 +1,93 @@
 "use client";
 
-export interface HeroConfig {
-  eyebrow: string;
-  titleA: string;
-  titleB: string;
-  subtitle: string;
-  ctaPrimaryLabel: string;
-  ctaPrimaryHref: string;
-  ctaSecondaryLabel: string;
-  ctaSecondaryHref: string;
-  images: string[];
-  scrollLabel: string;
-}
-
 import { useLayoutEffect, useRef } from "react";
+import { ArrowDown, Flower2, Sparkles } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { SafeImage } from "@/components/ui/SafeImage";
 
-gsap.registerPlugin(ScrollTrigger);
+export interface HeroConfig {
+  eyebrow: string; titleA: string; titleB: string; subtitle: string;
+  ctaPrimaryLabel: string; ctaPrimaryHref: string; ctaSecondaryLabel: string;
+  ctaSecondaryHref: string; images: string[]; scrollLabel: string;
+}
 
-const FLOAT_POSITIONS = [
-  "left-[6%] top-[16%] h-36 w-28",
-  "right-[8%] top-[18%] h-40 w-32",
-  "bottom-[14%] left-[12%] h-32 w-28 rounded-3xl",
-  "bottom-[16%] right-[11%] h-32 w-28 rounded-3xl",
-];
+gsap.registerPlugin(ScrollTrigger);
 
 export function HeroSection({ config }: { config?: Partial<HeroConfig> }) {
   const hero = (config ?? {}) as HeroConfig;
   const rootRef = useRef<HTMLElement>(null);
-  const squiggleRef = useRef<SVGPathElement>(null);
+  const images = hero.images.filter(Boolean).slice(0, 4);
 
   useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = gsap.context(() => {
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduced) return;
-
-      gsap.from(".hero-word", {
-        y: 60,
-        opacity: 0,
-        duration: 0.9,
-        stagger: 0.08,
-        ease: "power3.out",
-      });
-
-      if (squiggleRef.current) {
-        const len = squiggleRef.current.getTotalLength();
-        gsap.fromTo(
-          squiggleRef.current,
-          { strokeDasharray: len, strokeDashoffset: len },
-          { strokeDashoffset: 0, duration: 1.4, ease: "power2.out", delay: 0.2 }
-        );
-      }
-
-      gsap.utils.toArray<HTMLElement>(".hero-float").forEach((el, idx) => {
-        gsap.to(el, {
-          y: idx % 2 === 0 ? -14 : 14,
-          duration: 2.8 + idx * 0.4,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-        });
-
-        gsap.to(el, {
-          yPercent: (idx + 1) * -12,
-          ease: "none",
-          scrollTrigger: {
-            trigger: rootRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-      });
-    }, rootRef);
-
+      gsap.from(".royal-hero-copy", { y: 26, autoAlpha: 0, duration: 0.8, stagger: 0.1, ease: "power3.out" });
+      gsap.from(".royal-hero-art", { y: 32, scale: 0.97, autoAlpha: 0, duration: 1, delay: 0.16, ease: "power3.out" });
+      gsap.to(".royal-hero-art-image", { yPercent: 7, ease: "none", scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: 0.7 } });
+      gsap.to(".royal-orbit", { rotate: 18, duration: 16, repeat: -1, yoyo: true, ease: "sine.inOut" });
+    }, root);
     return () => ctx.revert();
   }, []);
 
-  const images = hero.images.filter(Boolean).slice(0, 4);
-
   return (
-    <section
-      ref={rootRef}
-      className="kp-royal-hero relative flex min-h-[90vh] flex-col items-center justify-center overflow-hidden px-6 py-20 text-center"
-    >
-      <svg
-        className="pointer-events-none absolute left-1/2 top-1/2 w-[90vw] max-w-4xl -translate-x-1/2 -translate-y-1/2 opacity-35"
-        viewBox="0 0 800 300"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path
-          ref={squiggleRef}
-          d="M20 180 C120 40, 220 260, 340 130 C460 0, 560 250, 780 90"
-          stroke="var(--kp-accent, #E8789A)"
-          strokeWidth="4"
-          strokeLinecap="round"
-        />
-      </svg>
+    <section ref={rootRef} className="kp-royal-hero relative isolate overflow-hidden px-5 pb-12 pt-28 text-[var(--cream)] sm:px-8 sm:pb-16 sm:pt-32 lg:min-h-[calc(100svh-5rem)] lg:pt-24">
+      <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+        <div className="absolute -left-40 top-20 h-96 w-96 rounded-full bg-[#8b4e54]/20 blur-3xl" />
+        <div className="absolute -right-24 bottom-0 h-[32rem] w-[32rem] rounded-full bg-[#9f8050]/10 blur-3xl" />
+        <div className="royal-orbit absolute -right-48 -top-48 h-[34rem] w-[34rem] rounded-full border border-[var(--gold-light)]/15" />
+        <div className="absolute -right-32 -top-32 h-[30rem] w-[30rem] rounded-full border border-[var(--gold-light)]/10" />
+      </div>
 
-      {images.map((src, i) => (
-        <div
-          key={src + i}
-          className={`hero-float pointer-events-none absolute overflow-hidden arch-mask border border-[var(--gold)]/40 bg-white/80 opacity-35 shadow-lg sm:opacity-70 md:opacity-100 ${FLOAT_POSITIONS[i % FLOAT_POSITIONS.length]}`}
-        >
-          <SafeImage src={src} alt="" fill className="object-cover" />
+      <div className="mx-auto grid w-full max-w-[1380px] items-center gap-12 lg:grid-cols-[1.02fr_.98fr] lg:gap-10 xl:gap-20">
+        <div className="relative z-10 max-w-2xl lg:py-8">
+          <div className="royal-hero-copy mb-7 inline-flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[.3em] text-[var(--gold-light)] sm:text-xs">
+            <span className="h-px w-9 bg-[var(--gold)]" />
+            {hero.eyebrow}
+          </div>
+          <h1 className="font-display text-[clamp(3.45rem,7.1vw,7.2rem)] font-medium leading-[.91] tracking-[-.045em] text-[#fff9ed]">
+            <span className="royal-hero-copy block">{hero.titleA}</span>
+            <span className="royal-hero-copy mt-2 block font-light italic text-[var(--gold-light)]">{hero.titleB}</span>
+          </h1>
+          <p className="royal-hero-copy mt-7 max-w-lg text-sm leading-7 text-[#f8e9df]/78 sm:text-base sm:leading-8">{hero.subtitle}</p>
+          <div className="royal-hero-copy mt-9 flex flex-wrap items-center gap-3 sm:gap-4">
+            <MagneticButton href={hero.ctaPrimaryHref} variant="primary" magnetic={false} className="!border-[var(--gold-light)] !bg-[var(--gold-light)] !text-[var(--burgundy)] hover:!border-white hover:!bg-white">
+              {hero.ctaPrimaryLabel}
+            </MagneticButton>
+            <MagneticButton href={hero.ctaSecondaryHref} variant="secondary" magnetic={false} className="!border-white/35 !text-[#fff9ed] hover:!border-[var(--gold-light)] hover:!bg-white/10">
+              {hero.ctaSecondaryLabel}
+            </MagneticButton>
+          </div>
+          <div className="royal-hero-copy mt-11 flex items-center gap-4 border-t border-white/15 pt-5 text-[10px] uppercase tracking-[.2em] text-[#f8e9df]/65 sm:mt-14">
+            <Flower2 size={19} strokeWidth={1.3} className="shrink-0 text-[var(--gold-light)]" />
+            <span>Shaped by hand <span className="px-2 text-[var(--gold)]">·</span> Made to be remembered</span>
+          </div>
         </div>
-      ))}
 
-      <div className="relative z-10 max-w-5xl">
-        <span className="hero-word mx-auto mb-7 inline-flex items-center gap-3 rounded-full border border-[var(--gold)]/45 bg-white/65 px-5 py-2 text-[10px] font-semibold uppercase tracking-[.25em] text-[var(--maroon)] shadow-sm">
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--gold)]" /> Karachi · Handmade with care
-        </span>
-        <p className="hero-word text-xs font-semibold uppercase tracking-[0.28em] text-[var(--gold)]">
-          {hero.eyebrow}
-        </p>
-
-        <h1 className="mt-6 font-display text-[clamp(3rem,9.5vw,7.5rem)] font-medium leading-[0.95] tracking-tight text-[var(--maroon)]">
-          <span className="hero-word inline-block">{hero.titleA}</span>
-          <br />
-          <span className="hero-word inline-block italic text-[var(--rose-pink)]">
-            {hero.titleB}
-          </span>
-        </h1>
-
-        <p className="hero-word mx-auto mt-6 max-w-xl text-base text-[var(--dark-brown)]/80 sm:text-lg">
-          {hero.subtitle}
-        </p>
-
-        <div className="hero-word mt-10 flex flex-wrap items-center justify-center gap-4">
-          <MagneticButton href={hero.ctaPrimaryHref} variant="primary" magnetic={false}>
-            {hero.ctaPrimaryLabel}
-          </MagneticButton>
-          <MagneticButton href={hero.ctaSecondaryHref} variant="secondary" magnetic={false}>
-            {hero.ctaSecondaryLabel}
-          </MagneticButton>
+        <div className="royal-hero-art relative mx-auto w-full max-w-[560px] lg:ml-auto">
+          <div className="absolute -inset-3 rounded-[15rem_15rem_2.5rem_2.5rem] border border-[var(--gold)]/45 sm:-inset-4" />
+          <div className="relative aspect-[.83] overflow-hidden rounded-[14rem_14rem_2rem_2rem] border border-[var(--gold-light)]/55 bg-[#f0dfd0] p-2 sm:p-2.5">
+            <div className="royal-hero-art-image relative h-full w-full overflow-hidden rounded-[13rem_13rem_1.5rem_1.5rem] bg-[#40202c]">
+              <SafeImage src={images[0] ?? ""} alt="Handmade floral gift from KPink Studio" fill priority sizes="(max-width: 1024px) 90vw, 45vw" className="object-cover" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#210c16]/45 via-transparent to-[#210c16]/5" />
+              <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4 border-t border-white/40 pt-4 text-[#fff9ed] sm:bottom-7 sm:left-7 sm:right-7">
+                <div><p className="text-[9px] font-semibold uppercase tracking-[.24em] text-[var(--gold-light)]">The KPink touch</p><p className="mt-1 font-display text-xl italic sm:text-2xl">A little wonder, by hand.</p></div>
+                <Sparkles className="mb-1 shrink-0 text-[var(--gold-light)]" size={20} strokeWidth={1.4}/>
+              </div>
+            </div>
+          </div>
+          {images[1] && <div className="absolute -bottom-5 -left-4 h-28 w-24 overflow-hidden rounded-[5rem_5rem_1rem_1rem] border-[5px] border-[#fff9ed] shadow-xl sm:-bottom-7 sm:-left-9 sm:h-36 sm:w-28"><SafeImage src={images[1]} alt="A second handmade KPink creation" fill sizes="120px" className="object-cover"/></div>}
+          <div className="absolute -right-2 top-12 flex h-[5.2rem] w-[5.2rem] flex-col items-center justify-center rounded-full border border-[var(--gold-light)]/75 bg-[#40202c]/90 text-center text-[8px] uppercase leading-4 tracking-[.2em] text-[var(--gold-light)] shadow-lg sm:-right-5 sm:h-24 sm:w-24 sm:text-[9px]">
+            Karachi<br/><span className="text-base text-[#fff9ed]">✳</span>Made with care
+          </div>
         </div>
       </div>
 
-      <div className="mt-14 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.25em] text-[var(--maroon)]/70">
-        <span className="inline-block animate-spin text-[var(--gold)]" style={{ animationDuration: "8s" }}>
-          ✳
-        </span>
-        <span>{hero.scrollLabel}</span>
-      </div>
+      <a href="#collections" className="mx-auto mt-14 flex w-fit items-center gap-3 text-[9px] font-medium uppercase tracking-[.25em] text-[#f8e9df]/60 transition-colors hover:text-[var(--gold-light)] lg:mt-8" aria-label={hero.scrollLabel}>
+        <span>{hero.scrollLabel}</span><ArrowDown size={13} className="animate-bounce"/>
+      </a>
     </section>
   );
 }

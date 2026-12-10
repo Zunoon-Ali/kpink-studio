@@ -12,7 +12,7 @@ export async function sendOrderConfirmation(order: Order & { items: OrderItem[] 
       from: process.env.SMTP_FROM || user,
       to: order.customerEmail,
       subject: `We received your KPink Studio order ${order.orderNumber}`,
-      text: `Hello ${order.customerName},\n\nThank you for your handmade order request. We will confirm the customization and delivery details with you on WhatsApp.\n\n${itemLines}\n\nSubtotal: PKR ${Number(order.subtotal).toLocaleString("en-PK")}\nDelivery: PKR ${Number(order.deliveryFee).toLocaleString("en-PK")}\nTotal: PKR ${Number(order.total).toLocaleString("en-PK")}\n\nDeliver to: ${order.shippingAddress}, ${order.city}\nOrder reference: ${order.orderNumber}\n\nKPink Studio`,
+      text: `Hello ${order.customerName},\n\nThank you for your handmade order request. We will confirm the customization and delivery charge for your destination on WhatsApp.\n\n${itemLines}\n\nProduct subtotal: PKR ${Number(order.subtotal).toLocaleString("en-PK")}\nDelivery charge: To be confirmed on WhatsApp based on your location.\n\nDeliver to: ${order.shippingAddress}, ${order.city}\nOrder reference: ${order.orderNumber}\n\nKPink Studio`,
     });
     return true;
   } catch (error) {
