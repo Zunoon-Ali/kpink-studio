@@ -57,6 +57,7 @@ const posts = [
   {
     slug: "choosing-a-handmade-flower-gift",
     title: "Choosing a Handmade Flower Gift",
+    coverImageUrl: "/Gemini_Generated_Image_8o94es8o94es8o94.jpeg",
     excerpt: "A few simple ways to choose a floral gift that feels personal.",
     content: "Think about the recipient’s favourite colours, the occasion, and whether they would enjoy a bouquet, a small arrangement, or a floral accessory. A short personal note can make a handmade gift feel even more considered. Product designs and availability vary, so check the relevant product page before ordering.",
     seoTitle: "Choosing a Handmade Flower Gift | KPink Studio",
@@ -64,6 +65,7 @@ const posts = [
   {
     slug: "how-pipe-cleaner-flowers-take-shape",
     title: "How Pipe-Cleaner Flowers Take Shape",
+    coverImageUrl: "/Gemini_Generated_Image_8o94es8o94es8o94 (2).jpeg",
     excerpt: "An introduction to shaping stems and petals into playful floral crafts.",
     content: "Pipe-cleaner flowers are made by bending and shaping soft craft stems into petals, leaves, and supports. Different folds and colour combinations create different looks. The exact construction depends on the design, and this guide describes general craft techniques rather than a specific product specification.",
     seoTitle: "How Pipe-Cleaner Flowers Take Shape | KPink Studio",
@@ -71,6 +73,7 @@ const posts = [
   {
     slug: "caring-for-handmade-floral-keepsakes",
     title: "Caring for Handmade Floral Keepsakes",
+    coverImageUrl: "/Gemini_Generated_Image_ygq3p5ygq3p5ygq3.jpeg",
     excerpt: "Gentle care helps handmade floral crafts stay tidy on display.",
     content: "Keep a handmade floral keepsake away from moisture. Handle delicate petals and stems gently, and remove dust with a soft brush or cloth. Store the piece where it will not be crushed. If a particular material needs different care, follow the instructions supplied with that item.",
     seoTitle: "Caring for Handmade Floral Keepsakes | KPink Studio",
@@ -78,6 +81,7 @@ const posts = [
   {
     slug: "handmade-gift-ideas-for-special-moments",
     title: "Handmade Gift Ideas for Special Moments",
+    coverImageUrl: "/Gemini_Generated_Image_8o94es8o94es8o94 (3).jpeg",
     excerpt: "Pair a handmade floral detail with a note for a thoughtful gesture.",
     content: "For birthdays, celebrations, or a simple thank-you, consider what the recipient enjoys and choose a gift that suits the moment. A small floral accessory, a keepsake, or an arrangement can be paired with a personal message. Check current product details and availability before making plans.",
     seoTitle: "Handmade Gift Ideas for Special Moments | KPink Studio",
@@ -146,6 +150,7 @@ try {
 
     for (const post of posts) {
       await prisma.blogPost.upsert({ where: { slug: post.slug }, update: {}, create: { ...post, category: "Gifting Guides", content: `${post.content}\n\nKPink Studio creates handmade floral crafts and thoughtful accessories. Product details and availability are shown on each product page.`, isPublished: true, publishedAt: now, seoDescription: post.excerpt } });
+      await prisma.blogPost.updateMany({ where: { slug: post.slug, OR: [{ coverImageUrl: null }, { coverImageUrl: "" }] }, data: { coverImageUrl: post.coverImageUrl } });
     }
 
     for (const [id, label, href, sortOrder] of headerLinks) {

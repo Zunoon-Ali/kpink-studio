@@ -85,7 +85,7 @@ export function HeroSection({ config }: { config?: Partial<HeroConfig> }) {
   return (
     <section
       ref={rootRef}
-      className="relative flex min-h-[90vh] flex-col items-center justify-center overflow-hidden bg-[var(--cream)] px-6 py-20 text-center"
+      className="kp-royal-hero relative flex min-h-[90vh] flex-col items-center justify-center overflow-hidden px-6 py-20 text-center"
     >
       <svg
         className="pointer-events-none absolute left-1/2 top-1/2 w-[90vw] max-w-4xl -translate-x-1/2 -translate-y-1/2 opacity-35"
@@ -112,6 +112,9 @@ export function HeroSection({ config }: { config?: Partial<HeroConfig> }) {
       ))}
 
       <div className="relative z-10 max-w-5xl">
+        <span className="hero-word mx-auto mb-7 inline-flex items-center gap-3 rounded-full border border-[var(--gold)]/45 bg-white/65 px-5 py-2 text-[10px] font-semibold uppercase tracking-[.25em] text-[var(--maroon)] shadow-sm">
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--gold)]" /> Karachi · Handmade with care
+        </span>
         <p className="hero-word text-xs font-semibold uppercase tracking-[0.28em] text-[var(--gold)]">
           {hero.eyebrow}
         </p>

@@ -9,6 +9,8 @@ const envSchema = z.object({
     .min(32, "AUTH_SECRET must be at least 32 characters")
     .optional(),
   AI_PROVIDER_API_KEY: z.string().optional(),
+  GEMINI_API_KEY: z.string().optional(),
+  GEMINI_MODEL: z.string().default("gemini-2.5-flash"),
   AI_MODEL: z.string().default("gpt-4o-mini"),
   AI_EMBEDDING_MODEL: z.string().default("text-embedding-3-small"),
   OBJECT_STORAGE_ENDPOINT: z.string().optional(),
@@ -39,7 +41,7 @@ export function getEnv(): Env {
 }
 
 export function isAiConfigured(): boolean {
-  return Boolean(process.env.AI_PROVIDER_API_KEY?.trim());
+  return Boolean(process.env.GEMINI_API_KEY?.trim());
 }
 
 export function isStorageConfigured(): boolean {

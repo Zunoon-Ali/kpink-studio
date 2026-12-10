@@ -1,7 +1,7 @@
 "use client";
 
 import { MessageCircle, Send, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 interface Message {
   role: "user" | "assistant";
@@ -19,7 +19,6 @@ export function ChatbotWidget({ welcomeMessage }: { welcomeMessage: string }) {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const sessionId = useRef<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([
     { role: "assistant", content: welcomeMessage },
   ]);
@@ -27,8 +26,6 @@ export function ChatbotWidget({ welcomeMessage }: { welcomeMessage: string }) {
   async function sendMessage(text: string) {
     const trimmed = text.trim();
     if (!trimmed || loading) return;
-    const activeSessionId = sessionId.current ?? `sess_${crypto.randomUUID()}`;
-    sessionId.current = activeSessionId;
 
     setMessages((prev) => [...prev, { role: "user", content: trimmed }]);
     setInput("");
@@ -38,7 +35,7 @@ export function ChatbotWidget({ welcomeMessage }: { welcomeMessage: string }) {
       const res = await fetch("/api/chatbot", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessionId: activeSessionId, message: trimmed }),
+        body: JSON.stringify({ message: trimmed }),
       });
       const data = await res.json();
       setMessages((prev) => [

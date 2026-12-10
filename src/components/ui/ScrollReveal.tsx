@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import gsap from "gsap";
 
 export function ScrollReveal({
   children,
@@ -19,15 +20,17 @@ export function ScrollReveal({
 
     document.documentElement.classList.add("has-scroll-reveal");
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
       element.classList.add("is-revealed");
       return;
     }
+    gsap.set(element, { autoAlpha: 0, y: 22 });
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           element.classList.add("is-revealed");
+          gsap.to(element, { autoAlpha: 1, y: 0, duration: 0.62, delay: delay / 1000, ease: "power2.out", overwrite: true });
           observer.unobserve(element);
         }
       },
@@ -36,7 +39,7 @@ export function ScrollReveal({
 
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [delay]);
 
   return (
     <div

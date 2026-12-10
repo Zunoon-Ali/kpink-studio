@@ -21,10 +21,7 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-    const result = await chatbotService.reply(
-      parsed.data.sessionId,
-      parsed.data.message
-    );
+    const result = await chatbotService.reply(parsed.data.message);
     return NextResponse.json(result);
   } catch {
     return NextResponse.json(

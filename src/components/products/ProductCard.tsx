@@ -48,7 +48,7 @@ export function ProductCard({
             alt={title}
             fill
             sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 25vw"
-            unoptimized
+            unoptimized={imageUrl.startsWith("http://") || imageUrl.startsWith("https://")}
             style={{ filter: `brightness(${Math.min(200, Math.max(0, imageFilters?.brightness ?? 100))}%) contrast(${Math.min(200, Math.max(0, imageFilters?.contrast ?? 100))}%) saturate(${Math.min(200, Math.max(0, imageFilters?.saturation ?? 100))}%)` }}
             className="object-contain p-3 transition-transform duration-500 group-hover:scale-[1.03]"
           />

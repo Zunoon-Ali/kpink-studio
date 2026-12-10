@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ExternalLink, LoaderCircle, Pencil, Trash2, X } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { AdminPageHeader, Badge, EmptyState, ErrorState, ImageUploadField, inputClass, labelClass, Panel, TableSkeleton, ConfirmDialog } from "@/components/admin/ui";
 
 interface BlogPostItem {
@@ -84,7 +85,7 @@ export default function AdminBlogsPage() {
 
   return (
     <div className="mx-auto max-w-5xl pb-10">
-      <AdminPageHeader eyebrow="Studio Journal" title="Blogs & Stories" description="Write stories that appear on the blog and homepage journal section."
+      <AdminPageHeader eyebrow="Studio Journal" title="Blogs & Stories" description="Journal articles and blog posts share one publishing system. Add a cover image here; published stories appear in the Journal and on the homepage."
         actions={<button type="button" onClick={() => { setForm(blank); setEditingId(null); setEditing(true); setNotice(""); }} className="inline-flex items-center gap-2 rounded-full bg-[var(--kp-accent)] px-5 py-3 text-xs font-semibold text-white">Write a story</button>} />
 
       {editing && (
@@ -116,6 +117,7 @@ export default function AdminBlogsPage() {
           <div className="divide-y divide-[var(--kp-soft-pink)]">
             {posts.map((p) => (
               <div key={p.id} className="flex flex-wrap items-center gap-3 p-4 sm:gap-4 sm:p-5">
+                {p.coverImageUrl ? <Image src={p.coverImageUrl} alt="" width={72} height={72} className="h-16 w-16 rounded-xl object-cover" /> : <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-[var(--kp-soft-pink)] text-[10px] text-[var(--kp-accent)]">No cover</div>}
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-serif-display text-base font-semibold">{p.title}</h3>

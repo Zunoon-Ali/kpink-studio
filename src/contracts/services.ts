@@ -97,7 +97,6 @@ export interface IBrandingService {
 
 export interface IChatbotService {
   reply(
-    sessionId: string,
     message: string
   ): Promise<{
     answer: string;

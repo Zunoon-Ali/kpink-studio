@@ -125,6 +125,5 @@ export const brandingUpdateSchema = z.object({
 });
 
 export const chatbotRequestSchema = z.object({
-  sessionId: z.string().min(4).max(120),
-  message: z.string().min(1).max(1000),
+    message: z.string().trim().min(1).max(700),
 });
