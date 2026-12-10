@@ -234,6 +234,7 @@ model Product {
   orderItems           OrderItem[]
   reviews              Review[]
   reactionCounts       ProductReactionCount?
+  reactionVotes        ProductReactionVote[]
   createdAt            DateTime         @default(now())
   updatedAt            DateTime         @updatedAt
 
@@ -400,6 +401,19 @@ model ProductReactionCount {
   wowCount  Int      @default(0)
   updatedAt DateTime @updatedAt
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ProductReactionVote {
+  id        String   @id @default(cuid())
+  productId String
+  voterHash String
+  reaction  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, voterHash])
+  @@index([productId, reaction])
 }
 
 model Testimonial {

@@ -1,6 +1,7 @@
 import type {
   Coupon,
   Order,
+  OrderItem,
   OrderStatus,
   Product,
   Category,
@@ -82,7 +83,7 @@ export interface ICouponService {
 }
 
 export interface IOrderService {
-  createOrder(input: CreateOrderInput): Promise<Order>;
+  createOrder(input: CreateOrderInput): Promise<Order & { items: OrderItem[] }>;
   trackOrder(orderNumber: string, customerEmail: string): Promise<Order | null>;
   updateStatus(orderId: string, status: OrderStatus, actorId: string): Promise<Order>;
 }

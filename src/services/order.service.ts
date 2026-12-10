@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import type { Order, OrderStatus } from "@prisma/client";
+import type { Order, OrderItem, OrderStatus } from "@prisma/client";
 import type { CreateOrderInput, IOrderService } from "@/contracts/services";
 import { prisma } from "@/lib/db/prisma";
 import { couponService } from "@/services/coupon.service";
@@ -14,10 +14,11 @@ function generateOrderNumber(): string {
 }
 
 export const orderService: IOrderService = {
-  async createOrder(input: CreateOrderInput): Promise<Order> {
+  async createOrder(input: CreateOrderInput): Promise<Order & { items: OrderItem[] }> {
     if (input.idempotencyKey) {
       const existing = await prisma.order.findUnique({
         where: { idempotencyKey: input.idempotencyKey },
+        include: { items: true },
       });
       if (existing) return existing;
     }
@@ -57,19 +58,19 @@ export const orderService: IOrderService = {
 
         if (product.status === "PUBLISHED") {
           const availableQty = variant ? variant.inventoryQty : product.inventoryQty;
-          if (availableQty < item.quantity) {
-            throw new Error(`Insufficient stock for "${product.title}"`);
-          }
-          if (variant) {
-            await tx.productVariant.update({
-              where: { id: variant.id },
-              data: { inventoryQty: { decrement: item.quantity } },
-            });
-          } else {
-            await tx.product.update({
-              where: { id: product.id },
-              data: { inventoryQty: { decrement: item.quantity } },
-            });
+          // Accept made-to-order requests when the recorded stock is low; decrement only known stock.
+          if (availableQty >= item.quantity) {
+            if (variant) {
+              await tx.productVariant.update({
+                where: { id: variant.id },
+                data: { inventoryQty: { decrement: item.quantity } },
+              });
+            } else {
+              await tx.product.update({
+                where: { id: product.id },
+                data: { inventoryQty: { decrement: item.quantity } },
+              });
+            }
           }
         }
 

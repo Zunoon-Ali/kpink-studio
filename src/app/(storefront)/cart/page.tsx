@@ -4,14 +4,16 @@ import Link from "next/link";
 import { Suspense } from "react";
 import Image from "next/image";
 import { ArrowRight, Lock, Minus, Plus, Trash2 } from "lucide-react";
-import { useCart } from "@/providers/CartProvider";
+import { useCartStore } from "@/store/cartStore";
 
 export default function CartPage() {
   return <Suspense fallback={<div className="mx-auto max-w-3xl px-4 py-24 text-center text-sm text-[var(--kp-text)]/60">Loading your bag…</div>}><CartContents /></Suspense>;
 }
 
 function CartContents() {
-  const { items, subtotal, updateQuantity, removeItem } = useCart();
+  const { items, updateQty, removeItem } = useCartStore();
+  const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const delivery = items.length ? 250 : 0;
 
   if (items.length === 0) {
     return (
@@ -52,15 +54,15 @@ function CartContents() {
         <div className="space-y-4 lg:col-span-2">
           {items.map((item) => (
             <div
-              key={`${item.productId}-${item.variantId ?? "base"}-${item.customization ?? ""}`}
+                key={`${item.productId}-${item.variant ?? "base"}-${item.personalization ?? ""}`}
               className="flex items-center gap-4 rounded-[1.75rem] border border-[var(--kp-soft-pink)] bg-white p-4 shadow-sm transition-shadow hover:shadow-md sm:p-5"
             >
               <Link
                 href={`/products/${item.slug}`}
                 className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-[var(--kp-cream)] sm:h-24 sm:w-24"
               >
-                {item.imageUrl ? (
-                  <Image src={item.imageUrl} alt={item.title} fill sizes="96px" unoptimized className="object-cover" />
+                {item.image ? (
+                  <Image src={item.image} alt={item.title} fill sizes="96px" unoptimized className="object-cover" />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-[10px] uppercase tracking-widest text-[var(--kp-accent)]/60">
                     KP
@@ -75,14 +77,14 @@ function CartContents() {
                 >
                   {item.title}
                 </Link>
-                {item.variantName && (
+                {item.variant && (
                   <p className="mt-0.5 text-xs text-[var(--kp-text)]/70">
-                    Variant: {item.variantName}
+                    Variant: {item.variant}
                   </p>
                 )}
-                {item.customization && (
+                {item.personalization && (
                   <p className="mt-0.5 text-xs text-[var(--kp-accent)]">
-                    Note: {item.customization}
+                    Note: {item.personalization}
                   </p>
                 )}
                 <p className="mt-1.5 text-sm font-semibold text-[var(--kp-text)]">
@@ -99,9 +101,9 @@ function CartContents() {
                     type="button"
                     aria-label="Decrease quantity"
                     onClick={() =>
-                      updateQuantity(
+                        updateQty(
                         item.productId,
-                        item.variantId,
+                        item.variant,
                         item.quantity - 1
                       )
                     }
@@ -116,9 +118,9 @@ function CartContents() {
                     type="button"
                     aria-label="Increase quantity"
                     onClick={() =>
-                      updateQuantity(
+                      updateQty(
                         item.productId,
-                        item.variantId,
+                        item.variant,
                         item.quantity + 1
                       )
                     }
@@ -129,7 +131,7 @@ function CartContents() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => removeItem(item.productId, item.variantId)}
+                  onClick={() => removeItem(item.productId, item.variant)}
                   aria-label="Remove item"
                   className="flex items-center gap-1 text-xs font-medium text-[var(--kp-text)]/50 transition-colors hover:text-red-600"
                 >
@@ -152,13 +154,11 @@ function CartContents() {
               </div>
               <div className="flex justify-between text-[var(--kp-text)]/80">
                 <span>Delivery</span>
-                <span className="text-xs text-[var(--kp-text)]/60">
-                  Calculated at checkout
-                </span>
+                <span>PKR {delivery.toLocaleString()}</span>
               </div>
               <div className="flex justify-between border-t border-[var(--kp-soft-pink)] pt-3 text-base font-bold text-[var(--kp-text)]">
                 <span>Estimated Total</span>
-                <span>PKR {subtotal.toLocaleString()}</span>
+                <span>PKR {(subtotal + delivery).toLocaleString()}</span>
               </div>
             </div>
             <Link

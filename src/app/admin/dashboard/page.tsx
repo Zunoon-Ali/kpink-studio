@@ -23,6 +23,8 @@ export default async function AdminDashboardPage() {
     publishedProducts,
     revenueAgg,
     recentOrders,
+    pendingReviews,
+    activeWork,
   ] = await Promise.all([
     prisma.order.count().catch(() => 0),
     prisma.order.count({ where: { orderStatus: "PENDING" } }).catch(() => 0),
@@ -38,6 +40,8 @@ export default async function AdminDashboardPage() {
     prisma.order
       .findMany({ orderBy: { createdAt: "desc" }, take: 5 })
       .catch(() => []),
+    prisma.review.count({ where: { isApproved: false } }).catch(() => 0),
+    prisma.order.count({ where: { orderStatus: { in: ["PROCESSING", "READY", "DISPATCHED"] } } }).catch(() => 0),
   ]);
 
   const metrics = [
@@ -95,6 +99,21 @@ export default async function AdminDashboardPage() {
           );
         })}
       </div>
+
+      <section aria-label="Studio notifications" className="mt-7 grid gap-3 sm:grid-cols-3">
+        <Link href="/admin/orders" className="rounded-2xl border border-[var(--gold)]/35 bg-white/90 p-4 text-sm hover:border-[var(--gold)]">
+          <span className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--maroon)]/60">New order queue</span>
+          <strong className="mt-1 block text-lg text-[var(--maroon)]">{pendingOrders} need confirmation</strong>
+        </Link>
+        <Link href="/admin/reviews" className="rounded-2xl border border-[var(--gold)]/35 bg-white/90 p-4 text-sm hover:border-[var(--gold)]">
+          <span className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--maroon)]/60">Review approvals</span>
+          <strong className="mt-1 block text-lg text-[var(--maroon)]">{pendingReviews} waiting</strong>
+        </Link>
+        <Link href="/admin/orders" className="rounded-2xl border border-[var(--gold)]/35 bg-white/90 p-4 text-sm hover:border-[var(--gold)]">
+          <span className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--maroon)]/60">Making & dispatch</span>
+          <strong className="mt-1 block text-lg text-[var(--maroon)]">{activeWork} active orders</strong>
+        </Link>
+      </section>
 
       <div className="mt-10 rounded-3xl border border-[var(--gold)]/30 bg-white/90 p-6 shadow-sm">
         <div className="flex items-center justify-between">

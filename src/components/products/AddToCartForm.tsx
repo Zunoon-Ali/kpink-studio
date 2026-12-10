@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useCart } from "@/providers/CartProvider";
+import { useCartStore } from "@/store/cartStore";
 import { ShoppingBag, Check } from "lucide-react";
 
 interface VariantOption {
@@ -29,7 +29,7 @@ export function AddToCartForm({
   purchasable,
   variants,
 }: AddToCartProps) {
-  const { addItem } = useCart();
+  const addItem = useCartStore((state) => state.addItem);
   const [selectedVariantId, setSelectedVariantId] = useState<string>(
     variants[0]?.id ?? ""
   );
@@ -47,12 +47,11 @@ export function AddToCartForm({
       slug,
       title,
       price: unitPrice,
-      variantId: activeVariant?.id ?? null,
-      variantName: activeVariant?.name ?? null,
-      customization: customization.trim() || null,
-      imageUrl,
-      quantity,
-    });
+      image: imageUrl ?? "",
+      variantId: activeVariant?.id,
+      variant: activeVariant?.name,
+      personalization: customization.trim() || undefined,
+    }, quantity);
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
   }

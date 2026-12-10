@@ -9,6 +9,7 @@ export interface CartLineItem {
   title: string;
   price: number;
   image: string;
+  variantId?: string;
   variant?: string;
   personalization?: string;
   quantity: number;
@@ -48,7 +49,7 @@ export const useCartStore = create<CartStore>()(
         const idx = items.findIndex(
           (i) =>
             i.productId === incoming.productId &&
-            (i.variant ?? "") === (incoming.variant ?? "")
+            (i.variantId ?? i.variant ?? "") === (incoming.variantId ?? incoming.variant ?? "")
         );
         if (idx >= 0) {
           const next = [...items];
