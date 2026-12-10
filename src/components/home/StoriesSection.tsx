@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Flower2 } from "lucide-react";
 import { SafeImage } from "@/components/ui/SafeImage";
 
 export interface StoryCard {
@@ -39,16 +39,16 @@ export function StoriesSection({ posts, content }: { posts: StoryCard[]; content
               data-cursor="Read"
               className="group block overflow-hidden rounded-3xl border border-[var(--gold)]/30 bg-[var(--cream)] p-4 transition-transform duration-300 hover:-translate-y-1.5"
             >
-              {story.image && (
-                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_top,_var(--blush-pink),_var(--cream)_70%)]">
+                {story.image ? (
                   <SafeImage
                     src={story.image}
                     alt={story.title}
                     fill
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
-                </div>
-              )}
+                ) : <div className="flex h-full flex-col items-center justify-center gap-3 text-[var(--maroon)]"><Flower2 className="h-9 w-9" strokeWidth={1.25}/><span className="text-[10px] font-semibold uppercase tracking-[0.2em]">KPink Journal</span></div>}
+              </div>
               <div className="mt-4 flex items-center justify-between text-[11px] font-medium uppercase tracking-widest text-[var(--gold)]">
                 <span>{story.category || ""}</span>
                 <ArrowUpRight className="h-4 w-4 text-[var(--maroon)]" />

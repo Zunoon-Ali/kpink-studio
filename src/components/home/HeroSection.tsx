@@ -129,10 +129,10 @@ export function HeroSection({ config }: { config?: Partial<HeroConfig> }) {
         </p>
 
         <div className="hero-word mt-10 flex flex-wrap items-center justify-center gap-4">
-          <MagneticButton href={hero.ctaPrimaryHref} variant="primary">
+          <MagneticButton href={hero.ctaPrimaryHref} variant="primary" magnetic={false}>
             {hero.ctaPrimaryLabel}
           </MagneticButton>
-          <MagneticButton href={hero.ctaSecondaryHref} variant="secondary">
+          <MagneticButton href={hero.ctaSecondaryHref} variant="secondary" magnetic={false}>
             {hero.ctaSecondaryLabel}
           </MagneticButton>
         </div>

@@ -1,7 +1,8 @@
 export const SOCIAL_LINKS = [
   { name: "Instagram", url: "https://www.instagram.com/kpinkstudioo/" },
-  { name: "TikTok", url: "https://www.tiktok.com/@kpinkstudio?is_from_webapp=1&sender_device=pc" },
+  { name: "TikTok", url: "https://www.tiktok.com/@kpinkstudio20" },
   { name: "Facebook", url: "https://www.facebook.com/share/1CKHgdDXXY/" },
+  { name: "WhatsApp Channel", url: "https://whatsapp.com/channel/0029Vb9pr0PFcowCoSaKxM1U" },
 ] as const;
 
 export function getSiteUrl(): URL {

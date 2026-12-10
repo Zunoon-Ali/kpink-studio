@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { Camera, CirclePlay, Flower2, Link2, MessageCircle, Music2, Users } from "lucide-react";
-import { useState } from "react";
 
 export interface FooterLink {
   label: string;
@@ -24,6 +23,7 @@ const DEFAULT_LINKS: FooterLink[] = [
 const DEFAULT_SOCIALS: FooterSocial[] = [
   { platform: "Instagram", handle: "@kpinkstudioo", url: "https://www.instagram.com/kpinkstudioo/" },
   { platform: "TikTok", handle: "@kpinkstudio20", url: "https://www.tiktok.com/@kpinkstudio20" },
+  { platform: "Facebook", handle: "KPink Studio", url: "https://www.facebook.com/share/1CKHgdDXXY/" },
   { platform: "WhatsApp Channel", handle: "Channel", url: "https://whatsapp.com/channel/0029Vb9pr0PFcowCoSaKxM1U" },
 ];
 
@@ -34,10 +34,6 @@ export function Footer({
   links?: FooterLink[];
   socials?: FooterSocial[];
 }) {
-  const [email, setEmail] = useState("");
-  const [joined, setJoined] = useState(false);
-  const [error, setError] = useState("");
-
   const shopLinks = [...DEFAULT_LINKS, ...(links ?? []).filter((link) => link.href !== "/products" && !DEFAULT_LINKS.some((fallback) => fallback.href === link.href))];
   const socialByPlatform = new Map(DEFAULT_SOCIALS.map((social) => [social.platform.toLowerCase().split(" ")[0], social]));
   for (const social of socials ?? []) socialByPlatform.set(social.platform.toLowerCase().split(" ")[0], social);
@@ -60,46 +56,16 @@ export function Footer({
     <footer className="bg-[var(--burgundy)] text-[var(--cream)]">
       <div className="mx-auto max-w-7xl px-6 pt-20 pb-12">
         <div className="grid gap-12 border-b border-[var(--gold)]/25 pb-16 lg:grid-cols-2">
-          <div>
+          <div className="max-w-lg">
             <p className="font-script text-2xl text-[var(--blush-pink)]">
-              Get first look at new blooms
+              Follow along for new blooms
             </p>
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                setError("");
-                try {
-                  const res = await fetch("/api/newsletter", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ email }),
-                  });
-                  const data = await res.json();
-                  if (!res.ok) throw new Error(data.error || "Subscription failed");
-                  setJoined(true);
-                  setEmail("");
-                } catch (err) {
-                  setError(err instanceof Error ? err.message : "Subscription failed");
-                }
-              }}
-              className="mt-4 flex max-w-md items-center gap-2 rounded-full border border-[var(--gold)]/40 bg-white/10 p-1.5"
-            >
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="your@email.com"
-                className="flex-1 bg-transparent px-4 py-2 text-sm text-[var(--cream)] placeholder:text-[var(--cream)]/50 outline-none"
-              />
-              <button
-                type="submit"
-                className="rounded-full bg-[var(--rose-pink)] px-5 py-2 text-xs font-semibold text-[var(--black)] hover:bg-[var(--blush-pink)]"
-              >
-                {joined ? "Joined!" : "Join"}
-              </button>
-            </form>
-            {error && <p className="mt-2 text-xs text-[var(--blush-pink)]">{error}</p>}
+            <p className="mt-3 text-sm leading-6 text-[var(--cream)]/75">
+              New pieces and studio updates are shared on our socials. Follow, like, and leave a comment—we love hearing from you.
+            </p>
+            <Link href="/contact" className="mt-4 inline-flex rounded-full border border-[var(--gold)]/40 px-4 py-2 text-xs font-semibold text-[var(--gold-light)] transition-colors hover:bg-white/10 hover:text-[var(--cream)]">
+              Visit our socials
+            </Link>
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-2">

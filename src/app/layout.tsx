@@ -45,7 +45,13 @@ export const metadata: Metadata = {
     default: "KPink Studio | Made with Love, Gifted with Meaning",
     template: "%s | KPink Studio",
   },
-  icons: { icon: "/logo.png", apple: "/logo.png" },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", type: "image/x-icon", sizes: "any" },
+    ],
+    apple: "/logo.png",
+  },
   description:
     "Handmade pipe-cleaner bouquets, crochet flowers, keepsakes, and thoughtful gifts crafted in Karachi, Pakistan.",
   openGraph: {

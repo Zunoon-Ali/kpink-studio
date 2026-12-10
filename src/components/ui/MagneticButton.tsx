@@ -13,6 +13,7 @@ interface MagneticButtonProps {
   showArrow?: boolean;
   className?: string;
   type?: "button" | "submit";
+  magnetic?: boolean;
 }
 
 const VARIANTS = {
@@ -31,6 +32,7 @@ export function MagneticButton({
   showArrow = true,
   className = "",
   type = "button",
+  magnetic = true,
 }: MagneticButtonProps) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -62,8 +64,8 @@ export function MagneticButton({
   return (
     <div
       ref={ref}
-      onMouseMove={handleMove}
-      onMouseLeave={handleLeave}
+      onMouseMove={magnetic ? handleMove : undefined}
+      onMouseLeave={magnetic ? handleLeave : undefined}
       className="inline-block"
     >
       {href ? (
