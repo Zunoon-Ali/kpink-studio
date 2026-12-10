@@ -1,53 +1,39 @@
 "use client";
 
-const CARDS = [
-  {
-    num: "01",
-    title: "Made by hand",
-    desc: "Every petal twisted, every stitch looped by hand in our Karachi studio.",
-    bg: "bg-[var(--blush-pink)] text-[var(--maroon)]",
-  },
-  {
-    num: "02",
-    title: "Wrapped with care",
-    desc: "Layered tissue, satin ribbon, and a handwritten note for someone special.",
-    bg: "bg-[var(--cream)] text-[var(--maroon)] border border-[var(--gold)]/40",
-  },
-  {
-    num: "03",
-    title: "Ready to delight",
-    desc: "Packed safely and delivered across Pakistan—ready to make them smile.",
-    bg: "bg-[var(--maroon)] text-[var(--cream)]",
-  },
+import { ProcessStep } from "@prisma/client";
+
+const CARD_STYLES = [
+  "bg-[var(--blush-pink)] text-[var(--maroon)]",
+  "bg-[var(--cream)] text-[var(--maroon)] border border-[var(--gold)]/40",
+  "bg-[var(--maroon)] text-[var(--cream)]",
 ];
 
-export function ProcessStack() {
+export function ProcessStack({ steps, content }: { steps?: Array<Pick<ProcessStep, "title" | "description">>; content?: { eyebrow?: string; title?: string } }) {
+  const items = steps ?? [];
+  if (items.length === 0) return null;
+
   return (
     <section className="bg-[var(--cream)] px-6 py-24">
       <div className="mx-auto max-w-4xl">
-        <div className="text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[var(--gold)]">
-            A Little Care in Every Part
-          </p>
-          <h2 className="mt-2 font-display text-4xl font-medium text-[var(--maroon)] sm:text-5xl">
-            How every parcel <span className="italic text-[var(--rose-pink)]">comes to life.</span>
-          </h2>
-        </div>
+        {(content?.eyebrow || content?.title) && <div className="text-center">
+          {content.eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[var(--gold)]">{content.eyebrow}</p>}
+          {content.title && <h2 className="mt-2 font-display text-4xl font-medium text-[var(--maroon)] sm:text-5xl">{content.title}</h2>}
+        </div>}
 
         <div className="mt-14 space-y-6">
-          {CARDS.map((card, idx) => (
+          {items.map((step, idx) => (
             <div
-              key={card.num}
+              key={idx}
               style={{ top: `${96 + idx * 24}px` }}
-              className={`sticky rounded-[2rem] p-8 shadow-lg sm:p-12 ${card.bg}`}
+              className={`sticky rounded-[2rem] p-8 shadow-lg sm:p-12 ${CARD_STYLES[idx % CARD_STYLES.length]}`}
             >
               <span className="font-display text-sm font-semibold tracking-widest text-[var(--gold)]">
-                {card.num}
+                {String(idx + 1).padStart(2, "0")}
               </span>
               <h3 className="mt-2 font-display text-3xl font-medium sm:text-4xl">
-                {card.title}
+                {step.title}
               </h3>
-              <p className="mt-3 max-w-xl text-base opacity-85">{card.desc}</p>
+              <p className="mt-3 max-w-xl text-base opacity-85">{step.description}</p>
             </div>
           ))}
         </div>

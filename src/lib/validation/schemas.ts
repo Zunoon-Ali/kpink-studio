@@ -9,6 +9,8 @@ export const loginCodeSchema = z.object({
   code: z.string().regex(/^\d{6}$/, "Enter the six-digit email code"),
 });
 
+const costField = z.coerce.number().nonnegative().nullable().optional();
+
 export const productInputSchema = z.object({
   title: z.string().min(2).max(160),
   slug: z.string().min(2).max(160).regex(/^[a-z0-9-]+$/),
@@ -17,7 +19,14 @@ export const productInputSchema = z.object({
   description: z.string().min(10),
   basePrice: z.coerce.number().nonnegative(),
   salePrice: z.coerce.number().nonnegative().nullable().optional(),
-  costPrice: z.coerce.number().nonnegative().nullable().optional(),
+  costPrice: costField,
+  materialCost: costField,
+  labourCost: costField,
+  crafterCost: costField,
+  wrappingCost: costField,
+  packagingCost: costField,
+  boxingCost: costField,
+  additionalCost: costField,
   status: z.enum([
     "DRAFT",
     "CONCEPT",
@@ -33,10 +42,24 @@ export const productInputSchema = z.object({
   materials: z.string().max(300).optional(),
   categoryId: z.string().nullable().optional(),
   collectionId: z.string().nullable().optional(),
+  brandId: z.string().nullable().optional(),
   seoTitle: z.string().max(160).optional(),
   seoDescription: z.string().max(320).optional(),
-  imageUrl: z.union([z.string().url(), z.literal("")]).nullable().optional(),
+  imageUrl: z.union([z.string().url(), z.literal(""), z.string().startsWith("/")]).nullable().optional(),
   imageAlt: z.string().max(240).optional(),
+  images: z
+    .array(
+      z.object({
+        url: z.string().min(1).max(1000),
+        altText: z.string().max(240).optional(),
+        isPrimary: z.boolean().optional(),
+        brightness: z.coerce.number().int().min(0).max(200).default(100),
+        contrast: z.coerce.number().int().min(0).max(200).default(100),
+        saturation: z.coerce.number().int().min(0).max(200).default(100),
+      })
+    )
+    .max(12)
+    .optional(),
   tags: z.array(z.string().max(40)).max(20).default([]),
 });
 
@@ -93,6 +116,12 @@ export const brandingUpdateSchema = z.object({
   announcementLink: z.string().max(500).nullable().optional(),
   chatbotEnabled: z.boolean().optional(),
   chatbotWelcome: z.string().max(500).optional(),
+  goldColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  headingFont: z.enum(["Fraunces", "Playfair Display"]).optional(),
+  bodyFont: z.enum(["DM Sans", "Plus Jakarta Sans"]).optional(),
+  seoTitle: z.string().max(160).nullable().optional(),
+  seoDescription: z.string().max(320).nullable().optional(),
+  seoImageUrl: z.string().max(1000).nullable().optional(),
 });
 
 export const chatbotRequestSchema = z.object({

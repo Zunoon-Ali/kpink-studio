@@ -13,7 +13,7 @@ export function CustomCursor() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (isTouch || reduced) return;
 
-    setEnabled(true);
+    const enableFrame = window.requestAnimationFrame(() => setEnabled(true));
 
     const onMove = (e: MouseEvent) => {
       if (!cursorRef.current) return;
@@ -29,7 +29,10 @@ export function CustomCursor() {
     };
 
     window.addEventListener("mousemove", onMove);
-    return () => window.removeEventListener("mousemove", onMove);
+    return () => {
+      window.cancelAnimationFrame(enableFrame);
+      window.removeEventListener("mousemove", onMove);
+    };
   }, []);
 
   if (!enabled) return null;

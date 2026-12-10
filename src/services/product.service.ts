@@ -5,8 +5,6 @@ import { prisma } from "@/lib/db/prisma";
 const PUBLIC_STATUSES: ProductStatus[] = [
   "PUBLISHED",
   "MADE_TO_ORDER",
-  "CONCEPT",
-  "COMING_SOON",
 ];
 
 export const productService: IProductService = {
@@ -42,9 +40,10 @@ export const productService: IProductService = {
             : undefined,
         },
         include: {
-          images: { orderBy: { sortOrder: "asc" }, ...(filters?.featured ? { take: 1 } : {}) },
+          images: { orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }], ...(filters?.featured ? { take: 1 } : {}) },
           category: true,
           collection: true,
+          brand: true,
           variants: { where: { isActive: true } },
         },
         orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
@@ -80,9 +79,10 @@ export const productService: IProductService = {
         prisma.product.findMany({
           where,
           include: {
-            images: { orderBy: { sortOrder: "asc" }, take: 1 },
+            images: { orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }], take: 4 },
             category: true,
             collection: true,
+            brand: true,
           },
           orderBy,
           skip: (page - 1) * pageSize,
@@ -95,11 +95,12 @@ export const productService: IProductService = {
 
   async getBySlug(slug: string): Promise<ProductDetail | null> {
     return prisma.product.findUnique({
-        where: { slug },
+        where: { slug, status: { in: PUBLIC_STATUSES } },
         include: {
-          images: { orderBy: { sortOrder: "asc" } },
+          images: { orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }] },
           category: true,
           collection: true,
+          brand: true,
           variants: { where: { isActive: true } },
           reviews: { where: { isApproved: true }, orderBy: { createdAt: "desc" } },
         },

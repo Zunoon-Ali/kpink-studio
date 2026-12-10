@@ -17,7 +17,12 @@ export async function GET(req: Request) {
     const [products, total] = await Promise.all([
       prisma.product.findMany({
         where,
-        include: { category: true, collection: true, images: { orderBy: { sortOrder: "asc" }, take: 1 } },
+        include: {
+          category: true,
+          collection: true,
+          brand: true,
+          images: { orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }] },
+        },
         orderBy: { createdAt: "desc" },
         skip: (page - 1) * 20,
         take: 20,
@@ -43,11 +48,25 @@ export async function POST(req: Request) {
       );
     }
 
-    const { imageUrl, imageAlt, ...productData } = parsed.data;
+    const { imageUrl, imageAlt, images, ...productData } = parsed.data;
+    const gallery =
+      images && images.length > 0
+        ? images.map((img, idx) => ({
+            url: img.url,
+            altText: img.altText || parsed.data.title,
+            isPrimary: img.isPrimary ?? idx === 0,
+            sortOrder: idx,
+            brightness: img.brightness,
+            contrast: img.contrast,
+            saturation: img.saturation,
+          }))
+        : imageUrl
+          ? [{ url: imageUrl, altText: imageAlt || parsed.data.title, isPrimary: true, sortOrder: 0 }]
+          : [];
     const product = await prisma.product.create({
       data: {
         ...productData,
-        images: imageUrl ? { create: { url: imageUrl, altText: imageAlt || parsed.data.title, isPrimary: true } } : undefined,
+        images: gallery.length > 0 ? { create: gallery } : undefined,
       },
     });
     await recordAuditLog({
@@ -76,17 +95,30 @@ export async function PATCH(req: Request) {
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.issues[0]?.message || "Invalid product data" }, { status: 400 });
     }
-    const { imageUrl, imageAlt, ...productData } = parsed.data;
+    const { imageUrl, imageAlt, images, ...productData } = parsed.data;
+    const hasGalleryInput = Array.isArray(images);
+    const gallery = hasGalleryInput
+      ? (images ?? []).map((img, idx) => ({
+          url: img.url,
+          altText: img.altText || parsed.data.title,
+          isPrimary: img.isPrimary ?? idx === 0,
+          sortOrder: idx,
+          brightness: img.brightness,
+          contrast: img.contrast,
+          saturation: img.saturation,
+        }))
+      : imageUrl !== undefined
+        ? imageUrl
+          ? [{ url: imageUrl, altText: imageAlt || parsed.data.title, isPrimary: true, sortOrder: 0 }]
+          : []
+        : null;
     const product = await prisma.product.update({
       where: { id: body.id },
       data: {
         ...productData,
-        ...(Object.hasOwn(body, "imageUrl") ? {
-          images: {
-            deleteMany: {},
-            ...(imageUrl ? { create: { url: imageUrl, altText: imageAlt || parsed.data.title, isPrimary: true } } : {}),
-          },
-        } : {}),
+        ...(gallery !== null
+          ? { images: { deleteMany: {}, ...(gallery.length > 0 ? { create: gallery } : {}) } }
+          : {}),
       },
     });
     await recordAuditLog({
@@ -99,6 +131,26 @@ export async function PATCH(req: Request) {
     return NextResponse.json(product);
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Error updating product";
+    const status = msg === "UNAUTHORIZED" ? 401 : msg === "FORBIDDEN" ? 403 : 400;
+    return NextResponse.json({ error: msg }, { status });
+  }
+}
+
+export async function DELETE(req: Request) {
+  try {
+    const session = await requireAdminSession(["SUPER_ADMIN", "ADMIN"]);
+    const id = new URL(req.url).searchParams.get("id");
+    if (!id) return NextResponse.json({ error: "id is required" }, { status: 400 });
+    await prisma.product.delete({ where: { id } });
+    await recordAuditLog({
+      userId: session.userId,
+      action: "DELETE_PRODUCT",
+      entity: "Product",
+      entityId: id,
+    });
+    return NextResponse.json({ ok: true });
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : "Error deleting product";
     const status = msg === "UNAUTHORIZED" ? 401 : msg === "FORBIDDEN" ? 403 : 400;
     return NextResponse.json({ error: msg }, { status });
   }

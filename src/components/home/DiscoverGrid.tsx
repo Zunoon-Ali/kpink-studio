@@ -17,10 +17,12 @@ export interface DbProductCard {
   salePrice?: number | null;
   status: string;
   categoryName?: string | null;
+  brandName?: string | null;
+  imageFilters?: { brightness: number; contrast: number; saturation: number };
   imageUrl?: string | null;
 }
 
-export function DiscoverGrid({ products }: { products: DbProductCard[] }) {
+export function DiscoverGrid({ products, content }: { products: DbProductCard[]; content?: { eyebrow?: string; title?: string; ctaLabel?: string; ctaHref?: string } }) {
   const gridRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -49,22 +51,16 @@ export function DiscoverGrid({ products }: { products: DbProductCard[] }) {
     <section className="bg-[var(--cream)] px-6 py-24">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[var(--gold)]">
-              Discover Your Style
-            </p>
-            <h2 className="mt-2 font-display text-4xl font-medium text-[var(--maroon)] sm:text-5xl">
-              Fresh from the <span className="italic text-[var(--rose-pink)]">studio table.</span>
-            </h2>
-          </div>
-          <MagneticButton href="/products" variant="secondary">
-            Shop every piece
-          </MagneticButton>
+          {(content?.eyebrow || content?.title) && <div>
+            {content.eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[var(--gold)]">{content.eyebrow}</p>}
+            {content.title && <h2 className="mt-2 font-display text-4xl font-medium text-[var(--maroon)] sm:text-5xl">{content.title}</h2>}
+          </div>}
+          {content?.ctaLabel && content.ctaHref && <MagneticButton href={content.ctaHref} variant="secondary">{content.ctaLabel}</MagneticButton>}
         </div>
 
         {products.length === 0 ? (
           <div className="mt-12 rounded-3xl border border-dashed border-[var(--gold)]/40 bg-white/60 p-12 text-center text-sm text-[var(--dark-brown)]/70">
-            No published products yet. Add products from the Admin Dashboard.
+            No published products yet.
           </div>
         ) : (
           <div ref={gridRef} className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -78,6 +74,8 @@ export function DiscoverGrid({ products }: { products: DbProductCard[] }) {
                   salePrice={product.salePrice}
                   status={product.status}
                   categoryName={product.categoryName}
+                  brandName={product.brandName}
+                  imageFilters={product.imageFilters}
                   imageUrl={product.imageUrl}
                 />
               </div>

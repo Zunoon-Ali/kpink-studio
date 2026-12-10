@@ -3,34 +3,38 @@
 import { Camera } from "lucide-react";
 import { SafeImage } from "@/components/ui/SafeImage";
 
-const TILES = [
-  "/images/ig-01.jpg",
-  "/images/ig-02.jpg",
-  "/images/ig-03.jpg",
-  "/images/ig-04.jpg",
-  "/images/ig-05.jpg",
-];
+export interface InstagramConfig {
+  handle: string;
+  profileUrl: string;
+  tiles: string[];
+}
 
-export function InstagramStrip() {
+export function InstagramStrip({ config }: { config?: Partial<InstagramConfig> }) {
+  const ig = config;
+  const tiles = ig?.tiles?.filter(Boolean).slice(0, 5) ?? [];
+  if (tiles.length === 0) return null;
+  const profileUrl = ig?.profileUrl && /^https:\/\//i.test(ig.profileUrl) ? ig.profileUrl : null;
+  if (!profileUrl) return null;
+
   return (
     <section className="bg-[var(--cream)] px-6 py-24">
       <div className="mx-auto max-w-7xl">
         <div className="text-center">
           <a
-            href="https://www.instagram.com/kpinkstudioo/"
+            href={profileUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-[var(--maroon)] hover:text-[var(--hot-pink)]"
           >
-            <Camera className="h-4 w-4" /> Follow along @kpinkstudioo
+            <Camera className="h-4 w-4" /> {ig?.handle ?? ""}
           </a>
         </div>
 
         <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-5">
-          {TILES.map((src, i) => (
+          {tiles.map((src, i) => (
             <a
-              key={src}
-              href="https://www.instagram.com/kpinkstudioo/"
+              key={src + i}
+              href={profileUrl}
               target="_blank"
               rel="noopener noreferrer"
               className={`group relative aspect-[3/4] overflow-hidden rounded-3xl border border-[var(--gold)]/30 ${

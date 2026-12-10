@@ -19,7 +19,7 @@ export async function POST(req: Request) {
     const user = await verifyEmailMfa(parsed.data.code);
     if (!user || !user.isActive || !isAllowedAdminEmail(user.email)) {
       await recordAuditLog({ action: "ADMIN_MFA_FAILED", entity: "AuthAttempt", ipAddress: ip, details: { method: "email-otp", outcome: "invalid_or_expired" } });
-      return NextResponse.json({ error: "That code is invalid or expired. Sign in again to get a new one." }, { status: 401 });
+      return NextResponse.json({ error: "That code is invalid or expired. Use Resend code below, then try the newest code." }, { status: 401 });
     }
 
     const token = await createSessionToken({ userId: user.id, email: user.email, name: user.name, role: user.role });

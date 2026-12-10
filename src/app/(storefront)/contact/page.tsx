@@ -1,4 +1,5 @@
 import { brandingService } from "@/services/branding.service";
+import { getSocialLinks } from "@/lib/cms";
 import type { Metadata } from "next";
 
 export const instant = false;
@@ -9,7 +10,10 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage() {
-  const settings = await brandingService.getSettings();
+  const [settings, socials] = await Promise.all([
+    brandingService.getSettings(),
+    getSocialLinks(),
+  ]);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
@@ -38,38 +42,13 @@ export default async function ContactPage() {
         </div>
         <div>
           <h2 className="font-serif-display text-lg font-semibold">Socials</h2>
-          <ul className="mt-2 space-y-1.5 text-sm">
-            <li>
-              <a
-                href="https://www.instagram.com/kpinkstudioo/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--kp-accent)] hover:underline"
-              >
-                Instagram · @kpinkstudioo
+          {socials.length > 0 ? <ul className="mt-2 space-y-1.5 text-sm">
+            {socials.map((social) => <li key={social.id}>
+              <a href={social.url} target="_blank" rel="noopener noreferrer" className="text-[var(--kp-accent)] hover:underline">
+                {social.platform} · {social.handle}
               </a>
-            </li>
-            <li>
-              <a
-                href="https://www.tiktok.com/@kpinkstudio"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--kp-accent)] hover:underline"
-              >
-                TikTok · @kpinkstudio
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://www.facebook.com/share/1CKHgdDXXY/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--kp-accent)] hover:underline"
-              >
-                Facebook · KPink Studio
-              </a>
-            </li>
-          </ul>
+            </li>)}
+          </ul> : <p className="mt-2 text-sm text-[var(--kp-text)]/65">Social channels will appear here when configured.</p>}
         </div>
       </div>
     </div>

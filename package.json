@@ -6,11 +6,17 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "admin:seed": "node --env-file=.env scripts/seed-admin.mjs"
+    "lint": "eslint src scripts/seed-homepage.mjs scripts/seed-demo.mjs scripts/seed-storefront.mjs scripts/verify-cms-schema.mjs scripts/lib/cms-schema.mjs",
+    "admin:seed": "node --env-file=.env scripts/seed-admin.mjs",
+    "cms:seed-homepage": "node --env-file=.env scripts/seed-homepage.mjs",
+    "cms:seed-demo": "node --env-file=.env scripts/seed-demo.mjs",
+    "cms:seed-storefront": "node --env-file=.env scripts/seed-storefront.mjs",
+    "cms:verify-db": "node --env-file=.env scripts/verify-cms-schema.mjs"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.13",
     "@prisma/client": "^6.16.2",
+    "@tanstack/react-query": "^5.108.7",
     "bcryptjs": "^3.0.3",
     "gsap": "^3.15.1",
     "jose": "^6.3.0",
@@ -20,6 +26,8 @@
     "nodemailer": "^10.6.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-hook-form": "^7.93.0",
+    "sanitize-html": "^2.18.2",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },
@@ -30,6 +38,7 @@
     "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/sanitize-html": "^2.16.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.0",
     "prisma": "^6.16.2",

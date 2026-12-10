@@ -5,6 +5,7 @@ import type {
   Product,
   Category,
   Collection,
+  Brand,
   ProductImage,
   ProductVariant,
   Review,
@@ -16,6 +17,7 @@ export type PublicCatalogProduct = Product & {
   images: ProductImage[];
   category: Category | null;
   collection: Collection | null;
+  brand: Brand | null;
 };
 export type ProductDetail = PublicCatalogProduct & {
   variants: ProductVariant[];

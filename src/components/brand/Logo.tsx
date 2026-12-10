@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
+import Image from "next/image";
 
 interface LogoProps {
   variant?: "cream" | "maroon" | "black";
@@ -22,49 +21,17 @@ export function Logo({
   animate = false,
   className = "",
 }: LogoProps) {
-  const stemRef = useRef<SVGPathElement>(null);
   const colors = PALETTES[variant];
 
-  useEffect(() => {
-    if (!animate || !stemRef.current) return;
-    const len = stemRef.current.getTotalLength();
-    gsap.fromTo(
-      stemRef.current,
-      { strokeDasharray: len, strokeDashoffset: len },
-      { strokeDashoffset: 0, duration: 1.1, ease: "power3.out" }
-    );
-  }, [animate]);
-
   return (
-    <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
-      <svg
-        width="36"
-        height="36"
-        viewBox="0 0 64 64"
-        fill="none"
-        aria-hidden="true"
-      >
-        <circle cx="32" cy="32" r="29" stroke={colors.gold} strokeWidth="2" />
-        <path
-          ref={stemRef}
-          d="M22 46V19M22 33L35 20M26 29L36 46"
-          stroke={colors.text}
-          strokeWidth="3.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="44" cy="18" r="3.6" fill={colors.petal} />
-        <circle cx="48" cy="23" r="3.6" fill="#F6C9D3" />
-        <circle cx="44" cy="28" r="3.6" fill={colors.petal} />
-        <circle cx="40" cy="23" r="3.6" fill="#F6C9D3" />
-        <circle cx="44" cy="23" r="2" fill={colors.gold} />
-      </svg>
+    <div className={`inline-flex items-center gap-2.5 select-none ${animate ? "animate-pulse" : ""} ${className}`}>
+      <Image src="/logo.png" alt="" width={44} height={44} className="h-10 w-10 shrink-0 rounded-full border border-[var(--gold)]/45 bg-[var(--cream)] object-cover shadow-sm" />
       <div className="leading-none">
         <span
           className="font-display text-xl font-semibold tracking-tight"
           style={{ color: colors.text }}
         >
-          KPink
+          KPink Studio
         </span>
         {showTagline && (
           <span
@@ -81,26 +48,6 @@ export function Logo({
 
 export function LogoEmblem({ size = 56 }: { size?: number }) {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 64 64"
-      fill="none"
-      aria-label="KPink Studio Emblem"
-    >
-      <circle cx="32" cy="32" r="30" fill="#FFF6EF" stroke="#C9A24B" strokeWidth="2" />
-      <path
-        d="M22 45V19M22 33L34 20M26 29L35 45"
-        stroke="#6B1F36"
-        strokeWidth="3.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="44" cy="18" r="4" fill="#E8789A" />
-      <circle cx="48" cy="23" r="4" fill="#F6C9D3" />
-      <circle cx="44" cy="28" r="4" fill="#E8789A" />
-      <circle cx="39" cy="23" r="4" fill="#F6C9D3" />
-      <circle cx="44" cy="23" r="2.2" fill="#C9A24B" />
-    </svg>
+    <Image src="/logo.png" width={size} height={size} alt="KPink Studio logo" className="rounded-full border border-[var(--gold)]/50 object-cover shadow-sm" />
   );
 }

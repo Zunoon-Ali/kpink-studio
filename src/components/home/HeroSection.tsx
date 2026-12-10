@@ -1,5 +1,18 @@
 "use client";
 
+export interface HeroConfig {
+  eyebrow: string;
+  titleA: string;
+  titleB: string;
+  subtitle: string;
+  ctaPrimaryLabel: string;
+  ctaPrimaryHref: string;
+  ctaSecondaryLabel: string;
+  ctaSecondaryHref: string;
+  images: string[];
+  scrollLabel: string;
+}
+
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -8,7 +21,15 @@ import { SafeImage } from "@/components/ui/SafeImage";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function HeroSection() {
+const FLOAT_POSITIONS = [
+  "left-[6%] top-[16%] h-36 w-28",
+  "right-[8%] top-[18%] h-40 w-32",
+  "bottom-[14%] left-[12%] h-32 w-28 rounded-3xl",
+  "bottom-[16%] right-[11%] h-32 w-28 rounded-3xl",
+];
+
+export function HeroSection({ config }: { config?: Partial<HeroConfig> }) {
+  const hero = (config ?? {}) as HeroConfig;
   const rootRef = useRef<HTMLElement>(null);
   const squiggleRef = useRef<SVGPathElement>(null);
 
@@ -59,6 +80,8 @@ export function HeroSection() {
     return () => ctx.revert();
   }, []);
 
+  const images = hero.images.filter(Boolean).slice(0, 4);
+
   return (
     <section
       ref={rootRef}
@@ -73,50 +96,44 @@ export function HeroSection() {
         <path
           ref={squiggleRef}
           d="M20 180 C120 40, 220 260, 340 130 C460 0, 560 250, 780 90"
-          stroke="#E8789A"
+          stroke="var(--kp-accent, #E8789A)"
           strokeWidth="4"
           strokeLinecap="round"
         />
       </svg>
 
-      {/* Floating cut-outs */}
-      <div className="hero-float pointer-events-none absolute left-[6%] top-[16%] hidden h-36 w-28 overflow-hidden arch-mask border border-[var(--gold)]/40 bg-white/80 shadow-lg md:block">
-        <SafeImage src="/images/bouquet-01.png" alt="Pipe-cleaner bouquet" fill className="object-cover" />
-      </div>
-      <div className="hero-float pointer-events-none absolute right-[8%] top-[18%] hidden h-40 w-32 overflow-hidden arch-mask border border-[var(--gold)]/40 bg-white/80 shadow-lg md:block">
-        <SafeImage src="/images/crochet-01.png" alt="Crochet rose charm" fill className="object-cover" />
-      </div>
-      <div className="hero-float pointer-events-none absolute bottom-[14%] left-[12%] hidden h-32 w-28 overflow-hidden rounded-3xl border border-[var(--gold)]/40 bg-white/80 shadow-lg lg:block">
-        <SafeImage src="/images/keepsake-01.png" alt="Maroon keepsake box" fill className="object-cover" />
-      </div>
-      <div className="hero-float pointer-events-none absolute bottom-[16%] right-[11%] hidden h-32 w-28 overflow-hidden rounded-3xl border border-[var(--gold)]/40 bg-white/80 shadow-lg lg:block">
-        <SafeImage src="/images/bouquet-03.png" alt="Daisy single stem" fill className="object-cover" />
-      </div>
+      {images.map((src, i) => (
+        <div
+          key={src + i}
+          className={`hero-float pointer-events-none absolute overflow-hidden arch-mask border border-[var(--gold)]/40 bg-white/80 opacity-35 shadow-lg sm:opacity-70 md:opacity-100 ${FLOAT_POSITIONS[i % FLOAT_POSITIONS.length]}`}
+        >
+          <SafeImage src={src} alt="" fill className="object-cover" />
+        </div>
+      ))}
 
       <div className="relative z-10 max-w-5xl">
         <p className="hero-word text-xs font-semibold uppercase tracking-[0.28em] text-[var(--gold)]">
-          Handmade in Karachi ✳ Made to Stay
+          {hero.eyebrow}
         </p>
 
         <h1 className="mt-6 font-display text-[clamp(3rem,9.5vw,7.5rem)] font-medium leading-[0.95] tracking-tight text-[var(--maroon)]">
-          <span className="hero-word inline-block">Made with love,</span>
+          <span className="hero-word inline-block">{hero.titleA}</span>
           <br />
           <span className="hero-word inline-block italic text-[var(--rose-pink)]">
-            gifted with meaning.
+            {hero.titleB}
           </span>
         </h1>
 
         <p className="hero-word mx-auto mt-6 max-w-xl text-base text-[var(--dark-brown)]/80 sm:text-lg">
-          Handmade flowers &amp; thoughtful gifts from Karachi. Each petal
-          placed. Each ribbon tied. Each parcel packed just for you.
+          {hero.subtitle}
         </p>
 
         <div className="hero-word mt-10 flex flex-wrap items-center justify-center gap-4">
-          <MagneticButton href="#find-your-feeling" variant="primary">
-            Find their something
+          <MagneticButton href={hero.ctaPrimaryHref} variant="primary">
+            {hero.ctaPrimaryLabel}
           </MagneticButton>
-          <MagneticButton href="/collections" variant="secondary">
-            Explore collections
+          <MagneticButton href={hero.ctaSecondaryHref} variant="secondary">
+            {hero.ctaSecondaryLabel}
           </MagneticButton>
         </div>
       </div>
@@ -125,7 +142,7 @@ export function HeroSection() {
         <span className="inline-block animate-spin text-[var(--gold)]" style={{ animationDuration: "8s" }}>
           ✳
         </span>
-        <span>Scroll to find a gift</span>
+        <span>{hero.scrollLabel}</span>
       </div>
     </section>
   );

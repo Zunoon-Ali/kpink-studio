@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 interface ProductCardProps {
   slug: string;
@@ -8,7 +9,9 @@ interface ProductCardProps {
   salePrice?: number | null;
   status: string;
   categoryName?: string | null;
+  brandName?: string | null;
   imageUrl?: string | null;
+  imageFilters?: { brightness?: number; contrast?: number; saturation?: number };
 }
 
 const STATUS_BADGES: Record<string, string> = {
@@ -26,7 +29,9 @@ export function ProductCard({
   salePrice,
   status,
   categoryName,
+  brandName,
   imageUrl,
+  imageFilters,
 }: ProductCardProps) {
   const badge = STATUS_BADGES[status];
   const displayPrice = salePrice ?? basePrice;
@@ -36,12 +41,16 @@ export function ProductCard({
       href={`/products/${slug}`}
       className="group flex flex-col overflow-hidden rounded-3xl border border-[var(--gold)]/30 bg-white/90 p-3 shadow-sm transition-all hover:-translate-y-1 hover:shadow-md"
     >
-      <div className="relative aspect-[4/5] w-full overflow-hidden arch-mask bg-[var(--blush-pink)]/30">
+      <div className="relative aspect-[4/5] w-full overflow-hidden arch-mask bg-[var(--blush-pink)]/20">
         {imageUrl ? (
-          <img
+          <Image
             src={imageUrl}
             alt={title}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            fill
+            sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 25vw"
+            unoptimized
+            style={{ filter: `brightness(${Math.min(200, Math.max(0, imageFilters?.brightness ?? 100))}%) contrast(${Math.min(200, Math.max(0, imageFilters?.contrast ?? 100))}%) saturate(${Math.min(200, Math.max(0, imageFilters?.saturation ?? 100))}%)` }}
+            className="object-contain p-3 transition-transform duration-500 group-hover:scale-[1.03]"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-xs uppercase tracking-widest text-[var(--maroon)]/70">
@@ -56,9 +65,9 @@ export function ProductCard({
       </div>
 
       <div className="flex flex-1 flex-col px-2 pt-4 pb-2">
-        {categoryName && (
+        {(brandName || categoryName) && (
           <span className="text-[11px] font-semibold uppercase tracking-widest text-[var(--gold)]">
-            {categoryName}
+            {brandName || categoryName}
           </span>
         )}
         <h3 className="mt-1 font-display text-lg font-medium text-[var(--maroon)]">
@@ -70,8 +79,13 @@ export function ProductCard({
           </p>
         )}
         <div className="mt-auto flex items-center justify-between pt-4">
-          <span className="text-sm font-semibold text-[var(--dark-brown)]">
-            PKR {displayPrice.toLocaleString()}
+          <span className="flex flex-wrap items-baseline gap-2 text-sm font-semibold text-[var(--dark-brown)]">
+            PKR {displayPrice.toLocaleString("en-PK")}
+            {salePrice != null && salePrice < basePrice && (
+              <span className="text-xs font-normal text-[var(--dark-brown)]/50 line-through">
+                PKR {basePrice.toLocaleString("en-PK")}
+              </span>
+            )}
           </span>
           <span className="rounded-full bg-[var(--maroon)] px-4 py-1.5 text-xs font-medium text-[var(--cream)] transition-colors group-hover:bg-[var(--burgundy)]">
             View Details

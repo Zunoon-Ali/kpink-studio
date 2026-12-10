@@ -8,7 +8,7 @@ async function getSitemapEntries() {
   cacheLife("hours");
   cacheTag("sitemap");
 
-  const [products, collections, posts] = await Promise.all([
+  const [products, collections, posts, categories, brands] = await Promise.all([
     prisma.product
       .findMany({
         where: { status: { in: ["PUBLISHED", "MADE_TO_ORDER"] } },
@@ -24,9 +24,11 @@ async function getSitemapEntries() {
         where: { isPublished: true },
         select: { slug: true, updatedAt: true },
       }),
+    prisma.category.findMany({ where: { isActive: true }, select: { slug: true, updatedAt: true } }),
+    prisma.brand.findMany({ where: { isActive: true }, select: { slug: true, updatedAt: true } }),
   ]);
 
-  return { products, collections, posts };
+  return { products, collections, posts, categories, brands };
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -49,7 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/terms`, changeFrequency: "yearly", priority: 0.2 },
   ];
 
-  const { products, collections, posts } = await getSitemapEntries();
+  const { products, collections, posts, categories, brands } = await getSitemapEntries();
 
   return [
     ...staticRoutes,
@@ -65,5 +67,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${baseUrl}/blog/${b.slug}`,
       lastModified: b.updatedAt,
     })),
+    ...categories.map((c) => ({ url: `${baseUrl}/categories/${c.slug}`, lastModified: c.updatedAt })),
+    ...brands.map((b) => ({ url: `${baseUrl}/brands/${b.slug}`, lastModified: b.updatedAt })),
   ];
 }

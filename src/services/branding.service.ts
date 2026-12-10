@@ -32,6 +32,12 @@ export function defaultSiteSettings(): SiteSettings {
       "Assalam-o-Alaikum! Welcome to KPink Studio. How can I help you find the perfect handmade gift today?",
     adsenseEnabled: false,
     adsenseClientId: null,
+    goldColor: "#C9A24B",
+    seoTitle: null,
+    seoDescription: null,
+    seoImageUrl: null,
+    homepageSeededAt: null,
+    storefrontSeededAt: null,
     updatedAt: new Date(),
   };
 }

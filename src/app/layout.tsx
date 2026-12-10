@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
-import { Fraunces, DM_Sans, Caveat } from "next/font/google";
+import { Suspense } from "react";
+import { Fraunces, DM_Sans, Caveat, Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { GsapProvider } from "@/providers/GsapProvider";
 import { CartProvider } from "@/providers/CartProvider";
+import { brandingService } from "@/services/branding.service";
+import { themeCssVars, themeFromSettings } from "@/lib/theme";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -22,6 +25,18 @@ const caveat = Caveat({
   display: "swap",
 });
 
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  variable: "--font-playfair",
+  display: "swap",
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || "https://kpink-studio.vercel.app"
@@ -30,6 +45,7 @@ export const metadata: Metadata = {
     default: "KPink Studio | Made with Love, Gifted with Meaning",
     template: "%s | KPink Studio",
   },
+  icons: { icon: "/logo.png", apple: "/logo.png" },
   description:
     "Handmade pipe-cleaner bouquets, crochet flowers, keepsakes, and thoughtful gifts crafted in Karachi, Pakistan.",
   openGraph: {
@@ -39,8 +55,15 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_PK",
     siteName: "KPink Studio",
+    images: [{ url: "/logo.png", alt: "KPink Studio brand logo" }],
   },
 };
+
+async function ThemeInjector() {
+  const settings = await brandingService.getSettings().catch(() => null);
+  const themeCss = themeCssVars(themeFromSettings(settings));
+  return <style id="kpink-theme" dangerouslySetInnerHTML={{ __html: `:root{${themeCss}}` }} />;
+}
 
 export default function RootLayout({
   children,
@@ -50,8 +73,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${dmSans.variable} ${caveat.variable}`}
+      className={`${fraunces.variable} ${dmSans.variable} ${caveat.variable} ${playfair.variable} ${jakarta.variable}`}
     >
+      <head>
+        <Suspense fallback={null}>
+          <ThemeInjector />
+        </Suspense>
+      </head>
       <body className="min-h-screen antialiased selection:bg-[var(--blush-pink)] selection:text-[var(--maroon)]">
         <CartProvider><GsapProvider>{children}</GsapProvider></CartProvider>
       </body>

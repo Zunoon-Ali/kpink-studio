@@ -1,20 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingBag, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { Logo } from "@/components/brand/Logo";
 import { useCartStore } from "@/store/cartStore";
+import { Search, ShoppingBag, Menu, X } from "lucide-react";
 
-const LINKS = [
-  { label: "Shop", href: "/products" },
-  { label: "Collections", href: "/collections" },
-  { label: "Our Story", href: "/about" },
-  { label: "Contact", href: "/contact" },
-];
+export interface NavLink {
+  label: string;
+  href: string;
+}
 
-export function Navbar() {
+export function Navbar({ links }: { links?: NavLink[] }) {
+  const navLinks = links ?? [];
   const items = useCartStore((s) => s.items);
   const openDrawer = useCartStore((s) => s.openDrawer);
   const count = items.reduce((sum, i) => sum + i.quantity, 0);
@@ -42,11 +41,7 @@ export function Navbar() {
 
   useEffect(() => {
     if (count > 0 && badgeRef.current) {
-      gsap.fromTo(
-        badgeRef.current,
-        { scale: 1.45 },
-        { scale: 1, duration: 0.4, ease: "back.out(2)" }
-      );
+      gsap.fromTo(badgeRef.current, { scale: 1.45 }, { scale: 1, duration: 0.4, ease: "back.out(2)" });
     }
   }, [count]);
 
@@ -69,9 +64,9 @@ export function Navbar() {
           </Link>
 
           <nav className="hidden items-center gap-8 md:flex" aria-label="Main navigation">
-            {LINKS.map((l) => (
+            {navLinks.map((l) => (
               <Link
-                key={l.href}
+                key={l.href + l.label}
                 href={l.href}
                 className="text-sm font-medium text-[var(--dark-brown)] transition-colors hover:text-[var(--hot-pink)]"
               >
@@ -81,6 +76,13 @@ export function Navbar() {
           </nav>
 
           <div className="flex items-center gap-3">
+            <Link
+              href="/search"
+              aria-label="Search"
+              className="hidden h-10 w-10 items-center justify-center rounded-full border border-[var(--gold)]/40 bg-[var(--cream)] text-[var(--maroon)] transition-transform hover:scale-105 sm:flex"
+            >
+              <Search className="h-4 w-4" />
+            </Link>
             <button
               type="button"
               onClick={openDrawer}
@@ -130,9 +132,9 @@ export function Navbar() {
           </div>
 
           <nav className="flex flex-col gap-6">
-            {LINKS.map((l) => (
+            {navLinks.map((l) => (
               <Link
-                key={l.href}
+                key={l.href + l.label}
                 href={l.href}
                 onClick={() => setMobileOpen(false)}
                 className="font-display text-4xl font-medium hover:text-[var(--blush-pink)]"

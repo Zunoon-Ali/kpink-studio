@@ -70,8 +70,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Too many verification emails. Try again later." }, { status: 429 });
     }
     const challenge = await issueEmailMfa(user.id, user.email);
-    const response = NextResponse.json({ ok: true, mfaRequired: true });
-    setMfaCookie(response, challenge);
+    const response = NextResponse.json({ ok: true, mfaRequired: true, emailSent: challenge.emailSent });
+    setMfaCookie(response, challenge.token);
     return response;
   } catch (error) {
     console.error("Admin login/MFA request failed:", error instanceof Error ? `${error.name}: ${error.message}` : "Unknown error");

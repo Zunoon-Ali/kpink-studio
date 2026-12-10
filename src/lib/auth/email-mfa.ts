@@ -3,6 +3,7 @@ import nodemailer, { type Transporter } from "nodemailer";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/db/prisma";
 import { checkRateLimit } from "@/lib/security/rate-limit";
+import { isAllowedAdminEmail } from "@/lib/auth/admin-allowlist";
 
 const MFA_COOKIE = "kpink_login_mfa";
 const MFA_METHOD_COOKIE = "kpink_login_method";

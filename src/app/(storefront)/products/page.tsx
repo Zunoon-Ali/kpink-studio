@@ -116,6 +116,8 @@ async function ProductsPageContent({ searchParams }: ProductsPageProps) {
                     salePrice={product.salePrice ? Number(product.salePrice) : null}
                     status={product.status}
                     categoryName={product.category?.name}
+                    brandName={product.brand?.name}
+                    imageFilters={product.images[0]}
                     imageUrl={product.images?.[0]?.url}
                   />
                 </ScrollReveal>

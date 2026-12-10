@@ -18,7 +18,16 @@ function LoginForm() {
   const [error, setError] = useState(() => {
     const reason = searchParams.get("authError");
     if (!reason) return "";
-    return reason === "google-config" ? "Google sign-in is not configured yet." : "Google sign-in could not be completed. Try again or use email and password.";
+    const googleErrors: Record<string, string> = {
+      "google-config": "Google sign-in is not configured yet.",
+      "google-state": "Google sign-in expired or its security check failed. Start again.",
+      "google-token": "Google rejected the callback. Check the OAuth client secret and exact redirect URI in server logs.",
+      "google-email": "Google did not verify this email address.",
+      "google-allowlist": "This Google account is not on the admin allowlist.",
+      "google-user": "This admin account is missing or inactive in the database.",
+      "rate-limit": "Too many verification requests. Wait a few minutes and try again.",
+    };
+    return googleErrors[reason] || "Google sign-in could not be completed. Check the development terminal or server logs for the reason.";
   });
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -39,7 +48,7 @@ function LoginForm() {
         return;
       }
       if (data.mfaRequired) {
-        router.push("/login/verify");
+        router.push(data.emailSent === false ? "/login/verify?delivery=failed" : "/login/verify");
       } else {
         setError("The server did not request the required verification step.");
       }

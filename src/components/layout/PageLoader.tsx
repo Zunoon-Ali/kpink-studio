@@ -11,10 +11,10 @@ export function PageLoader() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (seen || reduced) return;
 
-    setVisible(true);
+    const frame = window.requestAnimationFrame(() => setVisible(true));
     sessionStorage.setItem("kpink_loader_seen", "1");
     const timer = setTimeout(() => setVisible(false), 1200);
-    return () => clearTimeout(timer);
+    return () => { window.cancelAnimationFrame(frame); clearTimeout(timer); };
   }, []);
 
   if (!visible) return null;

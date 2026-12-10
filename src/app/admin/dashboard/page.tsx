@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { io } from "next/cache";
 import { prisma } from "@/lib/db/prisma";
 import {
   ShoppingBag,
@@ -12,6 +13,8 @@ import {
 export const instant = false;
 
 export default async function AdminDashboardPage() {
+  await io();
+
   const [
     totalOrders,
     pendingOrders,

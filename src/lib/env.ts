@@ -15,6 +15,11 @@ const envSchema = z.object({
   OBJECT_STORAGE_ACCESS_KEY: z.string().optional(),
   OBJECT_STORAGE_SECRET_KEY: z.string().optional(),
   OBJECT_STORAGE_BUCKET: z.string().optional(),
+  OBJECT_STORAGE_REGION: z.string().default("us-east-1"),
+  OBJECT_STORAGE_PUBLIC_URL: z.preprocess(
+    (value) => value === "" ? undefined : value,
+    z.string().url().optional()
+  ),
   REDIS_URL: z.string().optional(),
 });
 
