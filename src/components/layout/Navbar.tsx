@@ -48,7 +48,7 @@ export function Navbar({ links }: { links?: NavLink[] }) {
   return (
     <>
       <header
-        className={`fixed left-0 right-0 top-9 z-40 transition-all duration-300 ${
+        className={`fixed left-0 right-0 top-0 z-40 transition-all duration-300 ${
           hidden ? "-translate-y-24 opacity-0" : "translate-y-0 opacity-100"
         }`}
       >
@@ -60,7 +60,7 @@ export function Navbar({ links }: { links?: NavLink[] }) {
           }`}
         >
           <Link href="/" aria-label="KPink Studio Home">
-            <Logo variant="cream" showTagline />
+            <Logo variant={scrolled ? "cream" : "maroon"} showTagline />
           </Link>
 
           <nav className="hidden items-center gap-8 md:flex" aria-label="Main navigation">
@@ -68,7 +68,7 @@ export function Navbar({ links }: { links?: NavLink[] }) {
               <Link
                 key={l.href + l.label}
                 href={l.href}
-                className="text-sm font-medium text-[var(--dark-brown)] transition-colors hover:text-[var(--hot-pink)]"
+                className={`text-sm font-medium transition-colors hover:text-[var(--gold-light)] ${scrolled ? "text-[var(--dark-brown)] hover:text-[var(--hot-pink)]" : "text-[#fff9ed]"}`}
               >
                 {l.label}
               </Link>

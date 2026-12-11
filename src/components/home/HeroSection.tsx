@@ -33,7 +33,7 @@ export function HeroSection({ config }: { config?: Partial<HeroConfig> }) {
   }, []);
 
   return (
-    <section ref={rootRef} className="kp-royal-hero relative isolate overflow-hidden px-5 pb-12 pt-28 text-[var(--cream)] sm:px-8 sm:pb-16 sm:pt-32 lg:min-h-[calc(100svh-5rem)] lg:pt-24">
+    <section ref={rootRef} className="kp-royal-hero relative isolate -mt-20 overflow-hidden px-5 pb-12 pt-28 text-[var(--cream)] sm:px-8 sm:pb-16 sm:pt-32 lg:min-h-svh lg:pt-24">
       <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
         <div className="absolute -left-40 top-20 h-96 w-96 rounded-full bg-[#8b4e54]/20 blur-3xl" />
         <div className="absolute -right-24 bottom-0 h-[32rem] w-[32rem] rounded-full bg-[#9f8050]/10 blur-3xl" />

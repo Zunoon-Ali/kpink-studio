@@ -154,7 +154,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex items-center justify-between border-b border-[var(--kp-soft-pink)] bg-white/70 px-5 py-3 backdrop-blur lg:hidden">
+          <header className="sticky top-0 z-40 flex items-center justify-between border-b border-[var(--kp-soft-pink)] bg-white/90 px-3 py-3 backdrop-blur sm:px-5 lg:hidden">
             <Link href="/admin/dashboard"><Logo variant="cream" /></Link>
             <details className="relative">
               <summary className="cursor-pointer list-none rounded-full border border-[var(--kp-soft-pink)] px-4 py-2 text-xs font-semibold">Menu</summary>
@@ -167,7 +167,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
               </div>
             </details>
           </header>
-          <main className="flex-1 p-5 sm:p-8">{children}</main>
+          <main className="admin-main min-w-0 flex-1 p-3 sm:p-5 lg:p-8">{children}</main>
         </div>
       </div>
     </QueryProvider>
