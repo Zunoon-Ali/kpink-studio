@@ -16,10 +16,10 @@ export const productService: IProductService = {
             : { in: PUBLIC_STATUSES },
           isFeatured: filters?.featured,
           category: filters?.categorySlug
-            ? { slug: filters.categorySlug }
+            ? { slug: filters.categorySlug, isActive: true }
             : undefined,
           collection: filters?.collectionSlug
-            ? { slug: filters.collectionSlug }
+            ? { slug: filters.collectionSlug, isActive: true }
             : undefined,
           OR: filters?.search
             ? [
@@ -36,6 +36,11 @@ export const productService: IProductService = {
                     mode: "insensitive",
                   },
                 },
+                { tags: { has: filters.search.toLowerCase() } },
+                { materials: { contains: filters.search, mode: "insensitive" } },
+                { category: { name: { contains: filters.search, mode: "insensitive" } } },
+                { collection: { name: { contains: filters.search, mode: "insensitive" } } },
+                { brand: { name: { contains: filters.search, mode: "insensitive" } } },
               ]
             : undefined,
         },
@@ -60,12 +65,22 @@ export const productService: IProductService = {
       category: filters?.categorySlug
         ? { slug: filters.categorySlug, isActive: true }
         : undefined,
+      collection: filters?.collectionSlug
+        ? { slug: filters.collectionSlug, isActive: true }
+        : undefined,
+      brand: filters?.brandSlug
+        ? { slug: filters.brandSlug, isActive: true }
+        : undefined,
       OR: search
         ? [
             { title: { contains: search, mode: "insensitive" as const } },
             { shortDescription: { contains: search, mode: "insensitive" as const } },
             { description: { contains: search, mode: "insensitive" as const } },
+            { materials: { contains: search, mode: "insensitive" as const } },
             { tags: { has: search.toLowerCase() } },
+            { category: { name: { contains: search, mode: "insensitive" as const } } },
+            { collection: { name: { contains: search, mode: "insensitive" as const } } },
+            { brand: { name: { contains: search, mode: "insensitive" as const } } },
           ]
         : undefined,
     };

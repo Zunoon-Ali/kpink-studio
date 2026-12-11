@@ -1,4 +1,4 @@
-import { ProductCard } from "@/components/products/ProductCard";
+import { ProductBrowser } from "@/components/storefront/ProductBrowser";
 
 type ListingProduct = {
   id: string;
@@ -10,6 +10,7 @@ type ListingProduct = {
   status: string;
   category: { name: string } | null;
   brand: { name: string } | null;
+  collection: { name: string } | null;
   images: Array<{ url: string; brightness: number; contrast: number; saturation: number }>;
 };
 
@@ -31,23 +32,7 @@ export function TaxonomyListing({
       {products.length === 0 ? (
         <p className="mt-12 text-center text-sm text-[var(--kp-text)]/70">There are no published pieces here yet. Please check back soon.</p>
       ) : (
-        <div className="product-grid mt-10">
-          {products.map((product) => (
-            <ProductCard
-              key={product.id}
-              slug={product.slug}
-              title={product.title}
-              shortDescription={product.shortDescription}
-              basePrice={Number(product.basePrice)}
-              salePrice={product.salePrice == null ? null : Number(product.salePrice)}
-              status={product.status}
-              categoryName={product.category?.name}
-              brandName={product.brand?.name}
-              imageUrl={product.images[0]?.url}
-              imageFilters={product.images[0]}
-            />
-          ))}
-        </div>
+        <div className="mt-10"><ProductBrowser products={products.map((product) => ({ id: product.id, slug: product.slug, title: product.title, shortDescription: product.shortDescription, basePrice: Number(product.basePrice), salePrice: product.salePrice == null ? null : Number(product.salePrice), status: product.status, categoryName: product.category?.name ?? null, collectionName: product.collection?.name ?? null, brandName: product.brand?.name ?? null, imageUrl: product.images[0]?.url ?? null, imageFilters: product.images[0] }))}/></div>
       )}
     </div>
   );

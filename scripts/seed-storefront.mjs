@@ -51,6 +51,10 @@ const faqs = [
   ["store-faq-custom", "Can I ask about a custom gift?", "Yes. Contact the studio with your idea, and confirm the available options and details before placing an order."],
   ["store-faq-care", "How should I care for a handmade floral keepsake?", "Keep handmade floral crafts dry, handle delicate details gently, and dust them lightly when needed."],
   ["store-faq-availability", "How do I check whether a product is available?", "Check the product page for its current status. Contact the studio if you need help confirming a product detail."],
+  ["store-faq-delivery-location", "How much is delivery?", "Delivery charges are not added at checkout. Share your full destination with KPink Studio on WhatsApp and the studio will confirm the delivery cost for your location."],
+  ["store-faq-order-confirmation", "What happens after I place an order?", "You will receive an order reference by email when email delivery is configured. The studio will contact you on WhatsApp to confirm the handmade details and destination-based delivery charge."],
+  ["store-faq-custom-colours", "Can I request a different colour or a gift note?", "Send your colour idea or gift message to KPink Studio on WhatsApp. Custom options are confirmed with you before the piece is prepared."],
+  ["store-faq-made-to-order", "Do you make a piece after I place an order?", "Many KPink Studio pieces are made to order. The studio confirms availability, design details and the expected preparation time with you after your request."],
 ];
 
 const posts = [
@@ -145,7 +149,8 @@ try {
     }
 
     for (const [id, question, answer] of faqs) {
-      await prisma.faq.upsert({ where: { id }, update: {}, create: { id, question, answer, category: "General", sortOrder: faqs.findIndex((faq) => faq[0] === id) + 1, isActive: true } });
+      const category = id === "store-faq-delivery-location" || id === "store-faq-order-confirmation" ? "Orders & Delivery" : id === "store-faq-custom-colours" || id === "store-faq-made-to-order" ? "Custom & Handmade" : "General";
+      await prisma.faq.upsert({ where: { id }, update: {}, create: { id, question, answer, category, sortOrder: faqs.findIndex((faq) => faq[0] === id) + 1, isActive: true } });
     }
 
     for (const post of posts) {

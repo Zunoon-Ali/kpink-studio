@@ -4,12 +4,12 @@ import { useEffect, useState } from "react";
 
 export default function AdminThemePage() {
   const [form, setForm] = useState({
-    primaryColor: "#E8789A",
-    softPinkColor: "#F6C9D3",
-    backgroundColor: "#FFF6EF",
-    creamColor: "#FFF6EF",
-    textColor: "#2B1810",
-    accentColor: "#6B1F36",
+    primaryColor: "#986B5C",
+    softPinkColor: "#E8DDD3",
+    backgroundColor: "#F4EFE7",
+    creamColor: "#FBF7EF",
+    textColor: "#33252A",
+    accentColor: "#512638",
     headingFont: "Fraunces",
     bodyFont: "DM Sans",
   });

@@ -4,10 +4,9 @@ import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db/prisma";
 import { productService } from "@/services/product.service";
-import { ProductCard } from "@/components/products/ProductCard";
+import { ProductBrowser } from "@/components/storefront/ProductBrowser";
 import { RouteFallback } from "@/components/RouteFallback";
 import { absoluteSiteUrl, metaDescription } from "@/lib/seo/site";
-import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { SafeImage } from "@/components/ui/SafeImage";
 import Link from "next/link";
 
@@ -84,24 +83,7 @@ async function CollectionDetailContent({
         </div>
       </div>
 
-      {products.length > 0 ? <div className="product-grid mt-10">
-        {products.map((p, index) => (
-          <ScrollReveal key={p.id} delay={(index % 3) * 70}>
-            <ProductCard
-              slug={p.slug}
-              title={p.title}
-              shortDescription={p.shortDescription}
-              basePrice={Number(p.basePrice)}
-              salePrice={p.salePrice ? Number(p.salePrice) : null}
-              status={p.status}
-              categoryName={p.category?.name}
-              brandName={p.brand?.name}
-              imageFilters={p.images[0]}
-              imageUrl={p.images?.[0]?.url}
-            />
-          </ScrollReveal>
-        ))}
-      </div> : <div className="mt-10 rounded-3xl border border-dashed border-[var(--kp-soft-pink)] bg-white/70 px-6 py-10 text-center"><h2 className="font-serif-display text-2xl font-semibold">More pieces are on the way</h2><p className="mx-auto mt-2 max-w-lg text-sm text-[var(--kp-text)]/70">This collection is ready to grow. Browse the catalog for currently available handmade gifts.</p><Link href="/products" className="mt-5 inline-flex rounded-full bg-[var(--kp-accent)] px-5 py-3 text-sm font-semibold text-white">Explore the catalog</Link></div>}
+      {products.length > 0 ? <ProductBrowser products={products.map((p) => ({ id: p.id, slug: p.slug, title: p.title, shortDescription: p.shortDescription, basePrice: Number(p.basePrice), salePrice: p.salePrice == null ? null : Number(p.salePrice), status: p.status, categoryName: p.category?.name ?? null, brandName: p.brand?.name ?? null, imageFilters: p.images[0], imageUrl: p.images[0]?.url ?? null }))}/> : <div className="mt-10 rounded-3xl border border-dashed border-[var(--kp-soft-pink)] bg-white/70 px-6 py-10 text-center"><h2 className="font-serif-display text-2xl font-semibold">More pieces are on the way</h2><p className="mx-auto mt-2 max-w-lg text-sm text-[var(--kp-text)]/70">This collection is ready to grow. Browse the catalog for currently available handmade gifts.</p><Link href="/products" className="mt-5 inline-flex rounded-full bg-[var(--kp-accent)] px-5 py-3 text-sm font-semibold text-white">Explore the catalog</Link></div>}
     </div>
   );
 }

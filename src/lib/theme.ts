@@ -49,13 +49,13 @@ export interface ThemeTokens {
 }
 
 export function themeFromSettings(s: SiteSettings | null): ThemeTokens {
-  const primary = safeHex(s?.primaryColor, "#E8789A");
-  const softPink = safeHex(s?.softPinkColor, "#F6C9D3");
-  const background = safeHex(s?.backgroundColor, "#FFF6EF");
-  const cream = safeHex(s?.creamColor, "#FFF6EF");
-  const text = safeHex(s?.textColor, "#2B1810");
-  const accent = safeHex(s?.accentColor, "#6B1F36");
-  const gold = safeHex(s?.goldColor, "#C9A24B");
+  const primary = safeHex(s?.primaryColor, "#986B5C");
+  const softPink = safeHex(s?.softPinkColor, "#E8DDD3");
+  const background = safeHex(s?.backgroundColor, "#F4EFE7");
+  const cream = safeHex(s?.creamColor, "#FBF7EF");
+  const text = safeHex(s?.textColor, "#33252A");
+  const accent = safeHex(s?.accentColor, "#512638");
+  const gold = safeHex(s?.goldColor, "#A98852");
 
   const headingFont = (HEADING_FONTS as readonly string[]).includes(s?.headingFont ?? "")
     ? (s!.headingFont as HeadingFont)

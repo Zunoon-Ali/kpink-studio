@@ -65,6 +65,8 @@ export interface IProductService {
   }): Promise<PublicCatalogProduct[]>;
   listPublicPage(filters?: {
     categorySlug?: string;
+    collectionSlug?: string;
+    brandSlug?: string;
     search?: string;
     sort?: "newest" | "price-low" | "price-high";
     page?: number;

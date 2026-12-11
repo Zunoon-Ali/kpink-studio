@@ -72,7 +72,7 @@ async function BlogArticleContent({ params }: BlogArticleProps) {
         <p className="journal-article-excerpt">{post.excerpt}</p>
         {post.publishedAt && <time dateTime={post.publishedAt.toISOString()}>{post.publishedAt.toLocaleDateString("en-PK", { year: "numeric", month: "long", day: "numeric" })}</time>}
       </header>
-      {post.coverImageUrl && <div className="journal-article-cover"><Image src={post.coverImageUrl} alt={post.title} fill sizes="(max-width: 800px) 100vw, 900px" unoptimized priority /></div>}
+      {post.coverImageUrl && <div className="journal-article-cover"><Image src={post.coverImageUrl} alt={post.title} fill sizes="(max-width: 800px) 100vw, 1100px" unoptimized priority className="journal-article-cover-image" /></div>}
       <div className="journal-article-content">{post.content}</div>
     </article>
   );

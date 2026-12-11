@@ -29,7 +29,7 @@ export default async function BrandPage({ params }: Props) {
   if (!brand) notFound();
   const products = await prisma.product.findMany({
     where: { brandId: brand.id, status: { in: ["PUBLISHED", "MADE_TO_ORDER"] } },
-    include: { images: { orderBy: { sortOrder: "asc" }, take: 1 }, category: true, brand: true },
+    include: { images: { orderBy: { sortOrder: "asc" }, take: 1 }, category: true, collection: true, brand: true },
     orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
   });
   return <TaxonomyListing name={brand.name} description={brand.description} products={products} />;

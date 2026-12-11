@@ -13,8 +13,8 @@ type BrandingForm = {
 
 const INITIAL: BrandingForm = {
   brandName: "KPink Studio", tagline: "Made with Love, Gifted with Meaning.",
-  primaryColor: "#B18B68", softPinkColor: "#F1E8E2", backgroundColor: "#FAF8F3",
-  creamColor: "#F0EEE7", textColor: "#2E2B27", accentColor: "#655248",
+  primaryColor: "#986B5C", softPinkColor: "#E8DDD3", backgroundColor: "#F4EFE7",
+  creamColor: "#FBF7EF", textColor: "#33252A", accentColor: "#512638",
   contactEmail: "hello@kpinkstudio.com", contactPhone: "", locationText: "Karachi, Pakistan",
   brandStory: "", footerText: "", announcementText: "", announcementLink: "",
   chatbotEnabled: true, chatbotWelcome: "",

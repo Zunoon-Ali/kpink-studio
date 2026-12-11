@@ -290,12 +290,13 @@ function MakerEditor({ cfg, onSave, saving, saved }: { cfg: Record<string, unkno
 }
 
 function MarqueeEditor({ cfg, onSave, saving, saved }: { cfg: Record<string, unknown>; onSave: (config: Record<string, unknown>) => void; saving: boolean; saved: boolean }) {
-  const [words, setWords] = useState(strArr(cfg.words).join(", "));
-  useEffect(() => { /* hydrate once */ }, []);
+  const [words, setWords] = useState<string[]>(() => strArr(cfg.words).length ? strArr(cfg.words) : ["Handmade", "Petal by petal", "KPink Studio"]);
   return (
     <div className="mt-5">
-      <label className={labelClass}>Words (comma separated)<input className={inputClass} value={words} onChange={(e) => setWords(e.target.value)} placeholder="Handmade, Petal by petal, Wrapped with care" /></label>
-      <SaveBar saving={saving} saved={saved} onClick={() => onSave({ words: words.split(",").map((w) => w.trim()).filter(Boolean) })} />
+      <p className={`${labelClass} mb-2`}>Moving phrases <span className="font-normal text-[var(--kp-text)]/55">Shown in order, then repeated smoothly.</span></p>
+      <div className="space-y-2">{words.map((word, index) => <div key={index} className="flex items-center gap-2"><label className="sr-only" htmlFor={`marquee-word-${index}`}>Marquee phrase {index + 1}</label><input id={`marquee-word-${index}`} className={inputClass} maxLength={80} value={word} onChange={(event) => setWords((current) => current.map((value, i) => i === index ? event.target.value : value))} placeholder="A short studio phrase"/><button type="button" disabled={words.length <= 1} onClick={() => setWords((current) => current.filter((_, i) => i !== index))} aria-label={`Remove phrase ${word || index + 1}`} className="rounded-full border border-[var(--kp-soft-pink)] p-2.5 text-[var(--kp-accent)] disabled:opacity-40"><Trash2 size={15}/></button></div>)}</div>
+      <button type="button" onClick={() => setWords((current) => [...current, ""])} className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--kp-accent)]"><Plus size={14}/> Add phrase</button>
+      <SaveBar saving={saving} saved={saved} onClick={() => onSave({ words: words.map((word) => word.trim()).filter(Boolean) })} />
     </div>
   );
 }
