@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { Logo } from "@/components/brand/Logo";
 import { useCartStore } from "@/store/cartStore";
 import { Search, ShoppingBag, Menu, X } from "lucide-react";
+import { GlobalSearchPanel } from "@/components/layout/GlobalSearchPanel";
 
 export interface NavLink {
   label: string;
@@ -21,6 +22,7 @@ export function Navbar({ links }: { links?: NavLink[] }) {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const lastY = useRef(0);
   const badgeRef = useRef<HTMLSpanElement>(null);
 
@@ -76,13 +78,10 @@ export function Navbar({ links }: { links?: NavLink[] }) {
           </nav>
 
           <div className="flex items-center gap-3">
-            <Link
-              href="/search"
-              aria-label="Search"
-              className="hidden h-10 w-10 items-center justify-center rounded-full border border-[var(--gold)]/40 bg-[var(--cream)] text-[var(--maroon)] transition-transform hover:scale-105 sm:flex"
-            >
+            <button type="button" onClick={() => setSearchOpen((open) => !open)} aria-expanded={searchOpen} aria-label={searchOpen ? "Close search" : "Search products and collections"}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--gold)]/40 bg-[var(--cream)] text-[var(--maroon)] transition-transform hover:scale-105">
               <Search className="h-4 w-4" />
-            </Link>
+            </button>
             <button
               type="button"
               onClick={openDrawer}
@@ -111,6 +110,8 @@ export function Navbar({ links }: { links?: NavLink[] }) {
           </div>
         </div>
       </header>
+
+      {searchOpen && <GlobalSearchPanel onClose={() => setSearchOpen(false)} />}
 
       {mobileOpen && (
         <div

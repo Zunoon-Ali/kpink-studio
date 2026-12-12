@@ -29,7 +29,6 @@ export function ProductCard({
   salePrice,
   status,
   categoryName,
-  brandName,
   imageUrl,
   imageFilters,
 }: ProductCardProps) {
@@ -65,12 +64,12 @@ export function ProductCard({
       </div>
 
       <div className="flex flex-1 flex-col px-2 pb-2 pt-4">
-        {(brandName || categoryName) && (
+        {categoryName && (
           <span className="min-h-4 text-[10px] font-semibold uppercase tracking-[.18em] text-[#9a783c]">
-            {brandName || categoryName}
+            {categoryName}
           </span>
         )}
-        {!brandName && !categoryName && <span className="min-h-4" aria-hidden="true" />}
+        {!categoryName && <span className="min-h-4" aria-hidden="true" />}
         <h3 className="mt-1 line-clamp-2 min-h-[3.3rem] font-display text-[1.08rem] font-medium leading-[1.5rem] text-[var(--maroon)]">
           {title}
         </h3>

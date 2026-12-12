@@ -11,10 +11,10 @@ import { SafeImage } from "@/components/ui/SafeImage";
 import Link from "next/link";
 
 export const instant = false;
-const COLLECTION_FALLBACKS: Record<string, { image: string; category: string }> = {
-  "flower-gifts": { image: "/Gemini_Generated_Image_8o94es8o94es8o94.jpeg", category: "handmade-bouquets" },
-  "floral-keepsakes": { image: "/945399989_17897640810684316_3492362515782300320_n.webp", category: "handmade-keychains" },
-  "handmade-accessories": { image: "/Gemini_Generated_Image_5sghr55sghr55sgh.jpeg", category: "floral-accessories" },
+const COLLECTION_FALLBACK_IMAGES: Record<string, string> = {
+  "flower-gifts": "/Gemini_Generated_Image_8o94es8o94es8o94.jpeg",
+  "floral-keepsakes": "/945399989_17897640810684316_3492362515782300320_n.webp",
+  "handmade-accessories": "/Gemini_Generated_Image_5sghr55sghr55sgh.jpeg",
 };
 
 type CollectionDetailPageProps = {
@@ -64,16 +64,13 @@ async function CollectionDetailContent({
 
   if (!collection || !collection.isActive) notFound();
 
-  let products = await productService.listPublic({ collectionSlug: slug });
-  if (products.length === 0 && COLLECTION_FALLBACKS[slug]) {
-    products = await productService.listPublic({ categorySlug: COLLECTION_FALLBACKS[slug].category });
-  }
+  const products = await productService.listPublic({ collectionSlug: slug });
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
       <div className="grid overflow-hidden rounded-3xl border border-[var(--kp-soft-pink)] bg-[var(--kp-cream)] md:grid-cols-2">
         <div className="relative min-h-64 md:min-h-[24rem]">
-          <SafeImage src={collection.bannerUrl || COLLECTION_FALLBACKS[slug]?.image || "/Gemini_Generated_Image_8o94es8o94es8o94.jpeg"} alt={collection.name} fill className="object-cover" />
+          <SafeImage src={collection.bannerUrl || COLLECTION_FALLBACK_IMAGES[slug] || "/Gemini_Generated_Image_8o94es8o94es8o94.jpeg"} alt={collection.name} fill className="object-cover" />
         </div>
         <div className="flex flex-col justify-center p-7 sm:p-10">
           <span className="text-xs font-semibold uppercase tracking-[.18em] text-[var(--kp-accent)]">Handmade collection</span>
@@ -83,7 +80,7 @@ async function CollectionDetailContent({
         </div>
       </div>
 
-      {products.length > 0 ? <ProductBrowser products={products.map((p) => ({ id: p.id, slug: p.slug, title: p.title, shortDescription: p.shortDescription, basePrice: Number(p.basePrice), salePrice: p.salePrice == null ? null : Number(p.salePrice), status: p.status, categoryName: p.category?.name ?? null, brandName: p.brand?.name ?? null, imageFilters: p.images[0], imageUrl: p.images[0]?.url ?? null }))}/> : <div className="mt-10 rounded-3xl border border-dashed border-[var(--kp-soft-pink)] bg-white/70 px-6 py-10 text-center"><h2 className="font-serif-display text-2xl font-semibold">More pieces are on the way</h2><p className="mx-auto mt-2 max-w-lg text-sm text-[var(--kp-text)]/70">This collection is ready to grow. Browse the catalog for currently available handmade gifts.</p><Link href="/products" className="mt-5 inline-flex rounded-full bg-[var(--kp-accent)] px-5 py-3 text-sm font-semibold text-white">Explore the catalog</Link></div>}
+      {products.length > 0 ? <ProductBrowser products={products.map((p) => ({ id: p.id, slug: p.slug, title: p.title, shortDescription: p.shortDescription, basePrice: Number(p.basePrice), salePrice: p.salePrice == null ? null : Number(p.salePrice), status: p.status, categoryName: p.category?.name ?? null, collectionName: collection.name, brandName: p.brand?.name ?? null, imageFilters: p.images[0], imageUrl: p.images[0]?.url ?? null }))}/> : <div className="mt-10 rounded-3xl border border-dashed border-[var(--kp-soft-pink)] bg-white/70 px-6 py-10 text-center"><h2 className="font-serif-display text-2xl font-semibold">No products in this collection yet</h2><p className="mx-auto mt-2 max-w-lg text-sm text-[var(--kp-text)]/70">Products appear here when this collection is assigned to them in the admin catalog.</p><Link href="/products" className="mt-5 inline-flex rounded-full bg-[var(--kp-accent)] px-5 py-3 text-sm font-semibold text-white">Explore all products</Link></div>}
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { prisma } from "@/lib/db/prisma";
 import { ProductCard } from "@/components/products/ProductCard";
 import { RouteFallback } from "@/components/RouteFallback";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import { CatalogSearchInput } from "@/components/storefront/CatalogSearchInput";
 
 export const instant = false;
 export const metadata: Metadata = {
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 
 type SearchValue = string | string[] | undefined;
 type ProductsPageProps = {
-  searchParams: Promise<{ q?: SearchValue; category?: SearchValue; collection?: SearchValue; brand?: SearchValue; sort?: SearchValue; page?: SearchValue }>;
+  searchParams: Promise<{ q?: SearchValue; category?: SearchValue; collection?: SearchValue; sort?: SearchValue; page?: SearchValue }>;
 };
 
 const single = (value: SearchValue) => Array.isArray(value) ? value[0] : value;
@@ -33,17 +34,15 @@ async function ProductsPageContent({ searchParams }: ProductsPageProps) {
   const q = (single(params.q) ?? "").trim().slice(0, 120);
   const category = single(params.category) ?? "";
   const collection = single(params.collection) ?? "";
-  const brand = single(params.brand) ?? "";
   const sort = ["price-low", "price-high"].includes(single(params.sort) ?? "")
     ? single(params.sort) as "price-low" | "price-high"
     : "newest";
   const requestedPage = Number.parseInt(single(params.page) ?? "1", 10);
   const page = Number.isFinite(requestedPage) && requestedPage > 0 ? Math.min(requestedPage, 10000) : 1;
-  const [{ products, total, pageSize }, categories, collections, brands] = await Promise.all([
-    productService.listPublicPage({ search: q, categorySlug: category, collectionSlug: collection, brandSlug: brand, sort, page, pageSize: 12 }),
+  const [{ products, total, pageSize }, categories, collections] = await Promise.all([
+    productService.listPublicPage({ search: q, categorySlug: category, collectionSlug: collection, sort, page, pageSize: 12 }),
     prisma.category.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" }, select: { name: true, slug: true } }),
     prisma.collection.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" }, select: { name: true, slug: true } }),
-    prisma.brand.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" }, select: { name: true, slug: true } }),
   ]);
   const pages = Math.max(Math.ceil(total / pageSize), 1);
   const currentPage = Math.min(page, pages);
@@ -52,7 +51,6 @@ async function ProductsPageContent({ searchParams }: ProductsPageProps) {
     if (q) next.set("q", q);
     if (category) next.set("category", category);
     if (collection) next.set("collection", collection);
-    if (brand) next.set("brand", brand);
     if (sort !== "newest") next.set("sort", sort);
     next.set("page", String(nextPage));
     return `/products?${next.toString()}`;
@@ -79,7 +77,7 @@ async function ProductsPageContent({ searchParams }: ProductsPageProps) {
           <label className="catalog-search">
             <Search size={18} aria-hidden="true" />
             <span className="sr-only">Search products</span>
-            <input type="search" name="q" defaultValue={q} placeholder="Search flowers, crochet, gifts…" maxLength={120} />
+            <CatalogSearchInput initialValue={q} filters={{ category, collection, sort }} />
           </label>
           <label className="catalog-select">
             <SlidersHorizontal size={16} aria-hidden="true" />
@@ -90,7 +88,6 @@ async function ProductsPageContent({ searchParams }: ProductsPageProps) {
             </select>
           </label>
           <label className="catalog-select"><span className="sr-only">Choose collection</span><select name="collection" defaultValue={collection}><option value="">Every collection</option>{collections.map((item) => <option value={item.slug} key={item.slug}>{item.name}</option>)}</select></label>
-          <label className="catalog-select"><span className="sr-only">Choose brand</span><select name="brand" defaultValue={brand}><option value="">Every maker</option>{brands.map((item) => <option value={item.slug} key={item.slug}>{item.name}</option>)}</select></label>
           <label className="catalog-select">
             <span className="sr-only">Sort products</span>
             <select name="sort" defaultValue={sort}>
@@ -102,7 +99,7 @@ async function ProductsPageContent({ searchParams }: ProductsPageProps) {
           <button className="catalog-submit" type="submit">Show pieces</button>
         </form>
 
-        {(q || category || collection || brand) && <p className="catalog-query">Filtered catalog{q && <> for <strong>“{q}”</strong></>} <Link href="/products">Clear filters</Link></p>}
+        {(q || category || collection) && <p className="catalog-query">Filtered catalog{q && <> for <strong>“{q}”</strong></>} <Link href="/products">Clear filters</Link></p>}
 
         {products.length === 0 ? (
           <div className="catalog-empty">
