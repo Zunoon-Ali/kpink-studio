@@ -135,14 +135,33 @@ export const chatbotService: IChatbotService = {
     const dealFallback = bundles.length
       ? ` Current offers include ${bundles.slice(0, 3).map((bundle) => bundle.title).join(", ")}.`
       : " I couldn't find an active published deal right now.";
+    const isRomanUrdu = /\b(mujhe|mjha|chahiye|chya|kuch|kch|gf|girlfriend|ke lia|ke liye|batao|suggest|karo|kto|hai|hain|milega|buket|buqet)\b/i.test(query);
+    const isBouquetGiftRequest = /\b(girlfriend|gf|flower|flowers|bouquet|buket|buqet|bouqet|gift|gifting)\b/i.test(query);
+    const bouquetOptions = products.slice(0, 2).map((product) => {
+      const title = product.title;
+      const normalizedTitle = title.toLowerCase();
+      const note = normalizedTitle.includes("mini")
+        ? "a sweet, smaller floral surprise"
+        : normalizedTitle.includes("mixed")
+          ? "a fuller bouquet with a mix of flowers"
+          : "a thoughtful handmade gift";
+      return { title, note };
+    });
+    const bouquetSuggestion = products.length
+      ? isRomanUrdu
+        ? `Wa-alaikum-assalam! Girlfriend ke liye flower bouquet bohat pyara gift rahega 🌸 Catalog mein ${bouquetOptions.map(({ title, note }) => `${title} (${note})`).join(" aur ")} achay options hain. Agar unka favourite colour ya occasion bata dein to main aur behtar match suggest kar dunga. Customization, price aur delivery area WhatsApp par confirm kar lein.`
+        : `Wa-alaikum-assalam! A flower bouquet makes a thoughtful gift. From the catalog, ${bouquetOptions.map(({ title, note }) => `${title} (${note})`).join(" and ")} are lovely options. Tell me her favourite colour or the occasion and I can narrow it down. Confirm customization, price, and delivery area on WhatsApp.`
+      : null;
     const fallback = products.length
-      ? `I found these matching products: ${products.slice(0, 4).map((product) => product.title).join(", ")}.${dealsQuestion ? dealFallback : ""} Product preparation and delivery timing can be confirmed on WhatsApp. Prices are also confirmed there.`
+      ? (isBouquetGiftRequest && bouquetSuggestion)
+        ? bouquetSuggestion
+        : `I found these matching products: ${products.slice(0, 4).map((product) => product.title).join(", ")}.${dealsQuestion ? dealFallback : ""} Product preparation and delivery timing can be confirmed on WhatsApp. Prices are also confirmed there.`
       : collections.length
         ? `You can explore these collections: ${collections.slice(0, 4).map((collection) => collection.name).join(", ")}.${dealsQuestion ? dealFallback : ""} For a product recommendation or order timing, message the studio on WhatsApp.`
         : `I can help with handmade bouquets, gajra, crochet gifts, product categories, collections, social links, and order timing.${dealsQuestion ? dealFallback : " Gajra is ready within 2 working days."} For an exact product match, price, or delivery estimate, message KPink Studio on WhatsApp.`;
 
     if (!isAiConfigured()) return {
-      answer: `AI replies are not connected right now. ${fallback}`,
+      answer: `${fallback}${isBouquetGiftRequest ? "\n\nThe AI reply service is temporarily unavailable, so this suggestion is based on the live catalog." : ""}`,
       sources: sources.length ? sources : [whatsappSource],
       aiStatus: "missing_key",
     };
@@ -175,7 +194,7 @@ export const chatbotService: IChatbotService = {
       const aiStatus = isAIRequestError(error) ? error.code.toLowerCase() : "provider_error";
       console.error("KPink assistant could not get an AI response", aiStatus);
       return {
-        answer: `I couldn't connect to the AI service just now. ${fallback}`,
+        answer: `${fallback}${isBouquetGiftRequest ? "\n\nThe AI reply service is temporarily unavailable, so this suggestion is based on the live catalog." : ""}`,
         sources: sources.length ? sources : [whatsappSource],
         aiStatus,
       };

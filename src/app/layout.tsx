@@ -48,10 +48,11 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
+      { url: "/favicon.ico", type: "image/x-icon", sizes: "32x32" },
       { url: "/icons/favicon-32.png", type: "image/png", sizes: "32x32" },
       { url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },
     ],
-    shortcut: "/icons/favicon-32.png",
+    shortcut: "/favicon.ico",
     apple: "/icons/apple-touch-icon.png",
   },
   appleWebApp: { capable: true, title: "KPink Studio", statusBarStyle: "default" },
