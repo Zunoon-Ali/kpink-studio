@@ -23,15 +23,29 @@ export function Navbar({ links }: { links?: NavLink[] }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const badgeRef = useRef<HTMLSpanElement>(null);
+  const previousScrollY = useRef(0);
 
   useEffect(() => {
+    previousScrollY.current = window.scrollY;
+    let idleTimer: ReturnType<typeof setTimeout> | undefined;
     const onScroll = () => {
-      setScrolled(window.scrollY > 40);
+      const currentY = window.scrollY;
+      setScrolled(currentY > 40);
+      const delta = currentY - previousScrollY.current;
+      if (mobileOpen || searchOpen || currentY < 90 || delta < -2) setHidden(false);
+      else if (delta > 2) setHidden(true);
+      previousScrollY.current = currentY;
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => setHidden(false), 420);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (idleTimer) clearTimeout(idleTimer);
+    };
+  }, [mobileOpen, searchOpen]);
 
   useEffect(() => {
     if (count > 0 && badgeRef.current) {
@@ -43,18 +57,18 @@ export function Navbar({ links }: { links?: NavLink[] }) {
     <>
       <header
         className={`fixed left-0 right-0 top-0 z-40 transition-all duration-300 ${
-          "translate-y-0 opacity-100"
+          hidden && !mobileOpen && !searchOpen ? "-translate-y-full opacity-0" : "translate-y-0 opacity-100"
         }`}
       >
         <div
-          className={`mx-auto flex max-w-6xl items-center justify-between px-5 py-3 transition-all duration-300 ${
+          className={`mx-auto flex max-w-6xl items-center justify-between px-3 py-1.5 transition-all duration-300 md:px-5 md:py-3 ${
             scrolled
-              ? "mt-2 rounded-full border border-[var(--gold)]/40 bg-[var(--cream)]/98 shadow-lg backdrop-blur-md"
+              ? "mt-1 rounded-full border border-[var(--gold)]/40 bg-[var(--cream)]/98 shadow-lg backdrop-blur-md md:mt-2"
               : "border-b border-[var(--gold)]/25 bg-[var(--cream)]/95 shadow-sm backdrop-blur-md"
           }`}
         >
           <Link href="/" aria-label="KPink Studio Home">
-            <Logo variant="cream" showTagline />
+            <Logo variant="cream" showTagline className="navbar-logo" />
           </Link>
 
           <nav className="hidden items-center gap-8 md:flex" aria-label="Main navigation">
@@ -69,17 +83,17 @@ export function Navbar({ links }: { links?: NavLink[] }) {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <ThemeToggle className="h-9 w-9" />
+          <div className="flex items-center gap-1 sm:gap-2 md:gap-3">
+            <ThemeToggle className="h-8 w-8 md:h-10 md:w-10" />
             <button type="button" onClick={() => setSearchOpen((open) => !open)} aria-expanded={searchOpen} aria-label={searchOpen ? "Close search" : "Search products and collections"}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--gold)]/40 bg-[var(--cream)] text-[var(--maroon)] transition-transform hover:scale-105">
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--gold)]/40 bg-[var(--cream)] text-[var(--maroon)] transition-transform hover:scale-105 md:h-10 md:w-10">
               <Search className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={openDrawer}
               aria-label={`Open shopping bag (${count} items)`}
-              className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[var(--gold)]/40 bg-[var(--cream)] text-[var(--maroon)] transition-transform hover:scale-105"
+              className="relative flex h-8 w-8 items-center justify-center rounded-full border border-[var(--gold)]/40 bg-[var(--cream)] text-[var(--maroon)] transition-transform hover:scale-105 md:h-10 md:w-10"
             >
               <ShoppingBag className="h-4 w-4" />
               {count > 0 && (
@@ -96,9 +110,9 @@ export function Navbar({ links }: { links?: NavLink[] }) {
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--gold)]/40 bg-[var(--cream)] text-[var(--maroon)] md:hidden"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--gold)]/40 bg-[var(--cream)] text-[var(--maroon)] md:hidden"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-4 w-4" />
             </button>
           </div>
         </div>

@@ -391,6 +391,12 @@ body {
   transition-timing-function: ease !important;
 }
 .theme-toggle-icon { display: inline-flex; animation: theme-icon-in 350ms cubic-bezier(.2,.8,.2,1) both; }
+.navbar-logo { gap: .45rem; }
+@media (max-width: 767px) {
+  .navbar-logo img { width: 2rem; height: 2rem; }
+  .navbar-logo > div > span:first-child { font-size: .95rem; line-height: 1; }
+  .navbar-logo > div > span + span { display: none; }
+}
 .chat-skeleton-dot { width: .4rem; height: .4rem; border-radius: 999px; background: var(--kp-accent); opacity: .4; animation: chat-pulse 1s ease-in-out infinite; }
 .chat-skeleton-dot.delay-100 { animation-delay: .14s; }
 .chat-skeleton-dot.delay-200 { animation-delay: .28s; }
