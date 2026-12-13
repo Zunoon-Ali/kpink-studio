@@ -21,22 +21,13 @@ export function Navbar({ links }: { links?: NavLink[] }) {
   const count = items.reduce((sum, i) => sum + i.quantity, 0);
 
   const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const lastY = useRef(0);
   const badgeRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 40);
-      if (y > 140 && y > lastY.current) {
-        setHidden(true);
-      } else {
-        setHidden(false);
-      }
-      lastY.current = y;
+      setScrolled(window.scrollY > 40);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -52,18 +43,18 @@ export function Navbar({ links }: { links?: NavLink[] }) {
     <>
       <header
         className={`fixed left-0 right-0 top-0 z-40 transition-all duration-300 ${
-          hidden ? "-translate-y-24 opacity-0" : "translate-y-0 opacity-100"
+          "translate-y-0 opacity-100"
         }`}
       >
         <div
           className={`mx-auto flex max-w-6xl items-center justify-between px-5 py-3 transition-all duration-300 ${
             scrolled
-              ? "mt-2 rounded-full border border-[var(--gold)]/30 bg-[var(--cream)]/85 shadow-lg backdrop-blur-md"
-              : "bg-transparent"
+              ? "mt-2 rounded-full border border-[var(--gold)]/40 bg-[var(--cream)]/98 shadow-lg backdrop-blur-md"
+              : "border-b border-[var(--gold)]/25 bg-[var(--cream)]/95 shadow-sm backdrop-blur-md"
           }`}
         >
           <Link href="/" aria-label="KPink Studio Home">
-            <Logo variant={scrolled ? "cream" : "maroon"} showTagline />
+            <Logo variant="cream" showTagline />
           </Link>
 
           <nav className="hidden items-center gap-8 md:flex" aria-label="Main navigation">
@@ -71,7 +62,7 @@ export function Navbar({ links }: { links?: NavLink[] }) {
               <Link
                 key={l.href + l.label}
                 href={l.href}
-                className={`text-sm font-medium transition-colors hover:text-[var(--gold-light)] ${scrolled ? "text-[var(--dark-brown)] hover:text-[var(--hot-pink)]" : "text-[#fff9ed]"}`}
+                className="text-sm font-semibold tracking-wide text-[var(--dark-brown)] transition-colors hover:text-[var(--hot-pink)]"
               >
                 {l.label}
               </Link>

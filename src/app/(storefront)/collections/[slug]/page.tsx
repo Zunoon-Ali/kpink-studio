@@ -65,6 +65,12 @@ async function CollectionDetailContent({
   if (!collection || !collection.isActive) notFound();
 
   const products = await productService.listPublic({ collectionSlug: slug });
+  const collectionProducts = products.map((product) => ({ id: product.id, slug: product.slug, title: product.title, shortDescription: product.shortDescription, basePrice: Number(product.basePrice), salePrice: product.salePrice == null ? null : Number(product.salePrice), status: product.status, categoryName: product.category?.name ?? null, collectionName: collection.name, brandName: product.brand?.name ?? null, imageFilters: product.images[0], imageUrl: product.images[0]?.url ?? null }));
+  const categoryGroups = new Map<string, typeof collectionProducts>();
+  for (const product of collectionProducts) {
+    const groupName = product.categoryName || "Other handmade pieces";
+    categoryGroups.set(groupName, [...(categoryGroups.get(groupName) ?? []), product]);
+  }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
@@ -80,7 +86,7 @@ async function CollectionDetailContent({
         </div>
       </div>
 
-      {products.length > 0 ? <ProductBrowser products={products.map((p) => ({ id: p.id, slug: p.slug, title: p.title, shortDescription: p.shortDescription, basePrice: Number(p.basePrice), salePrice: p.salePrice == null ? null : Number(p.salePrice), status: p.status, categoryName: p.category?.name ?? null, collectionName: collection.name, brandName: p.brand?.name ?? null, imageFilters: p.images[0], imageUrl: p.images[0]?.url ?? null }))}/> : <div className="mt-10 rounded-3xl border border-dashed border-[var(--kp-soft-pink)] bg-white/70 px-6 py-10 text-center"><h2 className="font-serif-display text-2xl font-semibold">No products in this collection yet</h2><p className="mx-auto mt-2 max-w-lg text-sm text-[var(--kp-text)]/70">Products appear here when this collection is assigned to them in the admin catalog.</p><Link href="/products" className="mt-5 inline-flex rounded-full bg-[var(--kp-accent)] px-5 py-3 text-sm font-semibold text-white">Explore all products</Link></div>}
+      {categoryGroups.size > 0 ? [...categoryGroups.entries()].map(([categoryName, categoryProducts], index) => <section key={categoryName} id={`category-${index + 1}`} className="mt-12 scroll-mt-28" aria-labelledby={`collection-category-${index + 1}`}><div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-[var(--gold)]/30 pb-3"><div><p className="text-[10px] font-semibold uppercase tracking-[.2em] text-[var(--gold)]">In this collection</p><h2 id={`collection-category-${index + 1}`} className="mt-1 font-serif-display text-2xl font-semibold text-[var(--kp-text)] sm:text-3xl">{categoryName}</h2></div><span className="text-xs font-medium text-[var(--kp-text)]/65">{categoryProducts.length} {categoryProducts.length === 1 ? "piece" : "pieces"}</span></div><ProductBrowser products={categoryProducts}/></section>) : <div className="mt-10 rounded-3xl border border-dashed border-[var(--kp-soft-pink)] bg-[var(--kp-cream)] px-6 py-10 text-center text-[var(--kp-text)]"><h2 className="font-serif-display text-2xl font-semibold">No products in this collection yet</h2><p className="mx-auto mt-2 max-w-lg text-sm text-[var(--kp-text)]/70">Products appear here when this collection is assigned to them in the admin catalog.</p><Link href="/products" className="mt-5 inline-flex rounded-full bg-[var(--kp-accent)] px-5 py-3 text-sm font-semibold text-white">Explore all products</Link></div>}
     </div>
   );
 }

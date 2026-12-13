@@ -9,18 +9,15 @@ interface Message {
   sources?: Array<{ title: string; href: string }>;
 }
 
-const SUGGESTED_QUESTIONS = [
-  "What handmade gifts do you offer?",
-  "Tell me about Pipe Cleaner Bouquets",
-  "How can I place a custom order?",
-];
+const DEFAULT_GREETING = "Assalam-o-Alaikum!";
 
 export function ChatbotWidget({ welcomeMessage }: { welcomeMessage: string }) {
+  const openingGreeting = welcomeMessage.trim().split(/(?<=[.!?])\s+|[\r\n]/)[0] || DEFAULT_GREETING;
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
-    { role: "assistant", content: welcomeMessage },
+    { role: "assistant", content: openingGreeting },
   ]);
 
   async function sendMessage(text: string) {
@@ -63,7 +60,7 @@ export function ChatbotWidget({ welcomeMessage }: { welcomeMessage: string }) {
   return (
     <div className="fixed bottom-5 right-5 z-50">
       {open ? (
-        <div className="flex h-[min(460px,calc(100dvh-6rem))] w-[calc(100vw-2rem)] max-w-[370px] flex-col overflow-hidden rounded-3xl border border-[var(--kp-soft-pink)] bg-white shadow-xl">
+        <div className="flex h-[min(460px,calc(100dvh-6rem))] w-[calc(100vw-2rem)] max-w-[370px] flex-col overflow-hidden rounded-3xl border border-[var(--kp-soft-pink)] bg-[var(--kp-cream)] text-[var(--kp-text)] shadow-xl">
           <div className="flex items-center justify-between bg-[var(--kp-accent)] px-4 py-3 text-white">
             <div>
               <p className="font-serif-display text-base font-semibold">
@@ -114,26 +111,11 @@ export function ChatbotWidget({ welcomeMessage }: { welcomeMessage: string }) {
               </div>
             ))}
             {loading && (
-              <div className="text-xs italic text-[var(--kp-text)]/60">
-                Typing...
+              <div className="flex max-w-[75%] items-center gap-2 rounded-2xl bg-[var(--kp-soft-pink)]/55 px-3.5 py-3 text-xs text-[var(--kp-text)]/70" role="status" aria-label="Assistant is preparing a reply">
+                <span className="chat-skeleton-dot" /><span className="chat-skeleton-dot delay-100" /><span className="chat-skeleton-dot delay-200" /><span className="ml-1">One moment…</span>
               </div>
             )}
           </div>
-
-          {messages.length === 1 && (
-            <div className="flex flex-wrap gap-1.5 border-t border-[var(--kp-soft-pink)]/50 px-3 py-2">
-              {SUGGESTED_QUESTIONS.map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  onClick={() => sendMessage(q)}
-                  className="rounded-full border border-[var(--kp-soft-pink)] px-2.5 py-1 text-[11px] text-[var(--kp-text)] hover:bg-[var(--kp-soft-pink)]/40"
-                >
-                  {q}
-                </button>
-              ))}
-            </div>
-          )}
 
           <form
             onSubmit={(e) => {

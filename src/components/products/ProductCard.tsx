@@ -38,9 +38,9 @@ export function ProductCard({
   return (
     <Link
       href={`/products/${slug}`}
-      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[1.5rem] border border-[var(--gold)]/35 bg-[#fffdf9] p-3 shadow-[0_8px_30px_rgba(46,16,29,.06)] transition-all duration-300 hover:-translate-y-1 hover:border-[var(--gold)]/70 hover:shadow-[0_18px_40px_rgba(46,16,29,.12)]"
+      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[1.5rem] border border-[var(--gold)]/35 bg-[var(--kp-cream)] p-3 text-[var(--kp-text)] shadow-[0_8px_30px_rgba(46,16,29,.06)] transition-all duration-300 hover:-translate-y-1 hover:border-[var(--gold)]/70 hover:shadow-[0_18px_40px_rgba(46,16,29,.12)]"
     >
-      <div className="relative aspect-[4/5] w-full shrink-0 overflow-hidden rounded-[1.15rem] border border-[var(--gold)]/15 bg-[linear-gradient(145deg,#f6e9e3,#fff9f2_50%,#eedbd0)]">
+      <div className="relative aspect-[4/5] w-full shrink-0 overflow-hidden rounded-[1.15rem] border border-[var(--gold)]/15 bg-[var(--kp-soft-pink)]">
         {imageUrl ? (
           <Image
             src={imageUrl}

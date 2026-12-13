@@ -10,9 +10,9 @@ interface LogoProps {
 }
 
 const PALETTES = {
-  cream: { text: "#6B1F36", sub: "#2B1810", petal: "#E8789A", gold: "#C9A24B" },
-  maroon: { text: "#FFF6EF", sub: "#F6C9D3", petal: "#F6C9D3", gold: "#E8D3A0" },
-  black: { text: "#120A0C", sub: "#2B1810", petal: "#E8789A", gold: "#C9A24B" },
+  cream: { text: "var(--maroon)", sub: "var(--dark-brown)", petal: "#E8789A", gold: "var(--gold)" },
+  maroon: { text: "var(--cream)", sub: "var(--blush-pink)", petal: "#F6C9D3", gold: "var(--gold-light)" },
+  black: { text: "var(--dark-brown)", sub: "var(--dark-brown)", petal: "#E8789A", gold: "var(--gold)" },
 };
 
 export function Logo({

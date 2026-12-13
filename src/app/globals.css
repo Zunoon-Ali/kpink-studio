@@ -348,6 +348,11 @@ body {
   --kp-accent: #dba1b4;
   --kp-text: #f2e8ec;
   --page-bg: #171218;
+  --kp-royal-ink: #f3e9ed;
+  --kp-royal-wine: #e6c1ce;
+  --kp-royal-brass: #d5b66f;
+  --kp-royal-ivory: #19151a;
+  --kp-royal-parchment: #241c23;
 }
 .dark body { background-color: var(--kp-bg); color: var(--kp-text); }
 .dark input, .dark textarea, .dark select {
@@ -367,11 +372,37 @@ body {
 .dark .kp-story-values,
 .dark .journal-article-cover { color: var(--kp-text); }
 .dark [class~="bg-white"],
-.dark [class*="bg-white/"] { background-color: var(--kp-cream); }
+.dark [class*="bg-white/"],
+.dark [class*="bg-[#fff"],
+.dark [class*="bg-[linear-gradient"] { background: var(--kp-cream) !important; }
 .dark [class~="text-black"],
 .dark [class*="text-[#2b1810]"],
 .dark [class*="text-[#3b"],
 .dark [class*="text-[var(--dark-brown)]"] { color: var(--kp-text); }
+.theme-transition, .theme-transition *, .theme-transition *::before, .theme-transition *::after {
+  transition-property: color, background-color, border-color, box-shadow, fill, stroke !important;
+  transition-duration: 350ms !important;
+  transition-timing-function: ease !important;
+}
+.theme-toggle-icon { display: inline-flex; animation: theme-icon-in 350ms cubic-bezier(.2,.8,.2,1) both; }
+.chat-skeleton-dot { width: .4rem; height: .4rem; border-radius: 999px; background: var(--kp-accent); opacity: .4; animation: chat-pulse 1s ease-in-out infinite; }
+.chat-skeleton-dot.delay-100 { animation-delay: .14s; }
+.chat-skeleton-dot.delay-200 { animation-delay: .28s; }
+@keyframes theme-icon-in { from { opacity: .3; transform: rotate(-45deg) scale(.75); } to { opacity: 1; transform: rotate(0) scale(1); } }
+@keyframes chat-pulse { 50% { opacity: 1; transform: translateY(-3px); } }
+.dark .admin-panel { background: var(--kp-cream); color: var(--kp-text); }
+.dark .kp-story-chapters { background: var(--kp-royal-parchment); }
+.dark .kp-story-values h2, .dark .kp-story-chapter h2, .dark .kp-story-footer h2 { color: var(--kp-royal-wine); }
+.dark .kp-story-values p, .dark .kp-story-chapter > div > p:last-child { color: var(--kp-text); }
+.dark .kp-faq-page { background: radial-gradient(ellipse at 50% 0%, #30232d 0%, var(--kp-royal-ivory) 68%); }
+.dark .kp-faq-search, .dark .kp-faq-categories button, .dark .kp-faq-item, .dark .kp-faq-empty { background: #271e26; color: var(--kp-text); }
+.dark .kp-faq-search input, .dark .kp-faq-item summary, .dark .kp-faq-answer, .dark .kp-faq-empty { color: var(--kp-text); }
+.dark .kp-faq-categories button:hover, .dark .kp-faq-categories button.is-active { background: var(--kp-royal-wine); color: #251821; }
+.dark .journal-article-cover { background: radial-gradient(ellipse at center, #302630 0%, #211920 100%); }
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle-icon, .chat-skeleton-dot { animation: none; }
+  .theme-transition, .theme-transition *, .theme-transition *::before, .theme-transition *::after { transition-duration: .01ms !important; }
+}
 
 .kp-story-page { overflow: hidden; background: var(--kp-royal-ivory); }
 .kp-story-hero { display: grid; min-height: min(760px, calc(100svh - 5rem)); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: radial-gradient(ellipse at 90% 10%, #704151 0%, #51273a 35%, #301522 82%); color: #fff8ec; }
