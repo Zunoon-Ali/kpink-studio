@@ -32,13 +32,16 @@ export default function AdminBrandingPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [geminiConfigured, setGeminiConfigured] = useState(false);
 
   useEffect(() => {
     fetch("/api/admin/branding")
       .then(async (response) => {
         if (!response.ok) throw new Error("Could not load your studio settings.");
         const data = await response.json();
-        setForm({ ...INITIAL, ...data, contactPhone: data.contactPhone ?? "", announcementLink: data.announcementLink ?? "", announcementText: data.announcementText ?? "" });
+        setGeminiConfigured(Boolean(data.geminiConfigured));
+        const settings = Object.fromEntries(Object.entries(data).filter(([key]) => key !== "geminiConfigured"));
+        setForm({ ...INITIAL, ...settings, contactPhone: data.contactPhone ?? "", announcementLink: data.announcementLink ?? "", announcementText: data.announcementText ?? "" });
       })
       .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Could not load settings."))
       .finally(() => setLoading(false));
@@ -107,6 +110,8 @@ export default function AdminBrandingPage() {
 
         <section className="rounded-2xl border border-[var(--kp-soft-pink)] bg-white p-5 sm:p-7">
           <p className="text-[10px] font-semibold uppercase tracking-[.18em] text-[var(--kp-accent)]">04 · Studio helper</p>
+          <p className="mt-3 max-w-3xl text-sm leading-6 text-[var(--kp-text)]/70">The public assistant uses Gemini with active product descriptions, categories, collections, FAQs, and social links. It does not receive order/customer records, inventory costs, or product prices. Update catalog information in Products, categories and collections in their Catalog sections, FAQs in Content, and social URLs under Website → Social Links.</p>
+          <div className={`mt-4 rounded-xl border p-3 text-xs ${geminiConfigured ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-amber-200 bg-amber-50 text-amber-900"}`} role="status"><strong>Gemini API key: {geminiConfigured ? "configured" : "not configured"}.</strong> {geminiConfigured ? "The assistant can generate answers from current public store data." : "Add GEMINI_API_KEY to the server environment to enable Gemini answers; keep API keys out of the CMS and browser."}</div>
           <label className="mt-5 flex items-center gap-3 text-sm"><input type="checkbox" checked={form.chatbotEnabled} onChange={(e) => update("chatbotEnabled", e.target.checked)} className="h-4 w-4 accent-[var(--kp-accent)]" />Show the shopping helper on the storefront</label>
           <label className={`${labelClass} mt-4 block`}>Welcome message<textarea className={inputClass} rows={2} maxLength={500} value={form.chatbotWelcome} onChange={(e) => update("chatbotWelcome", e.target.value)} /></label>
         </section>

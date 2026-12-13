@@ -55,7 +55,7 @@ async function BlogContent() {
                 className="journal-card group rounded-3xl border border-[var(--kp-soft-pink)] bg-white p-4 shadow-sm transition-all hover:-translate-y-1 hover:shadow-md sm:p-5"
               >
                 <div className="journal-card-image">
-                  {post.coverImageUrl ? <Image src={post.coverImageUrl} alt={post.title} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" unoptimized /> : <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[radial-gradient(ellipse_at_top,_var(--blush-pink),_var(--cream)_70%)] text-[var(--maroon)]"><Flower2 size={32} strokeWidth={1.3} /><span className="text-[10px] font-semibold uppercase tracking-[0.2em]">KPink Journal</span></div>}
+                  {post.coverImageUrl ? <Image src={post.coverImageUrl} alt={post.title} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" unoptimized={post.coverImageUrl.startsWith("http://") || post.coverImageUrl.startsWith("https://")} /> : <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[radial-gradient(ellipse_at_top,_var(--blush-pink),_var(--cream)_70%)] text-[var(--maroon)]"><Flower2 size={32} strokeWidth={1.3} /><span className="text-[10px] font-semibold uppercase tracking-[0.2em]">KPink Journal</span></div>}
                 </div>
                 <div className="mt-5 flex min-w-0 items-center justify-between gap-3">
                   <span className="min-w-0 truncate text-[11px] font-semibold uppercase tracking-widest text-[var(--kp-accent)]">{post.category}</span>

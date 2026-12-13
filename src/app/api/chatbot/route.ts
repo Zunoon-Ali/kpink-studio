@@ -27,7 +27,7 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         answer:
-          "Our assistant is temporarily unavailable. Please reach out on Instagram @kpinkstudioo.",
+          "Our assistant is temporarily unavailable. Please contact KPink Studio on Instagram @kpinkstudioo or WhatsApp at 0333 3183167.",
         sources: [],
       },
       { status: 500 }

@@ -7,6 +7,7 @@ import { Logo } from "@/components/brand/Logo";
 import { useCartStore } from "@/store/cartStore";
 import { Search, ShoppingBag, Menu, X } from "lucide-react";
 import { GlobalSearchPanel } from "@/components/layout/GlobalSearchPanel";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
 export interface NavLink {
   label: string;
@@ -77,7 +78,8 @@ export function Navbar({ links }: { links?: NavLink[] }) {
             ))}
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeToggle className="h-9 w-9" />
             <button type="button" onClick={() => setSearchOpen((open) => !open)} aria-expanded={searchOpen} aria-label={searchOpen ? "Close search" : "Search products and collections"}
               className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--gold)]/40 bg-[var(--cream)] text-[var(--maroon)] transition-transform hover:scale-105">
               <Search className="h-4 w-4" />

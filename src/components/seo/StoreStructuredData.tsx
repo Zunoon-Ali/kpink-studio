@@ -3,12 +3,10 @@ import { absoluteSiteUrl, SOCIAL_LINKS } from "@/lib/seo/site";
 export function StoreStructuredData({
   brandName,
   description,
-  contactEmail,
   logoUrl,
 }: {
   brandName: string;
   description: string;
-  contactEmail: string | null;
   logoUrl: string | null;
 }) {
   const structuredData = {
@@ -21,9 +19,7 @@ export function StoreStructuredData({
     image: absoluteSiteUrl("/opengraph-image"),
     sameAs: SOCIAL_LINKS.map((social) => social.url),
     areaServed: { "@type": "Country", name: "Pakistan" },
-    ...(contactEmail
-      ? { contactPoint: { "@type": "ContactPoint", email: contactEmail, contactType: "customer service" } }
-      : {}),
+    contactPoint: { "@type": "ContactPoint", telephone: "+923333183167", contactType: "customer service", availableLanguage: ["English", "Urdu"] },
   };
 
   return (

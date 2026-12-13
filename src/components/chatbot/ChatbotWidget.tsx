@@ -63,7 +63,7 @@ export function ChatbotWidget({ welcomeMessage }: { welcomeMessage: string }) {
   return (
     <div className="fixed bottom-5 right-5 z-50">
       {open ? (
-        <div className="flex h-[460px] w-[340px] flex-col overflow-hidden rounded-3xl border border-[var(--kp-soft-pink)] bg-white shadow-xl sm:w-[370px]">
+        <div className="flex h-[min(460px,calc(100dvh-6rem))] w-[calc(100vw-2rem)] max-w-[370px] flex-col overflow-hidden rounded-3xl border border-[var(--kp-soft-pink)] bg-white shadow-xl">
           <div className="flex items-center justify-between bg-[var(--kp-accent)] px-4 py-3 text-white">
             <div>
               <p className="font-serif-display text-base font-semibold">
@@ -144,10 +144,11 @@ export function ChatbotWidget({ welcomeMessage }: { welcomeMessage: string }) {
           >
             <input
               type="text"
+              maxLength={700}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask in English or Roman Urdu..."
-              className="flex-1 rounded-full border border-[var(--kp-soft-pink)] px-3.5 py-2 text-sm outline-none focus:border-[var(--kp-accent)]"
+              className="min-w-0 flex-1 rounded-full border border-[var(--kp-soft-pink)] px-3.5 py-2 text-sm outline-none focus:border-[var(--kp-accent)]"
             />
             <button
               type="submit"

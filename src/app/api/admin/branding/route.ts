@@ -2,12 +2,13 @@ import { NextResponse } from "next/server";
 import { requireAdminSession } from "@/lib/auth/session";
 import { brandingUpdateSchema } from "@/lib/validation/schemas";
 import { brandingService } from "@/services/branding.service";
+import { isAiConfigured } from "@/lib/env";
 
 export async function GET() {
   try {
     await requireAdminSession(["SUPER_ADMIN", "ADMIN", "CONTENT_MANAGER"]);
     const settings = await brandingService.getSettings();
-    return NextResponse.json(settings);
+    return NextResponse.json({ ...settings, geminiConfigured: isAiConfigured() });
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "UNAUTHORIZED";
     return NextResponse.json({ error: msg }, { status: msg === "FORBIDDEN" ? 403 : 401 });

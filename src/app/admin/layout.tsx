@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/auth/session";
 import { LogoutButton } from "@/components/admin/LogoutButton";
 import { Logo } from "@/components/brand/Logo";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { QueryProvider } from "@/providers/QueryProvider";
 import {
   LayoutDashboard,
@@ -129,8 +130,8 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryProvider>
-      <div className="flex min-h-screen bg-gradient-to-br from-[#F6C9D3]/50 via-[#FCEEF2] to-[#E8789A]/20 text-[var(--kp-text)]">
-        <aside className="hidden w-64 shrink-0 flex-col border-r border-[var(--kp-soft-pink)] bg-white/80 p-5 backdrop-blur-sm lg:flex">
+      <div className="flex min-h-screen bg-[var(--kp-bg)] text-[var(--kp-text)]">
+        <aside className="hidden w-64 shrink-0 flex-col border-r border-[var(--kp-soft-pink)] bg-[var(--kp-cream)]/90 p-5 backdrop-blur-sm lg:flex">
           <Link href="/admin/dashboard" className="block">
             <Logo variant="cream" showTagline />
           </Link>
@@ -139,6 +140,8 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
             <p className="text-xs font-semibold text-[var(--kp-text)]">{session.name}</p>
             <p className="truncate text-[11px] text-[var(--kp-text)]/60">{session.email}</p>
           </div>
+
+          <div className="my-3 flex justify-end"><ThemeToggle /></div>
 
           <NavItems />
 
@@ -154,8 +157,9 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-40 flex items-center justify-between border-b border-[var(--kp-soft-pink)] bg-white/90 px-3 py-3 backdrop-blur sm:px-5 lg:hidden">
+          <header className="sticky top-0 z-40 flex items-center justify-between border-b border-[var(--kp-soft-pink)] bg-[var(--kp-cream)]/90 px-3 py-3 backdrop-blur sm:px-5 lg:hidden">
             <Link href="/admin/dashboard"><Logo variant="cream" /></Link>
+            <div className="flex items-center gap-2"><ThemeToggle />
             <details className="relative">
               <summary className="cursor-pointer list-none rounded-full border border-[var(--kp-soft-pink)] px-4 py-2 text-xs font-semibold">Menu</summary>
               <div className="absolute right-0 top-11 z-30 flex max-h-[70vh] w-72 flex-col rounded-2xl border border-[var(--kp-soft-pink)] bg-white p-3 shadow-xl">
@@ -166,6 +170,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
                 </div>
               </div>
             </details>
+            </div>
           </header>
           <main className="admin-main min-w-0 flex-1 p-3 sm:p-5 lg:p-8">{children}</main>
         </div>
@@ -182,7 +187,7 @@ export default function AdminLayout({
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-gradient-to-br from-[#F6C9D3]/50 via-[#FCEEF2] to-[#E8789A]/20" />
+        <div className="min-h-screen bg-[var(--kp-bg)]" />
       }
     >
       <AdminShell>{children}</AdminShell>

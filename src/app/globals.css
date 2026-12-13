@@ -329,6 +329,50 @@ body {
   html { scroll-behavior: auto; scroll-snap-type: none; }
 }
 
+/* User-selectable night mode, tuned to retain KPink's warm royal palette. */
+.dark {
+  color-scheme: dark;
+  --blush-pink: #392832;
+  --rose-pink: #d68aa2;
+  --hot-pink: #d87898;
+  --maroon: #e5b8c6;
+  --burgundy: #1d131a;
+  --dark-brown: #f2e8ec;
+  --cream: #211920;
+  --gold: #d7b36b;
+  --gold-light: #e9d19b;
+  --black: #faf3f6;
+  --kp-bg: #171218;
+  --kp-cream: #211920;
+  --kp-soft-pink: #3a2934;
+  --kp-accent: #dba1b4;
+  --kp-text: #f2e8ec;
+  --page-bg: #171218;
+}
+.dark body { background-color: var(--kp-bg); color: var(--kp-text); }
+.dark input, .dark textarea, .dark select {
+  color-scheme: dark;
+  background-color: #271d25;
+  color: var(--kp-text);
+  border-color: #5c4050;
+}
+.dark .admin-main,
+.dark .product-grid,
+.dark .collection-index-card,
+.dark .journal-card,
+.dark .bundle-card,
+.dark .kp-story-page,
+.dark .kp-story-chapters,
+.dark .kp-faq-page,
+.dark .kp-story-values,
+.dark .journal-article-cover { color: var(--kp-text); }
+.dark [class~="bg-white"],
+.dark [class*="bg-white/"] { background-color: var(--kp-cream); }
+.dark [class~="text-black"],
+.dark [class*="text-[#2b1810]"],
+.dark [class*="text-[#3b"],
+.dark [class*="text-[var(--dark-brown)]"] { color: var(--kp-text); }
+
 .kp-story-page { overflow: hidden; background: var(--kp-royal-ivory); }
 .kp-story-hero { display: grid; min-height: min(760px, calc(100svh - 5rem)); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: radial-gradient(ellipse at 90% 10%, #704151 0%, #51273a 35%, #301522 82%); color: #fff8ec; }
 .kp-story-hero-art { position: relative; min-height: 32rem; overflow: hidden; margin: 2.25rem 0 2.25rem 2.25rem; border: 1px solid color-mix(in srgb, var(--gold-light) 55%, transparent); border-radius: 1.5rem 12rem 1.5rem 1.5rem; }

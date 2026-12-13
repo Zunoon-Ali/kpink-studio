@@ -50,10 +50,10 @@ export default function CheckoutPage() {
     <div className="mx-auto max-w-xl px-6 py-24 text-center">
       <p className="text-xs font-semibold uppercase tracking-[.2em] text-[var(--gold)]">Order received</p>
       <h1 className="mt-3 font-display text-4xl font-medium text-[var(--maroon)]">Thank you, {name}!</h1>
-      <p className="mt-3 text-sm text-[var(--dark-brown)]/80">Your order <strong>{placed.orderNumber}</strong> is saved. We’ll confirm the handmade customization and delivery details with you on WhatsApp.</p>
+      <p className="mt-3 text-sm text-[var(--dark-brown)]/80">Your order <strong>{placed.orderNumber}</strong> is saved. Gajra preparation takes 2 working days. We’ll confirm other completion and delivery estimates with you on WhatsApp.</p>
       <p className="mt-3 text-xs text-[var(--dark-brown)]/65">{placed.emailSent ? `Confirmation sent to ${email}.` : `Email confirmation could not be sent; please keep order ${placed.orderNumber} for reference.`}</p>
       <a href={placed.whatsappUrl} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex rounded-full bg-[#187b55] px-7 py-3 text-sm font-semibold text-white">Send order details to KPink on WhatsApp</a>
-      <p className="mt-3 text-xs text-[var(--dark-brown)]/60">Product subtotal: PKR {placed.total.toLocaleString("en-PK")} · Delivery will be quoted on WhatsApp after checking your location.</p>
+      <p className="mt-3 text-xs text-[var(--dark-brown)]/60">Product subtotal: PKR {placed.total.toLocaleString("en-PK")} · Delivery will be quoted on WhatsApp after checking your location. Urgent requests may have extra charges, confirmed with you first.</p>
       <Link href="/products" className="mt-6 inline-block text-sm text-[var(--maroon)] underline">Continue shopping</Link>
     </div>
   );
@@ -62,7 +62,7 @@ export default function CheckoutPage() {
 
   return <div className="mx-auto max-w-5xl px-6 py-14 sm:py-20">
     <h1 className="font-display text-4xl font-medium text-[var(--maroon)]">Checkout</h1>
-    <p className="mt-2 text-sm text-[var(--dark-brown)]/70">We’ll save your order and confirm made-to-order details with you.</p>
+    <p className="mt-2 text-sm text-[var(--dark-brown)]/70">We’ll save your order and confirm made-to-order details with you. Gajra is ready within 2 working days; other preparation and delivery estimates are confirmed on WhatsApp. Urgent requests may have extra charges.</p>
     <div className="mt-8 grid gap-8 md:grid-cols-5">
       <form onSubmit={submitOrder} className="space-y-3 md:col-span-3">
         <input required minLength={2} maxLength={120} autoComplete="name" placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} className={fieldClass}/>

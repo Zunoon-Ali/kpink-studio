@@ -25,6 +25,8 @@ export default async function AdminDashboardPage() {
     recentOrders,
     pendingReviews,
     activeWork,
+    activeCollections,
+    activeCategories,
   ] = await Promise.all([
     prisma.order.count().catch(() => 0),
     prisma.order.count({ where: { orderStatus: "PENDING" } }).catch(() => 0),
@@ -42,6 +44,8 @@ export default async function AdminDashboardPage() {
       .catch(() => []),
     prisma.review.count({ where: { isApproved: false } }).catch(() => 0),
     prisma.order.count({ where: { orderStatus: { in: ["PROCESSING", "READY", "DISPATCHED"] } } }).catch(() => 0),
+    prisma.collection.count({ where: { isActive: true } }).catch(() => 0),
+    prisma.category.count({ where: { isActive: true } }).catch(() => 0),
   ]);
 
   const metrics = [
@@ -50,6 +54,8 @@ export default async function AdminDashboardPage() {
     { label: "Completed Orders", value: completedOrders, icon: CheckCircle2 },
     { label: "Total Products", value: totalProducts, icon: Package },
     { label: "Published Products", value: publishedProducts, icon: Sparkles },
+    { label: "Active Collections", value: activeCollections, icon: Package },
+    { label: "Active Categories", value: activeCategories, icon: Package },
     {
       label: "Total Revenue",
       value: `PKR ${Number(revenueAgg._sum.total ?? 0).toLocaleString()}`,
@@ -113,6 +119,19 @@ export default async function AdminDashboardPage() {
           <span className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--maroon)]/60">Making & dispatch</span>
           <strong className="mt-1 block text-lg text-[var(--maroon)]">{activeWork} active orders</strong>
         </Link>
+      </section>
+
+      <section className="mt-8 rounded-3xl border border-[var(--gold)]/30 bg-white/90 p-5 sm:p-6" aria-labelledby="catalog-admin-heading">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div><p className="text-[10px] font-semibold uppercase tracking-[.2em] text-[var(--gold)]">Catalog controls</p><h2 id="catalog-admin-heading" className="mt-1 font-display text-xl font-semibold text-[var(--maroon)]">Know where to manage each part</h2></div>
+          <div className="flex flex-wrap gap-3 text-xs font-semibold"><Link href="/admin/branding" className="text-[var(--maroon)] underline">Chatbot settings →</Link><Link href="/admin/content" className="text-[var(--maroon)] underline">Homepage content →</Link></div>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <Link href="/admin/products" className="rounded-2xl border border-[var(--gold)]/25 bg-[var(--cream)]/70 p-4 hover:border-[var(--gold)]"><strong className="text-sm text-[var(--maroon)]">Products</strong><span className="mt-1 block text-xs text-[var(--dark-brown)]/65">{totalProducts} total · {publishedProducts} published</span><span className="mt-2 block text-xs font-semibold text-[var(--maroon)]">Edit names, details and media →</span></Link>
+          <Link href="/admin/categories" className="rounded-2xl border border-[var(--gold)]/25 bg-[var(--cream)]/70 p-4 hover:border-[var(--gold)]"><strong className="text-sm text-[var(--maroon)]">Categories</strong><span className="mt-1 block text-xs text-[var(--dark-brown)]/65">{activeCategories} active</span><span className="mt-2 block text-xs font-semibold text-[var(--maroon)]">Group products by type →</span></Link>
+          <Link href="/admin/collections" className="rounded-2xl border border-[var(--gold)]/25 bg-[var(--cream)]/70 p-4 hover:border-[var(--gold)]"><strong className="text-sm text-[var(--maroon)]">Collections</strong><span className="mt-1 block text-xs text-[var(--dark-brown)]/65">{activeCollections} active</span><span className="mt-2 block text-xs font-semibold text-[var(--maroon)]">Curate collection pages →</span></Link>
+        </div>
+        <p className="mt-4 rounded-xl bg-[var(--blush-pink)]/25 p-3 text-xs leading-5 text-[var(--dark-brown)]/75">Order timing note: gajra is ready within 2 working days. Confirm other making and delivery estimates on WhatsApp; urgent requests may have extra charges.</p>
       </section>
 
       <div className="mt-10 rounded-3xl border border-[var(--gold)]/30 bg-white/90 p-6 shadow-sm">

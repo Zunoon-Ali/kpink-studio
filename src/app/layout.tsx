@@ -38,6 +38,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  applicationName: "KPink Studio",
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || "https://kpink-studio.vercel.app"
   ),
@@ -45,13 +46,8 @@ export const metadata: Metadata = {
     default: "KPink Studio | Made with Love, Gifted with Meaning",
     template: "%s | KPink Studio",
   },
-  icons: {
-    icon: [
-      { url: "/icon.svg", type: "image/svg+xml" },
-      { url: "/favicon.ico", type: "image/x-icon", sizes: "any" },
-    ],
-    apple: "/logo.png",
-  },
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/favicon.ico", type: "image/x-icon", sizes: "any" }], apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "KPink Studio", statusBarStyle: "default" },
   description:
     "Handmade pipe-cleaner bouquets, crochet flowers, keepsakes, and thoughtful gifts crafted in Karachi, Pakistan.",
   openGraph: {
@@ -79,9 +75,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${fraunces.variable} ${dmSans.variable} ${caveat.variable} ${playfair.variable} ${jakarta.variable}`}
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('kpink-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})()` }} />
         <Suspense fallback={null}>
           <ThemeInjector />
         </Suspense>
