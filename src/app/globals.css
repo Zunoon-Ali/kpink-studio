@@ -550,6 +550,8 @@ html.dark .storefront-main :where(.text-white\/60,.text-white\/65,.text-white\/7
 }
 html.dark .kp-royal-hero a[class*="bg-[var(--gold-light)]"],
 html.dark .kp-royal-hero a[class*="bg-[#e8d3a0]"] {
+  background: var(--gold-light) !important;
+  border-color: var(--gold-light) !important;
   color: #3b1b2b !important;
 }
 html.dark .kp-royal-hero a:hover { filter: brightness(1.08); }
