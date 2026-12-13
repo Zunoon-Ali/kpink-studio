@@ -29,6 +29,7 @@ import {
   Sparkles,
   Activity,
   Star,
+  UsersRound,
 } from "lucide-react";
 
 export const instant = false;
@@ -85,14 +86,17 @@ const ADMIN_NAV: Array<{ group: string; items: Array<{ label: string; href: stri
   },
   {
     group: "System",
-    items: [{ label: "Activity Logs", href: "/admin/activity", icon: Activity }],
+    items: [
+      { label: "Team & Access", href: "/admin/users", icon: UsersRound },
+      { label: "Activity Logs", href: "/admin/activity", icon: Activity },
+    ],
   },
 ];
 
-function NavItems({ onNavigate }: { onNavigate?: () => void }) {
+function NavItems({ onNavigate, canManageUsers = true }: { onNavigate?: () => void; canManageUsers?: boolean }) {
   return (
     <nav className="flex-1 space-y-5 overflow-y-auto">
-      {ADMIN_NAV.map((group) => (
+      {ADMIN_NAV.map((group) => ({ ...group, items: group.items.filter((item) => canManageUsers || item.href !== "/admin/users") })).filter((group) => group.items.length > 0).map((group) => (
         <div key={group.group}>
           <p className="mb-1.5 px-3.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--kp-text)]/45">
             {group.group}
@@ -143,7 +147,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
 
           <div className="my-3 flex justify-end"><ThemeToggle /></div>
 
-          <NavItems />
+          <NavItems canManageUsers={session.role === "ADMIN" || session.role === "SUPER_ADMIN"} />
 
           <div className="space-y-2 border-t border-[var(--kp-soft-pink)] pt-4">
             <Link
@@ -163,7 +167,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
             <details className="relative">
               <summary className="cursor-pointer list-none rounded-full border border-[var(--kp-soft-pink)] px-4 py-2 text-xs font-semibold">Menu</summary>
               <div className="absolute right-0 top-11 z-30 flex max-h-[70vh] w-72 flex-col rounded-2xl border border-[var(--kp-soft-pink)] bg-white p-3 shadow-xl">
-                <NavItems />
+                <NavItems canManageUsers={session.role === "ADMIN" || session.role === "SUPER_ADMIN"} />
                 <div className="mt-3 space-y-2 border-t border-[var(--kp-soft-pink)] pt-3">
                   <Link href="/" className="block rounded-full border border-[var(--kp-soft-pink)] px-4 py-2 text-center text-xs font-semibold">View Storefront →</Link>
                   <LogoutButton />

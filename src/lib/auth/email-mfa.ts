@@ -3,7 +3,6 @@ import nodemailer, { type Transporter } from "nodemailer";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/db/prisma";
 import { checkRateLimit } from "@/lib/security/rate-limit";
-import { isAllowedAdminEmail } from "@/lib/auth/admin-allowlist";
 
 const MFA_COOKIE = "kpink_login_mfa";
 const MFA_METHOD_COOKIE = "kpink_login_method";
@@ -172,7 +171,6 @@ export async function resendEmailMfa(): Promise<MfaResendResult> {
   const challenge = challenges[0];
   if (
     !challenge || challenge.consumedAt || !challenge.isActive ||
-    !isAllowedAdminEmail(challenge.email) ||
     Date.now() - challenge.createdAt.getTime() > MFA_SESSION_TTL_SECONDS * 1000
   ) return null;
 

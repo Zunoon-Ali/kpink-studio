@@ -2,7 +2,6 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
-import { isAllowedAdminEmail } from "@/lib/auth/admin-allowlist";
 import { issueEmailMfa, setMfaCookie } from "@/lib/auth/email-mfa";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { getGoogleBaseUrl, getGoogleRedirectUri } from "@/lib/auth/google-config";
@@ -74,14 +73,9 @@ export async function GET(req: Request) {
       console.warn("Google admin callback rejected: provider email is not verified.");
       return failureRedirect(req.url, "google-email");
     }
-    if (!isAllowedAdminEmail(email)) {
-      console.warn("Google admin callback rejected: email is not on the admin allowlist.");
-      return failureRedirect(req.url, "google-allowlist");
-    }
-
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user || !user.isActive) {
-      console.warn("Google admin callback rejected: allowlisted user is missing or inactive in the database.");
+      console.warn("Google admin callback rejected: admin account is missing or inactive in the database.");
       return failureRedirect(req.url, "google-user");
     }
     if (!checkRateLimit(`email-mfa:${user.id}`, 5, 15 * 60_000).allowed) return failureRedirect(req.url, "rate-limit");

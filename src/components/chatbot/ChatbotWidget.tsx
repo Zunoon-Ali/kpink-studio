@@ -60,8 +60,8 @@ export function ChatbotWidget({ welcomeMessage }: { welcomeMessage: string }) {
   return (
     <div className="fixed bottom-5 right-5 z-50">
       {open ? (
-        <div className="flex h-[min(460px,calc(100dvh-6rem))] w-[calc(100vw-2rem)] max-w-[370px] flex-col overflow-hidden rounded-3xl border border-[var(--kp-soft-pink)] bg-[var(--kp-cream)] text-[var(--kp-text)] shadow-xl">
-          <div className="flex items-center justify-between bg-[var(--kp-accent)] px-4 py-3 text-white">
+        <div className="chatbot-window flex h-[min(460px,calc(100dvh-6rem))] w-[calc(100vw-2rem)] max-w-[370px] flex-col overflow-hidden rounded-3xl border border-[var(--kp-soft-pink)] bg-[var(--kp-cream)] text-[var(--kp-text)] shadow-xl">
+          <div className="chatbot-header flex items-center justify-between bg-[var(--kp-accent)] px-4 py-3 text-white">
             <div>
               <p className="font-serif-display text-base font-semibold">
                 KPink Assistant
@@ -89,7 +89,7 @@ export function ChatbotWidget({ welcomeMessage }: { welcomeMessage: string }) {
                 <div
                   className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 ${
                     m.role === "user"
-                      ? "bg-[var(--kp-accent)] text-white"
+                      ? "chatbot-user-bubble bg-[var(--kp-accent)] text-white"
                       : "bg-[var(--kp-cream)] text-[var(--kp-text)]"
                   }`}
                 >
@@ -147,7 +147,7 @@ export function ChatbotWidget({ welcomeMessage }: { welcomeMessage: string }) {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open KPink Assistant"
-          className="flex items-center gap-2 rounded-full bg-[var(--kp-accent)] px-4 py-3 text-sm font-medium text-white shadow-lg transition-transform hover:scale-105"
+          className="chatbot-launch flex items-center gap-2 rounded-full bg-[var(--kp-accent)] px-4 py-3 text-sm font-medium text-white shadow-lg transition-transform hover:scale-105"
         >
           <MessageCircle className="h-5 w-5" />
           <span className="hidden sm:inline">Chat with us</span>

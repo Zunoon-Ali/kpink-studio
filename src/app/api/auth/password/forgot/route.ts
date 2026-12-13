@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { createPasswordResetToken } from "@/lib/auth/password-reset";
 import { sendPasswordResetEmail } from "@/lib/auth/email-mfa";
-import { isAllowedAdminEmail } from "@/lib/auth/admin-allowlist";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 
 const ACCEPTED = { ok: true, message: "If that email is eligible, a reset link will arrive shortly." };
@@ -16,7 +15,7 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-    if (!email || !isAllowedAdminEmail(email)) return NextResponse.json(ACCEPTED);
+    if (!email) return NextResponse.json(ACCEPTED);
     if (!checkRateLimit(`password-reset-account:${email}`, 3, 60 * 60_000).allowed) {
       return NextResponse.json(ACCEPTED);
     }

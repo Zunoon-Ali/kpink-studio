@@ -3,7 +3,6 @@ import { prisma } from "@/lib/db/prisma";
 import { loginSchema } from "@/lib/validation/schemas";
 import { verifyPassword } from "@/lib/auth/session";
 import { checkRateLimit } from "@/lib/security/rate-limit";
-import { isAllowedAdminEmail } from "@/lib/auth/admin-allowlist";
 import { issueEmailMfa, setMfaCookie } from "@/lib/auth/email-mfa";
 import { recordAuditLog } from "@/lib/security/audit";
 
@@ -27,10 +26,6 @@ export async function POST(req: Request) {
     }
 
     const email = parsed.data.email.trim().toLowerCase();
-    if (!isAllowedAdminEmail(email)) {
-      return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
-    }
-
     const user = await prisma.user.findUnique({ where: { email } });
 
     if (!user || !user.isActive) {

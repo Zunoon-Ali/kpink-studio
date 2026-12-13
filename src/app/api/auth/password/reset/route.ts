@@ -3,7 +3,6 @@ import { z } from "zod";
 import { prisma } from "@/lib/db/prisma";
 import { hashPassword } from "@/lib/auth/session";
 import { passwordFingerprint, verifyPasswordResetToken } from "@/lib/auth/password-reset";
-import { isAllowedAdminEmail } from "@/lib/auth/admin-allowlist";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { recordAuditLog } from "@/lib/security/audit";
 
@@ -21,7 +20,7 @@ export async function POST(req: Request) {
 
   try {
     const claims = await verifyPasswordResetToken(parsed.data.token);
-    if (!claims || !isAllowedAdminEmail(claims.email)) return NextResponse.json({ error: "This reset link is invalid or expired. Request a new one." }, { status: 400 });
+    if (!claims) return NextResponse.json({ error: "This reset link is invalid or expired. Request a new one." }, { status: 400 });
 
     const user = await prisma.user.findUnique({ where: { id: claims.userId } });
     if (!user || !user.isActive || user.email !== claims.email || passwordFingerprint(user.passwordHash) !== claims.passwordFingerprint) {

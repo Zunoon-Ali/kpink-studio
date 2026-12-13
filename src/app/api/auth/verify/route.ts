@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { createSessionToken, setSessionCookie } from "@/lib/auth/session";
-import { isAllowedAdminEmail } from "@/lib/auth/admin-allowlist";
 import { clearMfaCookie, getMfaLoginMethod, verifyEmailMfa } from "@/lib/auth/email-mfa";
 import { loginCodeSchema } from "@/lib/validation/schemas";
 import { checkRateLimit } from "@/lib/security/rate-limit";
@@ -17,7 +16,7 @@ export async function POST(req: Request) {
 
   try {
     const user = await verifyEmailMfa(parsed.data.code);
-    if (!user || !user.isActive || !isAllowedAdminEmail(user.email)) {
+    if (!user || !user.isActive) {
       await recordAuditLog({ action: "ADMIN_MFA_FAILED", entity: "AuthAttempt", ipAddress: ip, details: { method: "email-otp", outcome: "invalid_or_expired" } });
       return NextResponse.json({ error: "That code is invalid or expired. Use Resend code below, then try the newest code." }, { status: 401 });
     }

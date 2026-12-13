@@ -34,6 +34,7 @@ export const chatbotService: IChatbotService = {
   async reply(message: string) {
     const query = message.trim().slice(0, 700);
     const normalized = query.toLowerCase();
+    const dealsQuestion = /\b(bundle|deal|discount|offer|sale|promo|promotion)\b/i.test(query);
     const terms = [...new Set(normalized.match(/[\p{L}\p{N}]{2,}/gu) ?? [])]
       .filter((term) => !STOP_WORDS.has(term))
       .slice(0, 7);
@@ -123,17 +124,22 @@ export const chatbotService: IChatbotService = {
       prisma.category.count({ where: { isActive: true } }),
     ]);
 
+    const productSources = products.map((product) => ({ title: product.title, href: `/products/${product.slug}` }));
+    const bundleSources = bundles.map((bundle) => ({ title: bundle.title, href: `/bundles/${bundle.slug}` }));
     const sources = [
-      ...products.map((product) => ({ title: product.title, href: `/products/${product.slug}` })),
+      ...(dealsQuestion ? bundleSources : productSources),
+      ...(dealsQuestion ? productSources : bundleSources),
       ...collections.map((collection) => ({ title: collection.name, href: `/collections/${collection.slug}` })),
       ...categories.slice(0, broadCatalogQuestion ? 5 : 2).map((category) => ({ title: `${category.name} category`, href: `/categories/${category.slug}` })),
-      ...bundles.map((bundle) => ({ title: bundle.title, href: `/bundles/${bundle.slug}` })),
     ].filter((source, index, all) => all.findIndex((item) => item.href === source.href) === index).slice(0, 7);
+    const dealFallback = bundles.length
+      ? ` Current offers include ${bundles.slice(0, 3).map((bundle) => bundle.title).join(", ")}.`
+      : " I couldn't find an active published deal right now.";
     const fallback = products.length
-      ? `I found these matching products: ${products.slice(0, 4).map((product) => product.title).join(", ")}. Product preparation and delivery timing can be confirmed on WhatsApp. Prices are also confirmed there.`
+      ? `I found these matching products: ${products.slice(0, 4).map((product) => product.title).join(", ")}.${dealsQuestion ? dealFallback : ""} Product preparation and delivery timing can be confirmed on WhatsApp. Prices are also confirmed there.`
       : collections.length
-        ? `You can explore these collections: ${collections.slice(0, 4).map((collection) => collection.name).join(", ")}. For a product recommendation or order timing, message the studio on WhatsApp.`
-        : `I can help with handmade bouquets, gajra, crochet gifts, product categories, collections, social links, and order timing. Gajra is ready within 2 working days. For an exact product match, price, or delivery estimate, message KPink Studio on WhatsApp.`;
+        ? `You can explore these collections: ${collections.slice(0, 4).map((collection) => collection.name).join(", ")}.${dealsQuestion ? dealFallback : ""} For a product recommendation or order timing, message the studio on WhatsApp.`
+        : `I can help with handmade bouquets, gajra, crochet gifts, product categories, collections, social links, and order timing.${dealsQuestion ? dealFallback : " Gajra is ready within 2 working days."} For an exact product match, price, or delivery estimate, message KPink Studio on WhatsApp.`;
 
     if (!isAiConfigured()) return {
       answer: `AI replies are not connected right now. ${fallback}`,
