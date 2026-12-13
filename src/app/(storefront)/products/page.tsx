@@ -117,7 +117,7 @@ async function ProductsPageContent({ searchParams }: ProductsPageProps) {
                     slug={product.slug}
                     title={product.title}
                     shortDescription={product.shortDescription}
-                    basePrice={Number(product.basePrice)}
+                    basePrice={product.basePrice == null ? null : Number(product.basePrice)}
                     salePrice={product.salePrice ? Number(product.salePrice) : null}
                     status={product.status}
                     categoryName={product.category?.name}

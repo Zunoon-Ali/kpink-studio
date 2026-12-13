@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
         id: product.id,
         title: product.title,
         slug: product.slug,
-        price: Number(product.salePrice ?? product.basePrice),
+        price: product.salePrice == null && product.basePrice == null ? null : Number(product.salePrice ?? product.basePrice),
         image: product.images.find((image) => !image.altText.startsWith("[video]"))?.url ?? null,
       })),
       collections,

@@ -73,6 +73,9 @@ export const orderService: IOrderService = {
           }
         }
 
+        if (product.salePrice == null && product.basePrice == null) {
+          throw new Error(`Product "${product.title}" does not have a price yet`);
+        }
         const base = Number(product.salePrice ?? product.basePrice);
         const delta = variant ? Number(variant.priceDelta) : 0;
         const unitPrice = Math.max(0, base + delta);

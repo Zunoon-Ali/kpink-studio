@@ -14,7 +14,7 @@ interface AddToCartProps {
   productId: string;
   slug: string;
   title: string;
-  basePrice: number;
+  basePrice: number | null;
   imageUrl?: string | null;
   purchasable: boolean;
   variants: VariantOption[];
@@ -38,7 +38,7 @@ export function AddToCartForm({
   const [added, setAdded] = useState(false);
 
   const activeVariant = variants.find((v) => v.id === selectedVariantId);
-  const unitPrice = basePrice + (activeVariant?.priceDelta ?? 0);
+  const unitPrice = (basePrice ?? 0) + (activeVariant?.priceDelta ?? 0);
 
   function handleAdd() {
     if (!purchasable) return;

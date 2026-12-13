@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ProductCard } from "@/components/products/ProductCard";
 
-type RelatedProduct = { slug: string; title: string; shortDescription: string | null; basePrice: number; salePrice: number | null; status: string; categoryName: string | null; brandName: string | null; imageUrl: string | null; imageFilters?: { brightness: number; contrast: number; saturation: number } };
+type RelatedProduct = { slug: string; title: string; shortDescription: string | null; basePrice: number | null; salePrice: number | null; status: string; categoryName: string | null; brandName: string | null; imageUrl: string | null; imageFilters?: { brightness: number; contrast: number; saturation: number } };
 
 export function RelatedProductsCarousel({ products, title }: { products: RelatedProduct[]; title: string }) {
   const track = useRef<HTMLDivElement>(null);

@@ -32,7 +32,7 @@ export function TaxonomyListing({
       {products.length === 0 ? (
         <p className="mt-12 text-center text-sm text-[var(--kp-text)]/70">There are no published pieces here yet. Please check back soon.</p>
       ) : (
-        <div className="mt-10"><ProductBrowser products={products.map((product) => ({ id: product.id, slug: product.slug, title: product.title, shortDescription: product.shortDescription, basePrice: Number(product.basePrice), salePrice: product.salePrice == null ? null : Number(product.salePrice), status: product.status, categoryName: product.category?.name ?? null, collectionName: product.collection?.name ?? null, brandName: product.brand?.name ?? null, imageUrl: product.images[0]?.url ?? null, imageFilters: product.images[0] }))}/></div>
+        <div className="mt-10"><ProductBrowser products={products.map((product) => ({ id: product.id, slug: product.slug, title: product.title, shortDescription: product.shortDescription, basePrice: product.basePrice == null ? null : Number(product.basePrice), salePrice: product.salePrice == null ? null : Number(product.salePrice), status: product.status, categoryName: product.category?.name ?? null, collectionName: product.collection?.name ?? null, brandName: product.brand?.name ?? null, imageUrl: product.images[0]?.url ?? null, imageFilters: product.images[0] }))}/></div>
       )}
     </div>
   );

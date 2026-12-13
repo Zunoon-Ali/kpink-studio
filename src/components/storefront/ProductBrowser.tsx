@@ -7,7 +7,7 @@ import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 export interface BrowserProduct {
   id: string; slug: string; title: string; shortDescription: string | null;
-  basePrice: number; salePrice: number | null; status: string;
+  basePrice: number | null; salePrice: number | null; status: string;
   categoryName: string | null; brandName: string | null; imageUrl: string | null;
   collectionName?: string | null;
   imageFilters?: { brightness?: number; contrast?: number; saturation?: number };
@@ -23,8 +23,9 @@ export function ProductBrowser({ products }: { products: BrowserProduct[] }) {
   const visible = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase();
     const result = products.filter((product) => (!category || product.categoryName === category) && (!collection || product.collectionName === collection) && (!normalized || `${product.title} ${product.shortDescription ?? ""} ${product.categoryName ?? ""} ${product.collectionName ?? ""} ${product.brandName ?? ""}`.toLocaleLowerCase().includes(normalized)));
-    if (sort === "price-low") result.sort((a, b) => (a.salePrice ?? a.basePrice) - (b.salePrice ?? b.basePrice));
-    if (sort === "price-high") result.sort((a, b) => (b.salePrice ?? b.basePrice) - (a.salePrice ?? a.basePrice));
+    const priceOf = (product: BrowserProduct) => product.salePrice ?? product.basePrice ?? Number.POSITIVE_INFINITY;
+    if (sort === "price-low") result.sort((a, b) => priceOf(a) - priceOf(b));
+    if (sort === "price-high") result.sort((a, b) => priceOf(b) - priceOf(a));
     return result;
   }, [products, category, collection, query, sort]);
 

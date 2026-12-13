@@ -139,7 +139,7 @@ export default async function HomePage() {
     slug: p.slug,
     title: p.title,
     shortDescription: p.shortDescription,
-    basePrice: Number(p.basePrice),
+    basePrice: p.basePrice == null ? null : Number(p.basePrice),
     salePrice: p.salePrice ? Number(p.salePrice) : null,
     status: p.status,
     categoryName: p.category?.name ?? null,

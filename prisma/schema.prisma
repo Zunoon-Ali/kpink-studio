@@ -204,7 +204,7 @@ model Product {
   sku                  String           @unique
   shortDescription     String?
   description          String
-  basePrice            Decimal          @db.Decimal(10, 2)
+  basePrice            Decimal?         @db.Decimal(10, 2)
   salePrice            Decimal?         @db.Decimal(10, 2)
   costPrice            Decimal?         @db.Decimal(10, 2)
   materialCost         Decimal?         @db.Decimal(10, 2)

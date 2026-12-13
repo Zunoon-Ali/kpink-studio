@@ -65,7 +65,7 @@ async function CollectionDetailContent({
   if (!collection || !collection.isActive) notFound();
 
   const products = await productService.listPublic({ collectionSlug: slug });
-  const collectionProducts = products.map((product) => ({ id: product.id, slug: product.slug, title: product.title, shortDescription: product.shortDescription, basePrice: Number(product.basePrice), salePrice: product.salePrice == null ? null : Number(product.salePrice), status: product.status, categoryName: product.category?.name ?? null, collectionName: collection.name, brandName: product.brand?.name ?? null, imageFilters: product.images[0], imageUrl: product.images[0]?.url ?? null }));
+  const collectionProducts = products.map((product) => ({ id: product.id, slug: product.slug, title: product.title, shortDescription: product.shortDescription, basePrice: product.basePrice == null ? null : Number(product.basePrice), salePrice: product.salePrice == null ? null : Number(product.salePrice), status: product.status, categoryName: product.category?.name ?? null, collectionName: collection.name, brandName: product.brand?.name ?? null, imageFilters: product.images[0], imageUrl: product.images[0]?.url ?? null }));
   const categoryGroups = new Map<string, typeof collectionProducts>();
   for (const product of collectionProducts) {
     const groupName = product.categoryName || "Other handmade pieces";

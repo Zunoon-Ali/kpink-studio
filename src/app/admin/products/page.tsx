@@ -20,7 +20,7 @@ type ProductForm = {
 };
 type ProductRow = {
   id: string; title: string; sku: string; slug?: string; status: Status;
-  basePrice: number | string; salePrice: number | string | null;
+  basePrice: number | string | null; salePrice: number | string | null;
   inventoryQty?: number; isFeatured?: boolean; isNewArrival?: boolean;
   shortDescription?: string | null; description?: string; materials?: string | null;
   categoryId?: string | null; collectionId?: string | null; brandId?: string | null;
@@ -87,7 +87,7 @@ export default function AdminProductsPage() {
     setForm({
       id: product.id, title: product.title, slug: product.slug || "", sku: product.sku,
       shortDescription: product.shortDescription || "", description: product.description || "",
-      basePrice: String(product.basePrice), salePrice: product.salePrice == null ? "" : String(product.salePrice),
+      basePrice: product.basePrice == null ? "" : String(product.basePrice), salePrice: product.salePrice == null ? "" : String(product.salePrice),
       status: product.status, inventoryQty: String(product.inventoryQty ?? 0),
       isFeatured: product.isFeatured ?? false, isNewArrival: product.isNewArrival ?? false,
       materials: product.materials || "",
@@ -168,7 +168,7 @@ export default function AdminProductsPage() {
     event.preventDefault(); setSaving(true); setError(""); setNotice("");
     const payload = {
       ...form,
-      basePrice: Number(form.basePrice),
+      basePrice: form.basePrice === "" ? null : Number(form.basePrice),
       salePrice: form.salePrice ? Number(form.salePrice) : null,
       inventoryQty: Number(form.inventoryQty),
       categoryId: form.categoryId || null,
@@ -258,7 +258,7 @@ export default function AdminProductsPage() {
             <label className={labelClass}>Category<select className={inputClass} value={form.categoryId} onChange={(e) => setForm((v) => ({ ...v, categoryId: e.target.value }))}><option value="">Uncategorized</option>{categories?.items.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
             <label className={labelClass}>Collection<select className={inputClass} value={form.collectionId} onChange={(e) => setForm((v) => ({ ...v, collectionId: e.target.value }))}><option value="">None</option>{collections?.items.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
             <label className={labelClass}>Brand<select className={inputClass} value={form.brandId} onChange={(e) => setForm((v) => ({ ...v, brandId: e.target.value }))}><option value="">No brand</option>{brands?.items.map((brand) => <option key={brand.id} value={brand.id}>{brand.name}</option>)}</select></label>
-            <label className={labelClass}>Selling price (PKR)<input className={inputClass} type="number" required min="0" step="1" value={form.basePrice} onChange={(e) => setForm((v) => ({ ...v, basePrice: e.target.value }))} /></label>
+            <label className={labelClass}>Selling price (PKR)<input className={inputClass} type="number" min="0" step="1" value={form.basePrice} onChange={(e) => setForm((v) => ({ ...v, basePrice: e.target.value }))} placeholder="Optional — leave blank if price is on request" /></label>
             <label className={labelClass}>Compare-at / sale price<input className={inputClass} type="number" min="0" step="1" value={form.salePrice} onChange={(e) => setForm((v) => ({ ...v, salePrice: e.target.value }))} placeholder="Optional — shows discount" /></label>
             <label className={labelClass}>Availability<select className={inputClass} value={form.status} onChange={(e) => setForm((v) => ({ ...v, status: e.target.value as Status }))}>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
             <label className={labelClass}>Stock quantity<input className={inputClass} type="number" min="0" step="1" value={form.inventoryQty} onChange={(e) => setForm((v) => ({ ...v, inventoryQty: e.target.value }))} /></label>
@@ -327,8 +327,14 @@ export default function AdminProductsPage() {
                     <p className="mt-1 truncate text-[10px] text-[var(--kp-text)]/55">{product.sku} · {statusLabels[product.status]}</p>
                   </div>
                   <div className="hidden text-right sm:block">
-                    <p className="text-xs font-medium">PKR {Number(product.salePrice ?? product.basePrice).toLocaleString("en-PK")}</p>
-                    {product.salePrice != null && <p className="text-[10px] text-[var(--kp-text)]/50 line-through">PKR {Number(product.basePrice).toLocaleString("en-PK")}</p>}
+                    {product.salePrice != null || product.basePrice != null ? (
+                      <>
+                        <p className="text-xs font-medium">PKR {Number(product.salePrice ?? product.basePrice).toLocaleString("en-PK")}</p>
+                        {product.salePrice != null && product.basePrice != null && <p className="text-[10px] text-[var(--kp-text)]/50 line-through">PKR {Number(product.basePrice).toLocaleString("en-PK")}</p>}
+                      </>
+                    ) : (
+                      <p className="text-xs font-medium text-[var(--kp-text)]/60">Price on request</p>
+                    )}
                   </div>
                   <Badge tone={product.status === "PUBLISHED" ? "green" : "neutral"}>{statusLabels[product.status]}</Badge>
                   <button type="button" onClick={() => startEdit(product)} className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--kp-soft-pink)] px-3 py-2 text-[10px] font-medium hover:bg-[var(--kp-soft-pink)]"><Pencil size={13} />Edit</button>

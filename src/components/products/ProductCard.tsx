@@ -5,7 +5,7 @@ interface ProductCardProps {
   slug: string;
   title: string;
   shortDescription?: string | null;
-  basePrice: number;
+  basePrice: number | null;
   salePrice?: number | null;
   status: string;
   categoryName?: string | null;
@@ -34,6 +34,7 @@ export function ProductCard({
 }: ProductCardProps) {
   const badge = STATUS_BADGES[status];
   const displayPrice = salePrice ?? basePrice;
+  const hasComparePrice = salePrice != null && basePrice != null && salePrice < basePrice;
 
   return (
     <Link
@@ -82,11 +83,17 @@ export function ProductCard({
         )}
         <div className="mt-auto flex min-h-12 items-center justify-between gap-2 border-t border-[var(--gold)]/20 pt-3">
           <span className="min-w-0 text-[13px] font-semibold leading-5 text-[var(--dark-brown)]">
-            PKR {displayPrice.toLocaleString("en-PK")}
-            {salePrice != null && salePrice < basePrice && (
-              <span className="ml-1 block text-[10px] font-normal text-[var(--dark-brown)]/50 line-through sm:inline">
-                PKR {basePrice.toLocaleString("en-PK")}
-              </span>
+            {displayPrice == null ? (
+              "Price on request"
+            ) : (
+              <>
+                PKR {displayPrice.toLocaleString("en-PK")}
+                {hasComparePrice && (
+                  <span className="ml-1 block text-[10px] font-normal text-[var(--dark-brown)]/50 line-through sm:inline">
+                    PKR {basePrice!.toLocaleString("en-PK")}
+                  </span>
+                )}
+              </>
             )}
           </span>
           <span className="shrink-0 rounded-full bg-[var(--maroon)] px-3 py-2 text-[10px] font-semibold text-[var(--cream)] transition-colors group-hover:bg-[var(--burgundy)] sm:px-3.5 sm:text-[11px]">

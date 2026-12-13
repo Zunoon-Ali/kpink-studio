@@ -13,7 +13,7 @@ export interface DbProductCard {
   slug: string;
   title: string;
   shortDescription?: string | null;
-  basePrice: number;
+  basePrice: number | null;
   salePrice?: number | null;
   status: string;
   categoryName?: string | null;

@@ -63,9 +63,11 @@ async function ProductDetailContent({
   const product = await productService.getBySlug(slug);
   if (!product || ["DRAFT", "ARCHIVED"].includes(product.status)) notFound();
 
+  const rawPrice = product.salePrice ?? product.basePrice;
+  const displayPrice = rawPrice == null ? null : Number(rawPrice);
   const purchasable =
-    product.status === "PUBLISHED" || product.status === "MADE_TO_ORDER";
-  const displayPrice = Number(product.salePrice ?? product.basePrice);
+    (product.status === "PUBLISHED" || product.status === "MADE_TO_ORDER") &&
+    displayPrice != null;
   const relatedWhere: Prisma.ProductWhereInput = { id: { not: product.id }, status: { in: ["PUBLISHED", "MADE_TO_ORDER"] } };
   const relatedSelect: Prisma.ProductSelect = { slug: true, title: true, shortDescription: true, basePrice: true, salePrice: true, status: true, category: { select: { name: true } }, brand: { select: { name: true } }, images: { select: { url: true, altText: true, brightness: true, contrast: true, saturation: true }, orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }], take: 4 } };
   const [collectionRows, categoryRows, catalogRows] = await Promise.all([
@@ -73,7 +75,7 @@ async function ProductDetailContent({
     product.categoryId ? prisma.product.findMany({ where: { ...relatedWhere, categoryId: product.categoryId }, select: relatedSelect, orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }], take: 10 }) : Promise.resolve([]),
     prisma.product.findMany({ where: relatedWhere, select: relatedSelect, orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }], take: 10 }),
   ]);
-  const mapRelated = (rows: typeof catalogRows) => rows.map((item) => { const image = item.images.find((media) => !media.altText.startsWith("[video]")); return { slug: item.slug, title: item.title, shortDescription: item.shortDescription, basePrice: Number(item.basePrice), salePrice: item.salePrice === null ? null : Number(item.salePrice), status: item.status, categoryName: item.category?.name ?? null, brandName: item.brand?.name ?? null, imageUrl: image?.url ?? null, imageFilters: image ? { brightness: image.brightness, contrast: image.contrast, saturation: image.saturation } : undefined }; });
+  const mapRelated = (rows: typeof catalogRows) => rows.map((item) => { const image = item.images.find((media) => !media.altText.startsWith("[video]")); return { slug: item.slug, title: item.title, shortDescription: item.shortDescription, basePrice: item.basePrice == null ? null : Number(item.basePrice), salePrice: item.salePrice === null ? null : Number(item.salePrice), status: item.status, categoryName: item.category?.name ?? null, brandName: item.brand?.name ?? null, imageUrl: image?.url ?? null, imageFilters: image ? { brightness: image.brightness, contrast: image.contrast, saturation: image.saturation } : undefined }; });
   const productStructuredData = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -83,7 +85,7 @@ async function ProductDetailContent({
     brand: { "@type": "Brand", name: product.brand?.name || "K Pink Studio" },
     category: product.category?.name,
     image: product.images?.filter((image) => !image.altText.startsWith("[video]")).map((image) => image.url),
-    ...(purchasable
+    ...(purchasable && displayPrice != null
       ? {
           offers: {
             "@type": "Offer",
@@ -111,7 +113,7 @@ async function ProductDetailContent({
             {product.title}
           </h1>
           <p className="mt-3 text-2xl font-semibold text-[var(--kp-text)]">
-            PKR {displayPrice.toLocaleString()}
+            {displayPrice == null ? "Price on request" : `PKR ${displayPrice.toLocaleString()}`}
           </p>
           <p className="mt-4 leading-relaxed text-[var(--kp-text)]/80">
             {product.description}

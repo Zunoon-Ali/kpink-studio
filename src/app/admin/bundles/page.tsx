@@ -10,7 +10,12 @@ interface Bundle {
   bundlePrice: number | string; isActive: boolean;
   items: Array<{ productId: string; quantity: number; product?: { title: string } }>;
 }
-interface ProductOption { id: string; title: string; basePrice: number | string; salePrice: number | string | null }
+interface ProductOption { id: string; title: string; basePrice: number | string | null; salePrice: number | string | null }
+
+const productPrice = (p: ProductOption | undefined) => {
+  const price = p ? (p.salePrice ?? p.basePrice) : null;
+  return price == null ? "price on request" : `PKR ${Number(price).toLocaleString()}`;
+};
 
 const blank = { title: "", slug: "", description: "", imageUrl: "", bundlePrice: "", isActive: true, items: [] as BundleItem[] };
 
@@ -39,7 +44,7 @@ export default function AdminBundlesPage() {
       setBundles(b.items ?? []);
       setProducts((p.items ?? p.products ?? []).map((x: Record<string, unknown>) => ({
         id: String(x.id), title: String(x.title),
-        basePrice: Number(x.basePrice), salePrice: x.salePrice == null ? null : Number(x.salePrice),
+        basePrice: x.basePrice == null ? null : Number(x.basePrice), salePrice: x.salePrice == null ? null : Number(x.salePrice),
       })));
     } catch (e) { setError(e instanceof Error ? e.message : "Load failed"); }
     finally { setLoading(false); }
@@ -71,7 +76,7 @@ export default function AdminBundlesPage() {
 
   const itemsTotal = form.items.reduce((sum, i) => {
     const p = products.find((x) => x.id === i.productId);
-    return sum + (p ? Number(p.salePrice ?? p.basePrice) : 0) * i.quantity;
+    return sum + (p ? Number(p.salePrice ?? p.basePrice ?? 0) : 0) * i.quantity;
   }, 0);
 
   async function save(e: React.FormEvent) {
@@ -121,7 +126,7 @@ export default function AdminBundlesPage() {
               <label className={`${labelClass} min-w-56 flex-1`}><span className="sr-only">Product</span>
                 <select className={inputClass} value={pickProduct} onChange={(e) => setPickProduct(e.target.value)}>
                   <option value="">Choose a product…</option>
-                  {products.filter((p) => !form.items.some((i) => i.productId === p.id)).map((p) => <option key={p.id} value={p.id}>{p.title} — PKR {Number(p.salePrice ?? p.basePrice).toLocaleString()}</option>)}
+                  {products.filter((p) => !form.items.some((i) => i.productId === p.id)).map((p) => <option key={p.id} value={p.id}>{p.title} — {productPrice(p)}</option>)}
                 </select>
               </label>
               <label className={labelClass}>Qty<input className={`${inputClass} w-24`} type="number" min="1" value={pickQty} onChange={(e) => setPickQty(e.target.value)} /></label>
@@ -135,7 +140,7 @@ export default function AdminBundlesPage() {
                     <li key={i.productId} className="flex items-center justify-between rounded-lg bg-[var(--kp-cream)]/60 px-3 py-2 text-sm">
                       <span>{p?.title ?? i.productId} × {i.quantity}</span>
                       <span className="flex items-center gap-3">
-                        <span className="text-xs text-[var(--kp-text)]/60">PKR {((p ? Number(p.salePrice ?? p.basePrice) : 0) * i.quantity).toLocaleString()}</span>
+                        <span className="text-xs text-[var(--kp-text)]/60">{productPrice(p)}{p ? ` × ${i.quantity}` : ""}</span>
                         <button type="button" onClick={() => setForm((v) => ({ ...v, items: v.items.filter((x) => x.productId !== i.productId) }))} className="text-red-600"><Trash2 size={14} /></button>
                       </span>
                     </li>

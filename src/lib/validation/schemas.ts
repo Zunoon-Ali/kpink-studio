@@ -17,7 +17,10 @@ export const productInputSchema = z.object({
   sku: z.string().min(2).max(64),
   shortDescription: z.string().max(300).optional(),
   description: z.string().min(10),
-  basePrice: z.coerce.number().nonnegative(),
+  basePrice: z.preprocess(
+    (value) => (value === "" ? null : value),
+    z.coerce.number().nonnegative().nullable().optional()
+  ),
   salePrice: z.coerce.number().nonnegative().nullable().optional(),
   costPrice: costField,
   materialCost: costField,
