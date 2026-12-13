@@ -61,10 +61,10 @@ export function Navbar({ links }: { links?: NavLink[] }) {
         }`}
       >
         <div
-          className={`mx-auto flex max-w-6xl items-center justify-between px-3 py-1.5 transition-all duration-300 md:px-5 md:py-3 ${
+          className={`mx-auto mt-2 flex w-[calc(100%_-_1rem)] max-w-6xl items-center justify-between rounded-full border px-3 py-1.5 transition-all duration-300 md:mt-3 md:w-[calc(100%_-_2rem)] md:px-5 md:py-3 ${
             scrolled
-              ? "mt-1 rounded-full border border-[var(--gold)]/40 bg-[var(--cream)]/98 shadow-lg backdrop-blur-md md:mt-2"
-              : "border-b border-[var(--gold)]/25 bg-[var(--cream)]/95 shadow-sm backdrop-blur-md"
+              ? "border-[var(--gold)]/40 bg-[var(--cream)]/98 shadow-lg backdrop-blur-md"
+              : "border-[var(--gold)]/25 bg-[var(--cream)]/95 shadow-sm backdrop-blur-md"
           }`}
         >
           <Link href="/" aria-label="KPink Studio Home">

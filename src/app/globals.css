@@ -411,6 +411,35 @@ body {
 .dark .kp-faq-search input, .dark .kp-faq-item summary, .dark .kp-faq-answer, .dark .kp-faq-empty { color: var(--kp-text); }
 .dark .kp-faq-categories button:hover, .dark .kp-faq-categories button.is-active { background: var(--kp-royal-wine); color: #251821; }
 .dark .journal-article-cover { background: radial-gradient(ellipse at center, #302630 0%, #211920 100%); }
+/* Keep the global dark theme consistently deep, while keeping text contrast high.
+   These utilities use the same brand tokens for backgrounds and text, so dark
+   surfaces receive explicit night-mode values and foregrounds retain ivory. */
+html.dark,
+html.dark body { background-color: #171218; color: #f4e9ed; color-scheme: dark; }
+html.dark .storefront-main { color: #f4e9ed; }
+html.dark [class*="bg-[var(--maroon)]"] { background-color: #482033 !important; }
+html.dark [class*="bg-[var(--dark-brown)]"] { background-color: #171218 !important; }
+html.dark [class*="bg-[var(--maroon)]"][class*="text-[var(--cream)]"],
+html.dark [class*="bg-[var(--dark-brown)]"][class*="text-[var(--cream)]"],
+html.dark [class*="text-[var(--cream)]"] { color: #f4e9ed !important; }
+html.dark .storefront-main [class*="bg-white"],
+html.dark .storefront-main [class*="bg-[#fff"] { background-color: #241b23 !important; }
+html.dark .storefront-main [class*="border-white"] { border-color: #4a3442 !important; }
+html.dark .storefront-main [class*="text-black"],
+html.dark .storefront-main [class*="text-gray-900"],
+html.dark .storefront-main [class*="text-gray-800"],
+html.dark .storefront-main [class*="text-slate-900"],
+html.dark .storefront-main [class*="text-slate-800"] { color: #f4e9ed !important; }
+html.dark .storefront-main :where(input, textarea, select) { background-color: #241b23; color: #f4e9ed; }
+html.dark .storefront-main :where(input, textarea, select)::placeholder { color: #c0aeb8; }
+html.dark .storefront-main .kp-faq-search,
+html.dark .storefront-main .kp-faq-item,
+html.dark .storefront-main .kp-faq-empty { background-color: #241b23; color: #f4e9ed; }
+html.dark .storefront-main .kp-faq-answer { color: #e4d5dd; }
+html.dark .theme-toggle,
+html.dark .header-actions button,
+html.dark .header-actions a { background-color: #241b23; color: #f4e9ed; }
+html.dark .store-header > div { border-color: color-mix(in srgb, var(--gold) 42%, transparent); }
 @media (prefers-reduced-motion: reduce) {
   .theme-toggle-icon, .chat-skeleton-dot { animation: none; }
   .theme-transition, .theme-transition *, .theme-transition *::before, .theme-transition *::after { transition-duration: .01ms !important; }
