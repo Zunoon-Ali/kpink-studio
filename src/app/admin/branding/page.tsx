@@ -32,17 +32,19 @@ export default function AdminBrandingPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [geminiConfigured, setGeminiConfigured] = useState(false);
-  const [testingGemini, setTestingGemini] = useState(false);
-  const [geminiStatus, setGeminiStatus] = useState("");
+  const [aiConfigured, setAIConfigured] = useState(false);
+  const [aiProvider, setAIProvider] = useState("missing");
+  const [testingAI, setTestingAI] = useState(false);
+  const [aiStatus, setAIStatus] = useState("");
 
   useEffect(() => {
     fetch("/api/admin/branding")
       .then(async (response) => {
         if (!response.ok) throw new Error("Could not load your studio settings.");
         const data = await response.json();
-        setGeminiConfigured(Boolean(data.geminiConfigured));
-        const settings = Object.fromEntries(Object.entries(data).filter(([key]) => key !== "geminiConfigured"));
+        setAIConfigured(Boolean(data.aiConfigured));
+        setAIProvider(String(data.aiProvider || "missing"));
+        const settings = Object.fromEntries(Object.entries(data).filter(([key]) => !["aiConfigured", "aiProvider"].includes(key)));
         setForm({ ...INITIAL, ...settings, contactPhone: data.contactPhone ?? "", announcementLink: data.announcementLink ?? "", announcementText: data.announcementText ?? "" });
       })
       .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Could not load settings."))
@@ -70,18 +72,19 @@ export default function AdminBrandingPage() {
     } finally { setSaving(false); }
   }
 
-  async function testGemini() {
-    setTestingGemini(true);
-    setGeminiStatus("");
+  async function testAI() {
+    setTestingAI(true);
+    setAIStatus("");
     try {
       const response = await fetch("/api/admin/branding/chatbot-test", { method: "POST" });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.message || "Gemini connection check failed.");
-      setGeminiStatus(`Connected to ${result.model}. AI replies are available.`);
+      if (!response.ok) throw new Error(result.message || "AI connection check failed.");
+      setAIProvider(result.provider);
+      setAIStatus(`Connected to ${result.model}. AI replies are available.`);
     } catch (reason) {
-      setGeminiStatus(reason instanceof Error ? reason.message : "Gemini connection check failed.");
+      setAIStatus(reason instanceof Error ? reason.message : "AI connection check failed.");
     } finally {
-      setTestingGemini(false);
+      setTestingAI(false);
     }
   }
 
@@ -127,9 +130,9 @@ export default function AdminBrandingPage() {
 
         <section className="rounded-2xl border border-[var(--kp-soft-pink)] bg-white p-5 sm:p-7">
           <p className="text-[10px] font-semibold uppercase tracking-[.18em] text-[var(--kp-accent)]">04 · Studio helper</p>
-          <p className="mt-3 max-w-3xl text-sm leading-6 text-[var(--kp-text)]/70">The public assistant uses Gemini with active product descriptions, categories, collections, FAQs, and social links. It does not receive order/customer records, inventory costs, or product prices. Update catalog information in Products, categories and collections in their Catalog sections, FAQs in Content, and social URLs under Website → Social Links.</p>
-          <div className={`mt-4 rounded-xl border p-3 text-xs ${geminiConfigured ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-amber-200 bg-amber-50 text-amber-900"}`} role="status"><strong>Gemini API key: {geminiConfigured ? "present" : "not configured"}.</strong> {geminiConfigured ? "Run a live connection check to confirm the Google project permits generation." : "Add GEMINI_API_KEY to the server environment; keep API keys out of the CMS and browser."}</div>
-          <div className="mt-3 flex flex-wrap items-center gap-3"><button type="button" disabled={testingGemini} onClick={() => void testGemini()} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--kp-accent)] px-4 text-xs font-semibold text-[var(--kp-accent)] transition hover:bg-[var(--kp-soft-pink)] disabled:opacity-60">{testingGemini && <LoaderCircle size={14} className="animate-spin" />}{testingGemini ? "Testing Gemini…" : "Test Gemini connection"}</button>{geminiStatus && <span className="text-xs text-[var(--kp-text)]/80" role="status">{geminiStatus}</span>}</div>
+          <p className="mt-3 max-w-3xl text-sm leading-6 text-[var(--kp-text)]/70">The public assistant retrieves active product descriptions, categories, collections, FAQs, and social links, then uses the configured AI provider to draft a grounded reply. It does not receive order/customer records, inventory costs, or product prices. Free OpenRouter models have a limited daily allowance. Update the public source information in Products, Catalog, FAQs, and Social Links.</p>
+          <div className={`mt-4 rounded-xl border p-3 text-xs ${aiConfigured ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-amber-200 bg-amber-50 text-amber-900"}`} role="status"><strong>AI provider: {aiProvider === "openrouter-free" ? "OpenRouter Free" : aiProvider === "gemini" ? "Gemini" : "not configured"}.</strong> {aiConfigured ? "Run a live connection check; a key being present does not guarantee the provider's free quota is available." : "For a no-card option, add OPENROUTER_API_KEY in Vercel. Gemini uses GEMINI_API_KEY and may require Google billing for your project."}</div>
+          <div className="mt-3 flex flex-wrap items-center gap-3"><button type="button" disabled={testingAI} onClick={() => void testAI()} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--kp-accent)] px-4 text-xs font-semibold text-[var(--kp-accent)] transition hover:bg-[var(--kp-soft-pink)] disabled:opacity-60">{testingAI && <LoaderCircle size={14} className="animate-spin" />}{testingAI ? "Testing AI…" : "Test AI connection"}</button>{aiStatus && <span className="text-xs text-[var(--kp-text)]/80" role="status">{aiStatus}</span>}</div>
           <label className="mt-5 flex items-center gap-3 text-sm"><input type="checkbox" checked={form.chatbotEnabled} onChange={(e) => update("chatbotEnabled", e.target.checked)} className="h-4 w-4 accent-[var(--kp-accent)]" />Show the shopping helper on the storefront</label>
           <label className={`${labelClass} mt-4 block`}>Welcome message<textarea className={inputClass} rows={2} maxLength={500} value={form.chatbotWelcome} onChange={(e) => update("chatbotWelcome", e.target.value)} /></label>
         </section>

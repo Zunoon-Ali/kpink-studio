@@ -11,6 +11,7 @@ const envSchema = z.object({
   AI_PROVIDER_API_KEY: z.string().optional(),
   GEMINI_API_KEY: z.string().optional(),
   GEMINI_MODEL: z.string().default("gemini-2.5-flash"),
+  OPENROUTER_API_KEY: z.string().optional(),
   AI_MODEL: z.string().default("gpt-4o-mini"),
   AI_EMBEDDING_MODEL: z.string().default("text-embedding-3-small"),
   OBJECT_STORAGE_ENDPOINT: z.string().optional(),
@@ -41,7 +42,7 @@ export function getEnv(): Env {
 }
 
 export function isAiConfigured(): boolean {
-  return Boolean(process.env.GEMINI_API_KEY?.trim());
+  return Boolean(process.env.OPENROUTER_API_KEY?.trim() || process.env.GEMINI_API_KEY?.trim());
 }
 
 export function isStorageConfigured(): boolean {
