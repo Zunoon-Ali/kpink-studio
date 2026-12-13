@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { chatbotRequestSchema } from "@/lib/validation/schemas";
-import { chatbotService } from "@/services/chatbot.service";
+import { chatbotNeedsAI, chatbotService } from "@/services/chatbot.service";
 import { checkPersistentRateLimit } from "@/lib/security/persistent-rate-limit";
 import { getAIProvider } from "@/lib/ai/provider";
 
@@ -28,17 +28,19 @@ export async function POST(req: Request) {
     }
     const provider = getAIProvider();
     const isFreeProvider = provider === "openrouter-free";
-    const global = await checkPersistentRateLimit(
-      `chat:global:${provider}`,
-      isFreeProvider ? 45 : 300,
-      isFreeProvider ? 24 * 60 * 60_000 : 60 * 60_000,
-    );
-    if (!global.allowed) {
-      const retryAfter = Math.max(1, Math.ceil((global.resetAt.getTime() - Date.now()) / 1000));
-      return NextResponse.json(
-        { answer: isFreeProvider ? "Today's free AI request allowance has been used. Please try again after its daily limit resets, or message us on WhatsApp." : "The studio assistant is busy at the moment. Please try again shortly or contact us on WhatsApp.", aiStatus: "rate_limited" },
-        { status: 429, headers: { "Retry-After": String(retryAfter), "Cache-Control": "no-store" } }
+    if (provider !== "missing" && chatbotNeedsAI(parsed.data.message)) {
+      const global = await checkPersistentRateLimit(
+        `chat:global:${provider}`,
+        isFreeProvider ? 45 : 300,
+        isFreeProvider ? 24 * 60 * 60_000 : 60 * 60_000,
       );
+      if (!global.allowed) {
+        const retryAfter = Math.max(1, Math.ceil((global.resetAt.getTime() - Date.now()) / 1000));
+        return NextResponse.json(
+          { answer: isFreeProvider ? "Today's free AI request allowance has been used. Please try again after its daily limit resets, or message us on WhatsApp." : "The studio assistant is busy at the moment. Please try again shortly or contact us on WhatsApp.", aiStatus: "rate_limited" },
+          { status: 429, headers: { "Retry-After": String(retryAfter), "Cache-Control": "no-store" } }
+        );
+      }
     }
     const result = await chatbotService.reply(parsed.data.message);
     return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });

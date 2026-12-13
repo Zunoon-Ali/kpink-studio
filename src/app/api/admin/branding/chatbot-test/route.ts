@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdminSession } from "@/lib/auth/session";
 import { generateAIText, getAIProvider, isAIRequestError } from "@/lib/ai/provider";
+import { checkPersistentRateLimit } from "@/lib/security/persistent-rate-limit";
 
 const safeMessages: Record<string, string> = {
   MISSING_KEY: "Add OPENROUTER_API_KEY for the no-card free model, or GEMINI_API_KEY for Gemini, to this deployment's server environment.",
@@ -18,6 +19,13 @@ export async function POST() {
   } catch (error) {
     const message = error instanceof Error ? error.message : "UNAUTHORIZED";
     return NextResponse.json({ error: message }, { status: message === "FORBIDDEN" ? 403 : 401 });
+  }
+
+  if (getAIProvider() === "openrouter-free") {
+    const testLimit = await checkPersistentRateLimit("chat:connection-test:openrouter-free", 3, 24 * 60 * 60_000);
+    if (!testLimit.allowed) {
+      return NextResponse.json({ ok: false, code: "QUOTA_LIMIT", message: "The admin connection check is limited to 3 tries per day so it does not use up the public free AI allowance." }, { status: 429 });
+    }
   }
 
   try {

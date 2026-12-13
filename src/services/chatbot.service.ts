@@ -3,7 +3,7 @@ import { ProductStatus } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { isAiConfigured } from "@/lib/env";
 import { SOCIAL_LINKS } from "@/lib/seo/site";
-import { generateAIText, isAIRequestError } from "@/lib/ai/provider";
+import { generateAIText, getAIProvider, isAIRequestError } from "@/lib/ai/provider";
 
 const PUBLIC_STATUSES: ProductStatus[] = [ProductStatus.PUBLISHED, ProductStatus.MADE_TO_ORDER];
 const WHATSAPP_ORDER_URL = "https://wa.me/923333183167";
@@ -15,6 +15,20 @@ const ORDER_POLICIES = [
 ];
 
 const STOP_WORDS = new Set(["the", "and", "for", "are", "you", "can", "what", "how", "does", "with", "from", "this", "that", "have", "tell", "about", "please", "mujhe", "kya", "hai", "hain", "ka", "ki", "ke", "batao", "karo", "mein", "ma", "par", "aur"]);
+const PRICE_QUESTION = /\b(price|pricing|cost|rate|pkr|rupees?|how much|qeemat|keemat|daam|delivery charges?|shipping fees?|kitna\s+(?:ka|ki|ke|hai|hoga)|kitne\s+(?:ka|ki|ke|hai|hoga)|kitni\s+(?:ka|ki|ke|hai|hogi))\b/i;
+const TIMING_QUESTION = /(?:\bgajra\b.*\b(?:ready|time|long|kab|din|deliver|complete|finish|working)\b|\b(?:urgent|urgency|jaldi|delivery time|how long|preparation time|ready by|ready in)\b)/i;
+const SOCIAL_QUESTION = /\b(instagram|tiktok|facebook|social|follow|whatsapp|contact|message|dm)\b/i;
+const COUNT_QUESTION = /\b(how many|count|number of|kitne|kitni|total)\b/i;
+const CATALOG_COUNT_QUESTION = /\b(collection|categor|product|item)\b/i;
+
+/** True only when the question needs a generated answer (and consumes provider quota). */
+export function chatbotNeedsAI(message: string) {
+  const query = message.trim().slice(0, 700);
+  return !PRICE_QUESTION.test(query)
+    && !TIMING_QUESTION.test(query)
+    && !SOCIAL_QUESTION.test(query)
+    && !(COUNT_QUESTION.test(query) && CATALOG_COUNT_QUESTION.test(query));
+}
 
 export const chatbotService: IChatbotService = {
   async reply(message: string) {
@@ -27,27 +41,27 @@ export const chatbotService: IChatbotService = {
     const broadCatalogQuestion = /\b(products?|catalog|items|collections?|categories|what do you (make|sell|offer))\b|\b(kya banate|kya milta|collection kitne|categories kitni)\b/i.test(query);
     const whatsappSource = { title: "Ask on WhatsApp", href: WHATSAPP_ORDER_URL };
 
-    if (/\b(price|pricing|cost|rate|pkr|rupees?|how much|qeemat|keemat|daam|delivery charges?|shipping fees?|kitna\s+(?:ka|ki|ke|hai|hoga)|kitne\s+(?:ka|ki|ke|hai|hoga)|kitni\s+(?:ka|ki|ke|hai|hogi))\b/i.test(query)) {
+    if (PRICE_QUESTION.test(query)) {
       return {
         answer: "Product prices aur delivery charges WhatsApp par confirm hote hain. Apna product aur delivery area bhej dein—studio current price, delivery cost, aur total confirm karega.",
         sources: [whatsappSource],
       };
     }
 
-    if ((/\bgajra\b/i.test(query) && /ready|time|long|kab|din|deliver|complete|finish|working/i.test(query)) || /\b(urgent|urgency|jaldi|delivery time|how long|preparation time|ready by|ready in)\b/i.test(query)) {
+    if (TIMING_QUESTION.test(query)) {
       return {
         answer: "Gajra tayyar hone mein 2 working days lagte hain. Doosre handmade/custom products ki completion aur delivery estimate destination dekh kar WhatsApp par confirm hoti hai. Urgent request availability par depend karti hai aur extra charges ho sakte hain—proceed karne se pehle WhatsApp par timing aur charges confirm kar lein.",
         sources: [whatsappSource],
       };
     }
 
-    if (/\b(instagram|tiktok|facebook|social|follow|whatsapp|contact|message|dm)\b/i.test(query)) {
+    if (SOCIAL_QUESTION.test(query)) {
       const links = SOCIAL_LINKS.map((social) => `${social.name}: ${social.url}`).join("\n");
       const socialSources: Array<{ title: string; href: string }> = SOCIAL_LINKS.map((social) => ({ title: social.name, href: social.url }));
       return { answer: `You can follow or message KPink Studio here:\n${links}\nFor order and price confirmation, WhatsApp us directly at ${WHATSAPP_ORDER_URL}.`, sources: [...socialSources, whatsappSource] };
     }
 
-    if (/\b(how many|count|number of|kitne|kitni|total)\b/i.test(query) && /collection|categor|product|item/i.test(query)) {
+    if (COUNT_QUESTION.test(query) && CATALOG_COUNT_QUESTION.test(query)) {
       if (/collection/i.test(query)) {
         const count = await prisma.collection.count({ where: { isActive: true } });
         return { answer: `There are ${count} active collections in the catalog. Browse them on the collections page to find the right handmade gift.`, sources: [{ title: "Browse collections", href: "/collections" }] };
@@ -150,7 +164,7 @@ export const chatbotService: IChatbotService = {
       if (/(?:\$\s*\d|\b(?:PKR|Rs\.?|rupees?)\s*\d|\b(?:price|cost)\s*(?:is|:|around|approximately)?\s*\d)/i.test(answer)) {
         return { answer: fallback, sources: sources.length ? sources : [whatsappSource], aiStatus: "unsafe_answer_blocked" };
       }
-      return { answer, sources: sources.length ? sources : [whatsappSource], aiStatus: "gemini" };
+      return { answer, sources: sources.length ? sources : [whatsappSource], aiStatus: getAIProvider() };
     } catch (error) {
       const aiStatus = isAIRequestError(error) ? error.code.toLowerCase() : "provider_error";
       console.error("KPink assistant could not get an AI response", aiStatus);
