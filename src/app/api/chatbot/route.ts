@@ -28,21 +28,18 @@ export async function POST(req: Request) {
     }
     const provider = getAIProvider();
     const isFreeProvider = provider === "openrouter-free";
+    let skipAI = false;
     if (provider !== "missing" && chatbotNeedsAI(parsed.data.message)) {
       const global = await checkPersistentRateLimit(
         `chat:global:${provider}`,
         isFreeProvider ? 45 : 300,
         isFreeProvider ? 24 * 60 * 60_000 : 60 * 60_000,
       );
-      if (!global.allowed) {
-        const retryAfter = Math.max(1, Math.ceil((global.resetAt.getTime() - Date.now()) / 1000));
-        return NextResponse.json(
-          { answer: isFreeProvider ? "Today's free AI request allowance has been used. Please try again after its daily limit resets, or message us on WhatsApp." : "The studio assistant is busy at the moment. Please try again shortly or contact us on WhatsApp.", aiStatus: "rate_limited" },
-          { status: 429, headers: { "Retry-After": String(retryAfter), "Cache-Control": "no-store" } }
-        );
-      }
+      // Keep the database-backed catalog assistant useful after the AI quota is
+      // exhausted. Only skip external generation; still run RAG and return links.
+      skipAI = !global.allowed;
     }
-    const result = await chatbotService.reply(parsed.data.message);
+    const result = await chatbotService.reply(parsed.data.message, { skipAI });
     return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json(

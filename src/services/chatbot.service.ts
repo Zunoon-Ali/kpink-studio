@@ -31,7 +31,7 @@ export function chatbotNeedsAI(message: string) {
 }
 
 export const chatbotService: IChatbotService = {
-  async reply(message: string) {
+  async reply(message: string, options?: { skipAI?: boolean }) {
     const query = message.trim().slice(0, 700);
     const normalized = query.toLowerCase();
     const dealsQuestion = /\b(bundle|deal|discount|offer|sale|promo|promotion)\b/i.test(query);
@@ -39,7 +39,11 @@ export const chatbotService: IChatbotService = {
       .filter((term) => !STOP_WORDS.has(term))
       .slice(0, 7);
     const contains = (field: string) => terms.map((term) => ({ [field]: { contains: term, mode: "insensitive" as const } }));
-    const broadCatalogQuestion = /\b(products?|catalog|items|collections?|categories|what do you (make|sell|offer))\b|\b(kya banate|kya milta|collection kitne|categories kitni)\b/i.test(query);
+    const broadCatalogQuestion = /\b(products?|catalog|items?|pieces?|collections?|categories|what do you (make|sell|offer)|what (can|should) i (get|gift|choose)|looking for|recommend|suggest|gift ideas?|flowers?|bouquets?|buket|buqet|gajra|crochet|keychains?|keepsakes?|handmade|kya banate|kya milta|collection kitne|categories kitni|koi|chahiye|chya|kch|kuch)\b/i.test(query);
+    const collectionQuestion = /\b(collection|collections|range|ranges)\b/i.test(query);
+    const categoryQuestion = /\b(category|categories|type|types)\b/i.test(query);
+    const collectionSearchTerms = terms.filter((term) => !/^(collections?|ranges?|show|list|have|the|all|me|what|about|which|do|you|are|available|current|our|studio|please|can|i|koi|dikhao|batao|kya|kia|andar|mein|ma|ka|ke|ki|mere|hamari)$/.test(term));
+    const categorySearchTerms = terms.filter((term) => !/^(categories?|types?|show|list|have|the|all|me|what|about|which|do|you|are|available|current|our|studio|please|can|i|koi|dikhao|batao|kya|kia|andar|mein|ma|ka|ke|ki|mere|hamari)$/.test(term));
     const whatsappSource = { title: "Ask on WhatsApp", href: WHATSAPP_ORDER_URL };
 
     if (PRICE_QUESTION.test(query)) {
@@ -75,7 +79,7 @@ export const chatbotService: IChatbotService = {
       return { answer: `There are ${count} available published or made-to-order products in the catalog.`, sources: [{ title: "Browse products", href: "/products" }] };
     }
 
-    const [products, collections, categories, faqs, bundles, productCount, collectionCount, categoryCount] = await Promise.all([
+    const [initialProducts, collections, categories, faqs, bundles, productCount, collectionCount, categoryCount] = await Promise.all([
       prisma.product.findMany({
         where: {
           status: { in: PUBLIC_STATUSES },
@@ -86,20 +90,26 @@ export const chatbotService: IChatbotService = {
         },
         select: {
           title: true, slug: true, shortDescription: true, description: true, status: true,
-          category: { select: { name: true } }, collection: { select: { name: true } },
+          category: { select: { id: true, name: true } }, collection: { select: { id: true, name: true } },
         },
         orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
         take: broadCatalogQuestion ? 12 : 7,
       }),
       prisma.collection.findMany({
-        where: { isActive: true, ...(terms.length && !broadCatalogQuestion ? { OR: [...contains("name"), ...contains("description")] } : {}) },
-        select: { name: true, slug: true, description: true },
+        where: { isActive: true, ...(collectionSearchTerms.length && (collectionQuestion || !broadCatalogQuestion) ? { OR: collectionSearchTerms.flatMap((term) => [
+          { name: { contains: term, mode: "insensitive" as const } },
+          { description: { contains: term, mode: "insensitive" as const } },
+        ]) } : {}) },
+        select: { id: true, name: true, slug: true, description: true },
         orderBy: [{ isFeatured: "desc" }, { sortOrder: "asc" }],
         take: broadCatalogQuestion ? 12 : 5,
       }),
       prisma.category.findMany({
-        where: { isActive: true },
-        select: { name: true, slug: true },
+        where: { isActive: true, ...(categorySearchTerms.length && (categoryQuestion || !broadCatalogQuestion) ? { OR: categorySearchTerms.flatMap((term) => [
+          { name: { contains: term, mode: "insensitive" as const } },
+          { description: { contains: term, mode: "insensitive" as const } },
+        ]) } : {}) },
+        select: { id: true, name: true, slug: true },
         orderBy: { sortOrder: "asc" },
         take: 30,
       }),
@@ -113,7 +123,7 @@ export const chatbotService: IChatbotService = {
         where: {
           isActive: true,
           AND: [{ OR: [{ validFrom: null }, { validFrom: { lte: new Date() } }] }, { OR: [{ validUntil: null }, { validUntil: { gte: new Date() } }] }],
-          ...(terms.length ? { OR: [...contains("title"), ...contains("description")] } : {}),
+          ...(terms.length && !dealsQuestion ? { OR: [...contains("title"), ...contains("description")] } : {}),
         },
         select: { title: true, slug: true, description: true },
         orderBy: { createdAt: "desc" },
@@ -123,19 +133,62 @@ export const chatbotService: IChatbotService = {
       prisma.collection.count({ where: { isActive: true } }),
       prisma.category.count({ where: { isActive: true } }),
     ]);
+    let products = initialProducts;
+
+    // Roman Urdu and broad gift questions often contain words that do not occur
+    // in English catalog copy. If text matching misses, return real published
+    // catalog pieces instead of an empty or generic answer.
+    if (broadCatalogQuestion && products.length === 0) {
+      products = await prisma.product.findMany({
+        where: { status: { in: PUBLIC_STATUSES } },
+        select: {
+          title: true, slug: true, shortDescription: true, description: true, status: true,
+          category: { select: { id: true, name: true } }, collection: { select: { id: true, name: true } },
+        },
+        orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+        take: 12,
+      });
+    }
+
+    if (collectionQuestion && collections.length) {
+      const collectionProducts = await prisma.product.findMany({
+        where: { status: { in: PUBLIC_STATUSES }, collectionId: { in: collections.map((collection) => collection.id) } },
+        select: {
+          title: true, slug: true, shortDescription: true, description: true, status: true,
+          category: { select: { id: true, name: true } }, collection: { select: { id: true, name: true } },
+        },
+        orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+        take: 12,
+      });
+      if (collectionProducts.length) products = collectionProducts;
+    }
+    if (categoryQuestion && categories.length) {
+      const categoryProducts = await prisma.product.findMany({
+        where: { status: { in: PUBLIC_STATUSES }, categoryId: { in: categories.map((category) => category.id) } },
+        select: {
+          title: true, slug: true, shortDescription: true, description: true, status: true,
+          category: { select: { id: true, name: true } }, collection: { select: { id: true, name: true } },
+        },
+        orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+        take: 12,
+      });
+      if (categoryProducts.length) products = categoryProducts;
+    }
 
     const productSources = products.map((product) => ({ title: product.title, href: `/products/${product.slug}` }));
     const bundleSources = bundles.map((bundle) => ({ title: bundle.title, href: `/bundles/${bundle.slug}` }));
+    const isRomanUrdu = /\b(mujhe|mjha|chahiye|chya|kuch|kch|gf|girlfriend|ke lia|ke liye|batao|suggest|karo|kto|hai|hain|milega|buket|buqet|koi|kaun|konsi|konsa)\b/i.test(query);
     const sources = [
+      ...(collectionQuestion ? collections.map((collection) => ({ title: collection.name, href: `/collections/${collection.slug}` })) : []),
+      ...(categoryQuestion ? categories.slice(0, 5).map((category) => ({ title: `${category.name} category`, href: `/categories/${category.slug}` })) : []),
       ...(dealsQuestion ? bundleSources : productSources),
       ...(dealsQuestion ? productSources : bundleSources),
-      ...collections.map((collection) => ({ title: collection.name, href: `/collections/${collection.slug}` })),
+      ...(!collectionQuestion ? collections.map((collection) => ({ title: collection.name, href: `/collections/${collection.slug}` })) : []),
       ...categories.slice(0, broadCatalogQuestion ? 5 : 2).map((category) => ({ title: `${category.name} category`, href: `/categories/${category.slug}` })),
     ].filter((source, index, all) => all.findIndex((item) => item.href === source.href) === index).slice(0, 7);
     const dealFallback = bundles.length
       ? ` Current offers include ${bundles.slice(0, 3).map((bundle) => bundle.title).join(", ")}.`
       : " I couldn't find an active published deal right now.";
-    const isRomanUrdu = /\b(mujhe|mjha|chahiye|chya|kuch|kch|gf|girlfriend|ke lia|ke liye|batao|suggest|karo|kto|hai|hain|milega|buket|buqet)\b/i.test(query);
     const isBouquetGiftRequest = /\b(girlfriend|gf|flower|flowers|bouquet|buket|buqet|bouqet|gift|gifting)\b/i.test(query);
     const bouquetOptions = products.slice(0, 2).map((product) => {
       const title = product.title;
@@ -152,18 +205,34 @@ export const chatbotService: IChatbotService = {
         ? `Wa-alaikum-assalam! Girlfriend ke liye flower bouquet bohat pyara gift rahega 🌸 Catalog mein ${bouquetOptions.map(({ title, note }) => `${title} (${note})`).join(" aur ")} achay options hain. Agar unka favourite colour ya occasion bata dein to main aur behtar match suggest kar dunga. Customization, price aur delivery area WhatsApp par confirm kar lein.`
         : `Wa-alaikum-assalam! A flower bouquet makes a thoughtful gift. From the catalog, ${bouquetOptions.map(({ title, note }) => `${title} (${note})`).join(" and ")} are lovely options. Tell me her favourite colour or the occasion and I can narrow it down. Confirm customization, price, and delivery area on WhatsApp.`
       : null;
+    const collectionProductNames = products
+      .filter((product) => product.collection && collections.some((collection) => collection.id === product.collection?.id))
+      .slice(0, 4)
+      .map((product) => product.title);
+    const categoryProductNames = products
+      .filter((product) => product.category && categories.some((category) => category.id === product.category?.id))
+      .slice(0, 4)
+      .map((product) => product.title);
     const fallback = products.length
       ? (isBouquetGiftRequest && bouquetSuggestion)
         ? bouquetSuggestion
-        : `I found these matching products: ${products.slice(0, 4).map((product) => product.title).join(", ")}.${dealsQuestion ? dealFallback : ""} Product preparation and delivery timing can be confirmed on WhatsApp. Prices are also confirmed there.`
+        : collectionQuestion && collections.length
+          ? `${isRomanUrdu ? "Haan, yeh collections available hain" : "These collections are available"}: ${collections.slice(0, 4).map((collection) => collection.name).join(", ")}.${collectionProductNames.length ? ` ${isRomanUrdu ? "In collections ke pieces" : "Pieces in these collections"}: ${collectionProductNames.join(", ")}.` : ""} ${isRomanUrdu ? "Kisi collection ya piece ka naam batayein aur main usi hisaab se help karunga." : "Tell me which collection or piece you have in mind and I can help narrow it down."}`
+          : categoryQuestion && categories.length
+            ? `${isRomanUrdu ? "Catalog mein yeh categories hain" : "The catalog has these categories"}: ${categories.slice(0, 6).map((category) => category.name).join(", ")}.${categoryProductNames.length ? ` ${isRomanUrdu ? "In category ke products" : "Current pieces in these categories"}: ${categoryProductNames.join(", ")}.` : ""} ${isRomanUrdu ? "Kisi category ya item ka naam batayein aur main uske mutabiq help karunga." : "Name a category or item and I can help narrow down its pieces."}`
+        : isRomanUrdu && broadCatalogQuestion
+          ? `Haan, KPink Studio ke catalog mein yeh handmade pieces hain: ${products.slice(0, 4).map((product) => product.title).join(", ")}.${dealsQuestion ? dealFallback : ""} Kisi ek piece, collection ya category ke baare mein poochhein, ya batayein gift kis ke liye hai aur favourite colour kya hai—main options shortlist kar dunga. Price WhatsApp par confirm hoti hai.`
+          : broadCatalogQuestion
+            ? `The current handmade catalog includes ${products.slice(0, 4).map((product) => product.title).join(", ")}.${dealsQuestion ? dealFallback : ""} Tell me who the gift is for, the occasion, or a favourite colour and I can narrow down the options. Prices are confirmed on WhatsApp.`
+            : `I found these matching products: ${products.slice(0, 4).map((product) => product.title).join(", ")}.${dealsQuestion ? dealFallback : ""} Product preparation and delivery timing can be confirmed on WhatsApp. Prices are also confirmed there.`
       : collections.length
         ? `You can explore these collections: ${collections.slice(0, 4).map((collection) => collection.name).join(", ")}.${dealsQuestion ? dealFallback : ""} For a product recommendation or order timing, message the studio on WhatsApp.`
         : `I can help with handmade bouquets, gajra, crochet gifts, product categories, collections, social links, and order timing.${dealsQuestion ? dealFallback : " Gajra is ready within 2 working days."} For an exact product match, price, or delivery estimate, message KPink Studio on WhatsApp.`;
 
-    if (!isAiConfigured()) return {
+    if (options?.skipAI || !isAiConfigured()) return {
       answer: `${fallback}${isBouquetGiftRequest ? "\n\nThe AI reply service is temporarily unavailable, so this suggestion is based on the live catalog." : ""}`,
       sources: sources.length ? sources : [whatsappSource],
-      aiStatus: "missing_key",
+      aiStatus: options?.skipAI ? "rate_limited" : "missing_key",
     };
 
     const publicFacts = [

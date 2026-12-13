@@ -100,7 +100,8 @@ export interface IBrandingService {
 
 export interface IChatbotService {
   reply(
-    message: string
+    message: string,
+    options?: { skipAI?: boolean }
   ): Promise<{
     answer: string;
     sources: Array<{ title: string; href: string }>;

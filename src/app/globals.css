@@ -353,6 +353,7 @@ body {
   --kp-royal-brass: #d5b66f;
   --kp-royal-ivory: #33243a;
   --kp-royal-parchment: #3d2b45;
+  --kp-night-gradient: radial-gradient(ellipse at 16% 0%, #65405f 0%, #492941 52%, #33243a 100%);
 }
 .dark body { background-color: var(--kp-bg); color: var(--kp-text); }
 .dark input, .dark textarea, .dark select {
@@ -374,9 +375,9 @@ body {
 .dark [class~="bg-white"],
 .dark [class*="bg-white/"],
 .dark [class*="bg-[#fff"],
-.dark [class*="bg-[linear-gradient"] { background: var(--kp-cream) !important; }
+.dark [class*="bg-[linear-gradient"] { background: var(--kp-night-gradient); }
 .dark [class*="bg-gray-50"], .dark [class*="bg-slate-50"], .dark [class*="bg-stone-50"], .dark [class*="bg-neutral-50"], .dark [class*="bg-zinc-50"],
-.dark [class*="bg-emerald-50"], .dark [class*="bg-amber-50"], .dark [class*="bg-rose-50"], .dark [class*="bg-pink-50"] { background-color: #2a2028 !important; }
+.dark [class*="bg-emerald-50"], .dark [class*="bg-amber-50"], .dark [class*="bg-rose-50"], .dark [class*="bg-pink-50"] { background: var(--kp-night-gradient); }
 .dark [class~="text-black"],
 .dark [class*="text-[#2b1810]"],
 .dark [class*="text-[#321a26]"],
@@ -415,9 +416,11 @@ body {
    These utilities use the same brand tokens for backgrounds and text, so dark
    surfaces receive explicit night-mode values and foregrounds retain ivory. */
 html.dark,
-html.dark body { background-color: #33243a; color: #f4e9ed; color-scheme: dark; }
-html.dark .storefront-main { color: #f4e9ed; }
-html.dark [class*="bg-[var(--maroon)]"] { background-color: #482033 !important; }
+html.dark body { background: var(--kp-night-gradient) fixed; color: #f4e9ed; color-scheme: dark; }
+html.dark body > div { background: var(--kp-night-gradient) fixed !important; }
+html.dark .storefront-main { background: transparent !important; color: #f4e9ed; }
+html.dark .storefront-main > :where(section, div) { background-color: transparent; }
+html.dark [class*="bg-[var(--maroon)]"] { background: var(--kp-night-gradient) !important; }
 html.dark [class*="bg-[var(--dark-brown)]"] { background-color: #33243a !important; }
 html.dark [class*="bg-[var(--blush-pink)]"] { background-color: #392632 !important; }
 html.dark [class*="bg-[var(--kp-accent)]"] { background-color: #74314d !important; }
@@ -425,7 +428,7 @@ html.dark [class*="bg-[var(--maroon)]"][class*="text-[var(--cream)]"],
 html.dark [class*="bg-[var(--dark-brown)]"][class*="text-[var(--cream)]"],
 html.dark [class*="text-[var(--cream)]"] { color: #f4e9ed !important; }
 html.dark .storefront-main [class*="bg-white"],
-html.dark .storefront-main [class*="bg-[#fff"] { background-color: #3d2b45 !important; }
+html.dark .storefront-main [class*="bg-[#fff"] { background: var(--kp-night-gradient); }
 html.dark .storefront-main [class*="border-white"] { border-color: #4a3442 !important; }
 html.dark .storefront-main [class*="text-black"],
 html.dark .storefront-main [class*="text-gray-900"],
@@ -437,7 +440,18 @@ html.dark .storefront-main :where(input, textarea, select)::placeholder { color:
 html.dark .storefront-main .kp-faq-search,
 html.dark .storefront-main .kp-faq-item,
 html.dark .storefront-main .kp-faq-empty { background-color: #3d2b45; color: #f4e9ed; }
+html.dark .kp-story-page,
+html.dark .kp-story-chapters,
+html.dark .kp-story-values,
+html.dark .kp-faq-page,
+html.dark .journal-article-cover { background: var(--kp-night-gradient); }
 html.dark .storefront-main .kp-faq-answer { color: #e4d5dd; }
+html.dark .storefront-main [class*="bg-[var(--cream)]"],
+html.dark .storefront-main [class*="bg-[var(--kp-bg)]"],
+html.dark .storefront-main [class*="bg-[var(--kp-royal-ivory)]"],
+html.dark .storefront-main [class*="bg-pink-50"],
+html.dark .storefront-main [class*="bg-rose-50"],
+html.dark .storefront-main [class*="bg-gray-50"] { background: var(--kp-night-gradient); }
 html.dark .catalog-search,
 html.dark .catalog-select {
   border-color: color-mix(in srgb, var(--gold) 74%, #69445d);
@@ -482,7 +496,7 @@ html.dark .chatbot-launch {
 html.dark .chatbot-launch:hover { background: linear-gradient(135deg, #895070 0%, #603451 100%) !important; }
 html.dark .chatbot-window form { border-color: #745675; background: #3a2943; }
 html.dark footer {
-  background: radial-gradient(ellipse at 16% 0%, #65405f 0%, #492941 52%, #33243a 100%) !important;
+  background: var(--kp-night-gradient) !important;
   color: #f4e9ed;
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold) 30%, transparent);
 }
@@ -500,6 +514,13 @@ html.dark .storefront-main .bundle-card {
   border-color: color-mix(in srgb, var(--gold) 38%, #513246);
   box-shadow: 0 14px 34px rgba(0, 0, 0, .28);
 }
+html.dark .store-header > div {
+  background: var(--kp-night-gradient) !important;
+  border-color: color-mix(in srgb, var(--gold) 45%, #654061);
+  box-shadow: 0 14px 38px rgba(23, 10, 27, .28), inset 0 1px rgba(255,255,255,.08);
+  backdrop-filter: blur(18px);
+}
+html.dark .marquee-pause { background: var(--kp-night-gradient) !important; color: #f4e9ed; }
 html.dark .storefront-main .product-grid > a:hover,
 html.dark .storefront-main .product-grid > * > a:hover,
 html.dark .storefront-main .journal-card:hover,
