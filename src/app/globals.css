@@ -342,18 +342,18 @@ body {
   --gold: #d7b36b;
   --gold-light: #e9d19b;
   --black: #faf3f6;
-  --kp-bg: #33243a;
-  --kp-cream: #3d2b45;
-  --kp-soft-pink: #563a58;
+  --kp-bg: #392333;
+  --kp-cream: #493047;
+  --kp-soft-pink: #62415e;
   --kp-accent: #dba1b4;
   --kp-text: #f2e8ec;
-  --page-bg: #33243a;
+  --page-bg: #392333;
   --kp-royal-ink: #f3e9ed;
   --kp-royal-wine: #e6c1ce;
   --kp-royal-brass: #d5b66f;
-  --kp-royal-ivory: #33243a;
-  --kp-royal-parchment: #3d2b45;
-  --kp-night-gradient: radial-gradient(ellipse at 16% 0%, #65405f 0%, #492941 52%, #33243a 100%);
+  --kp-royal-ivory: #392333;
+  --kp-royal-parchment: #493047;
+  --kp-night-gradient: radial-gradient(ellipse at 12% 0%, #704662 0%, #56334f 42%, #392333 100%);
 }
 .dark body { background-color: var(--kp-bg); color: var(--kp-text); }
 .dark input, .dark textarea, .dark select {
@@ -519,6 +519,58 @@ html.dark .store-header > div {
   border-color: color-mix(in srgb, var(--gold) 45%, #654061);
   box-shadow: 0 14px 38px rgba(23, 10, 27, .28), inset 0 1px rgba(255,255,255,.08);
   backdrop-filter: blur(18px);
+}
+/* Keep the dark storefront in one warm wine and plum family, with enough
+   separation between the page, feature bands, and interactive cards. */
+html.dark .storefront-main > .kp-royal-hero {
+  background: radial-gradient(ellipse at 76% 46%, #713549 0%, #502337 44%, #351a2a 82%);
+}
+html.dark .storefront-main > section:nth-of-type(odd):not(.kp-royal-hero) {
+  background: linear-gradient(125deg, #51324d 0%, #43283f 52%, #392333 100%) !important;
+}
+html.dark .storefront-main > section:nth-of-type(even):not(.kp-royal-hero) {
+  background: linear-gradient(125deg, #45283b 0%, #392333 58%, #332131 100%) !important;
+}
+html.dark .storefront-main .product-grid > a,
+html.dark .storefront-main .product-grid > * > a,
+html.dark .storefront-main .product-grid article,
+html.dark .storefront-main .journal-card,
+html.dark .storefront-main .collection-index-card,
+html.dark .storefront-main .bundle-card {
+  background: linear-gradient(150deg, #654263 0%, #53344f 52%, #452b45 100%);
+  border-color: #8a6378;
+  color: #fff2f5;
+  box-shadow: 0 14px 34px rgba(25, 9, 21, .24), inset 0 1px rgba(255,255,255,.07);
+}
+html.dark .storefront-main :where(h1,h2,h3,h4,p,a,button,label,small,span) {
+  text-shadow: none;
+}
+html.dark .storefront-main :where(.text-white\/60,.text-white\/65,.text-white\/70,.text-white\/75,.text-white\/80) {
+  color: #ead8e2 !important;
+}
+html.dark .kp-royal-hero a[class*="bg-[var(--gold-light)]"],
+html.dark .kp-royal-hero a[class*="bg-[#e8d3a0]"] {
+  color: #3b1b2b !important;
+}
+html.dark .kp-royal-hero a:hover { filter: brightness(1.08); }
+html.dark .storefront-main button:not(.catalog-submit):not(.theme-toggle),
+html.dark .storefront-main a[class*="rounded-full"][class*="border"] {
+  text-decoration-color: #e8c7d5;
+}
+html.dark .storefront-main .product-grid :where(h2,h3,p,a,span,small) { color: #fff0f5; }
+html.dark .storefront-main .product-grid :where(.text-amber-400,.text-yellow-500) { color: #f0d28c !important; }
+html.dark .store-header > div {
+  background: linear-gradient(115deg, rgba(101, 57, 91, .97), rgba(67, 39, 68, .97) 54%, rgba(54, 30, 48, .97)) !important;
+}
+html.dark .header-actions button,
+html.dark .header-actions a,
+html.dark .theme-toggle {
+  background: linear-gradient(145deg, #694565, #4e3154) !important;
+  border-color: #a17a8b !important;
+  color: #fff2f5 !important;
+}
+html.dark footer {
+  background: linear-gradient(115deg, #613653 0%, #4c2b49 48%, #382234 100%) !important;
 }
 html.dark .marquee-pause { background: var(--kp-night-gradient) !important; color: #f4e9ed; }
 html.dark .storefront-main .product-grid > a:hover,
