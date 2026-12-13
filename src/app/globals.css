@@ -548,11 +548,25 @@ html.dark .storefront-main :where(h1,h2,h3,h4,p,a,button,label,small,span) {
 html.dark .storefront-main :where(.text-white\/60,.text-white\/65,.text-white\/70,.text-white\/75,.text-white\/80) {
   color: #ead8e2 !important;
 }
-html.dark .kp-royal-hero a[class*="bg-[var(--gold-light)]"],
-html.dark .kp-royal-hero a[class*="bg-[#e8d3a0]"] {
+html.dark .kp-royal-hero a.kp-hero-btn-primary {
   background: var(--gold-light) !important;
   border-color: var(--gold-light) !important;
   color: #3b1b2b !important;
+}
+html.dark .kp-royal-hero a.kp-hero-btn-primary:hover {
+  background: #fff9ed !important;
+  border-color: #fff9ed !important;
+  color: #3b1b2b !important;
+}
+html.dark .kp-royal-hero a.kp-hero-btn-secondary {
+  background: transparent !important;
+  border-color: rgba(255, 255, 255, .35) !important;
+  color: #fff9ed !important;
+}
+html.dark .kp-royal-hero a.kp-hero-btn-secondary:hover {
+  background: rgba(255, 255, 255, .1) !important;
+  border-color: var(--gold-light) !important;
+  color: #fff9ed !important;
 }
 html.dark .kp-royal-hero a:hover { filter: brightness(1.08); }
 html.dark .storefront-main button:not(.catalog-submit):not(.theme-toggle),

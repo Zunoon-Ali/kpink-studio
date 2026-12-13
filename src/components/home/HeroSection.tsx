@@ -53,10 +53,10 @@ export function HeroSection({ config }: { config?: Partial<HeroConfig> }) {
           </h1>
           <p className="royal-hero-copy mt-7 max-w-lg text-sm leading-7 text-[#f8e9df]/78 sm:text-base sm:leading-8">{hero.subtitle}</p>
           <div className="royal-hero-copy mt-9 flex flex-wrap items-center gap-3 sm:gap-4">
-            <MagneticButton href={hero.ctaPrimaryHref} variant="primary" magnetic={false} className="!border-[var(--gold-light)] !bg-[var(--gold-light)] !text-[var(--burgundy)] hover:!border-white hover:!bg-white">
+            <MagneticButton href={hero.ctaPrimaryHref} variant="primary" magnetic={false} className="kp-hero-btn-primary !border-[var(--gold-light)] !bg-[var(--gold-light)] !text-[var(--burgundy)] hover:!border-white hover:!bg-white">
               {hero.ctaPrimaryLabel}
             </MagneticButton>
-            <MagneticButton href={hero.ctaSecondaryHref} variant="secondary" magnetic={false} className="!border-white/35 !text-[#fff9ed] hover:!border-[var(--gold-light)] hover:!bg-white/10">
+            <MagneticButton href={hero.ctaSecondaryHref} variant="secondary" magnetic={false} className="kp-hero-btn-secondary !border-white/35 !text-[#fff9ed] hover:!border-[var(--gold-light)] hover:!bg-white/10">
               {hero.ctaSecondaryLabel}
             </MagneticButton>
           </div>
