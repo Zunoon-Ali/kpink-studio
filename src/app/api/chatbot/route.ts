@@ -1,17 +1,9 @@
 import { NextResponse } from "next/server";
 import { chatbotRequestSchema } from "@/lib/validation/schemas";
 import { chatbotService } from "@/services/chatbot.service";
-import { checkRateLimit } from "@/lib/security/rate-limit";
+import { checkPersistentRateLimit } from "@/lib/security/persistent-rate-limit";
 
 export async function POST(req: Request) {
-  const ip = req.headers.get("x-forwarded-for") ?? "unknown";
-  if (!checkRateLimit(`chat:${ip}`, 20, 60_000).allowed) {
-    return NextResponse.json(
-      { answer: "You're sending messages too quickly. Please wait a moment." },
-      { status: 429 }
-    );
-  }
-
   try {
     const body = await req.json();
     const parsed = chatbotRequestSchema.safeParse(body);
@@ -21,8 +13,28 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
+    const clientIp = req.headers.get("x-vercel-forwarded-for")
+      ?? req.headers.get("x-real-ip")
+      ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+      ?? "unknown";
+    const perIp = await checkPersistentRateLimit(`chat:ip:${clientIp}`, 12, 60_000);
+    if (!perIp.allowed) {
+      const retryAfter = Math.max(1, Math.ceil((perIp.resetAt.getTime() - Date.now()) / 1000));
+      return NextResponse.json(
+        { answer: "You're sending messages too quickly. Please wait a moment and try again.", aiStatus: "rate_limited" },
+        { status: 429, headers: { "Retry-After": String(retryAfter), "Cache-Control": "no-store" } }
+      );
+    }
+    const global = await checkPersistentRateLimit("chat:global", 300, 60 * 60_000);
+    if (!global.allowed) {
+      const retryAfter = Math.max(1, Math.ceil((global.resetAt.getTime() - Date.now()) / 1000));
+      return NextResponse.json(
+        { answer: "The studio assistant is busy at the moment. Please try again shortly or contact us on WhatsApp.", aiStatus: "rate_limited" },
+        { status: 429, headers: { "Retry-After": String(retryAfter), "Cache-Control": "no-store" } }
+      );
+    }
     const result = await chatbotService.reply(parsed.data.message);
-    return NextResponse.json(result);
+    return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json(
       {

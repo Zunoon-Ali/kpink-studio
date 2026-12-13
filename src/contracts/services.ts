@@ -104,5 +104,6 @@ export interface IChatbotService {
   ): Promise<{
     answer: string;
     sources: Array<{ title: string; href: string }>;
+    aiStatus?: string;
   }>;
 }
