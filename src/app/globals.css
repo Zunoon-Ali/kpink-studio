@@ -332,7 +332,7 @@ body {
 /* User-selectable night mode, tuned to retain KPink's warm royal palette. */
 .dark {
   color-scheme: dark;
-  --blush-pink: #392832;
+  --blush-pink: #e3b7c6;
   --rose-pink: #d68aa2;
   --hot-pink: #d87898;
   --maroon: #e5b8c6;
@@ -419,6 +419,8 @@ html.dark body { background-color: #171218; color: #f4e9ed; color-scheme: dark; 
 html.dark .storefront-main { color: #f4e9ed; }
 html.dark [class*="bg-[var(--maroon)]"] { background-color: #482033 !important; }
 html.dark [class*="bg-[var(--dark-brown)]"] { background-color: #171218 !important; }
+html.dark [class*="bg-[var(--blush-pink)]"] { background-color: #392632 !important; }
+html.dark [class*="bg-[var(--kp-accent)]"] { background-color: #74314d !important; }
 html.dark [class*="bg-[var(--maroon)]"][class*="text-[var(--cream)]"],
 html.dark [class*="bg-[var(--dark-brown)]"][class*="text-[var(--cream)]"],
 html.dark [class*="text-[var(--cream)]"] { color: #f4e9ed !important; }
@@ -436,10 +438,38 @@ html.dark .storefront-main .kp-faq-search,
 html.dark .storefront-main .kp-faq-item,
 html.dark .storefront-main .kp-faq-empty { background-color: #241b23; color: #f4e9ed; }
 html.dark .storefront-main .kp-faq-answer { color: #e4d5dd; }
+html.dark footer {
+  background: radial-gradient(ellipse at 16% 0%, #432638 0%, #291722 48%, #171118 100%) !important;
+  color: #f4e9ed;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold) 30%, transparent);
+}
+html.dark footer .font-script,
+html.dark footer .footer-brand-name { color: #e3b7c6; }
+html.dark footer :where(a, p, li) { color: #eadde3; }
+html.dark footer :where(a:hover, button:hover) { color: #f3d39a; }
+html.dark .storefront-main .product-grid > a,
+html.dark .storefront-main .product-grid article,
+html.dark .storefront-main .journal-card,
+html.dark .storefront-main .collection-index-card,
+html.dark .storefront-main .bundle-card {
+  background: linear-gradient(155deg, #30212d 0%, #211820 70%, #1b151d 100%);
+  border-color: color-mix(in srgb, var(--gold) 38%, #513246);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .28);
+}
+html.dark .storefront-main .product-grid > a:hover,
+html.dark .storefront-main .journal-card:hover,
+html.dark .storefront-main .collection-index-card:hover,
+html.dark .storefront-main .bundle-card:hover {
+  border-color: color-mix(in srgb, var(--gold) 72%, #7d4663);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, .38);
+}
 html.dark .theme-toggle,
 html.dark .header-actions button,
 html.dark .header-actions a { background-color: #241b23; color: #f4e9ed; }
 html.dark .store-header > div { border-color: color-mix(in srgb, var(--gold) 42%, transparent); }
+html.dark .theme-toggle { border-color: color-mix(in srgb, var(--gold) 62%, #654656); }
+html.dark .header-actions button:hover,
+html.dark .theme-toggle:hover { background-color: #382534; color: #f3d39a; }
 @media (prefers-reduced-motion: reduce) {
   .theme-toggle-icon, .chat-skeleton-dot { animation: none; }
   .theme-transition, .theme-transition *, .theme-transition *::before, .theme-transition *::after { transition-duration: .01ms !important; }

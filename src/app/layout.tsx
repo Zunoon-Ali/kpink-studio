@@ -71,7 +71,9 @@ export const metadata: Metadata = {
 async function ThemeInjector() {
   const settings = await brandingService.getSettings().catch(() => null);
   const themeCss = themeCssVars(themeFromSettings(settings));
-  return <style id="kpink-theme" dangerouslySetInnerHTML={{ __html: `:root{${themeCss}}` }} />;
+  const customFonts = themeCss.match(/--font-[^;]+;/g)?.join("") ?? "";
+  const lightColors = themeCss.replace(/--font-[^;]+;/g, "");
+  return <style id="kpink-theme" dangerouslySetInnerHTML={{ __html: `:root{${customFonts}}:root:not(.dark){${lightColors}}` }} />;
 }
 
 export default function RootLayout({
