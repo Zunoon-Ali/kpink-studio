@@ -1,14 +1,19 @@
 import { createHash, createHmac, randomUUID } from "crypto";
 import { mkdir, unlink, writeFile } from "fs/promises";
 import path from "path";
+import sharp from "sharp";
 import { NextResponse } from "next/server";
 import { requireAdminSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
 import { recordAuditLog } from "@/lib/security/audit";
 import { isStorageConfigured } from "@/lib/env";
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const MAX_VIDEO_BYTES = 20 * 1024 * 1024;
+export const runtime = "nodejs";
+
+const MAX_IMAGE_UPLOAD_BYTES = 4 * 1024 * 1024;
+const MAX_IMAGE_STORED_BYTES = 250 * 1024;
+const MAX_VIDEO_BYTES = 4 * 1024 * 1024;
+const MAX_VIDEO_DURATION_SECONDS = 15;
 const ALLOWED: Record<string, { ext: string; signature: (b: Buffer) => boolean }> = {
   "image/jpeg": { ext: "jpg", signature: (b) => b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
   "image/png": { ext: "png", signature: (b) => b.length > 8 && b.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) },
@@ -42,6 +47,27 @@ function mp4DurationSeconds(buffer: Buffer): number | null {
   const timescale = buffer.readUInt32BE(timescaleOffset);
   const duration = version === 1 ? Number(buffer.readBigUInt64BE(durationOffset)) : buffer.readUInt32BE(durationOffset);
   return timescale > 0 ? duration / timescale : null;
+}
+
+async function optimizeImage(buffer: Buffer, animated: boolean): Promise<Buffer> {
+  const settings = [
+    { size: 1400, quality: 78 },
+    { size: 1200, quality: 74 },
+    { size: 1000, quality: 70 },
+    { size: 800, quality: 66 },
+    { size: 640, quality: 62 },
+  ];
+
+  for (const setting of settings) {
+    const output = await sharp(buffer, { animated, limitInputPixels: 40_000_000 })
+      .rotate()
+      .resize({ width: setting.size, height: setting.size, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: setting.quality, effort: 4, smartSubsample: true, minSize: animated })
+      .toBuffer();
+    if (output.length <= MAX_IMAGE_STORED_BYTES) return output;
+  }
+
+  throw new Error("IMAGE_TOO_COMPLEX_TO_COMPRESS");
 }
 
 const sha256 = (value: string | Buffer) => createHash("sha256").update(value).digest("hex");
@@ -106,6 +132,8 @@ function errorResponse(err: unknown) {
   const status = message === "UNAUTHORIZED" ? 401 : message === "FORBIDDEN" ? 403 : message === "OBJECT_STORAGE_NOT_CONFIGURED" ? 503 : 400;
   const error = message === "OBJECT_STORAGE_NOT_CONFIGURED"
     ? "Persistent image storage is not configured. Set the S3-compatible storage variables before uploading in production."
+    : message === "IMAGE_TOO_COMPLEX_TO_COMPRESS"
+      ? "This image could not be optimized below 250 KB. Please crop it or upload a simpler image."
     : message;
   return NextResponse.json({ error }, { status });
 }
@@ -121,35 +149,39 @@ export async function POST(req: Request) {
       ? { ext: "mp4", signature: (b: Buffer) => b.length > 12 && b.toString("ascii", 4, 8) === "ftyp" }
       : ALLOWED[file.type];
     if (!format) return NextResponse.json({ error: "Unsupported media. Photos: JPG, PNG, WebP, GIF or AVIF. Video: MP4 only." }, { status: 400 });
-    const maxBytes = isVideo ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
-    if (file.size < 1 || file.size > maxBytes) return NextResponse.json({ error: `File must be between 1 byte and ${isVideo ? "20 MB" : "5 MB"}` }, { status: 400 });
+    const maxBytes = isVideo ? MAX_VIDEO_BYTES : MAX_IMAGE_UPLOAD_BYTES;
+    if (file.size < 1 || file.size > maxBytes) return NextResponse.json({ error: "Images and videos must be 4 MB or smaller before upload." }, { status: 400 });
 
     const buffer = Buffer.from(await file.arrayBuffer());
     if (!format.signature(buffer)) return NextResponse.json({ error: "The file contents do not match the selected media type." }, { status: 400 });
     if (isVideo) {
       const duration = mp4DurationSeconds(buffer);
       if (duration === null) return NextResponse.json({ error: "Could not read MP4 duration. Please export a standard MP4 and try again." }, { status: 400 });
-      if (duration > 15) return NextResponse.json({ error: "Product videos must be 15 seconds or shorter." }, { status: 400 });
+      if (duration > MAX_VIDEO_DURATION_SECONDS) return NextResponse.json({ error: "Product videos must be 15 seconds or shorter." }, { status: 400 });
     }
-    const key = `kpink/${randomUUID()}.${format.ext}`;
+    const storedBuffer = isVideo ? buffer : await optimizeImage(buffer, file.type === "image/gif");
+    const storedExt = isVideo ? format.ext : "webp";
+    const storedMimeType = isVideo ? file.type : "image/webp";
+    const key = `kpink/${randomUUID()}.${storedExt}`;
     let url: string;
     if (isStorageConfigured()) {
-      const objectUrl = await objectRequest("PUT", key, buffer, file.type);
+      const objectUrl = await objectRequest("PUT", key, storedBuffer, storedMimeType);
       url = fileUrl(objectUrl, key);
     } else {
       if (process.env.NODE_ENV === "production") throw new Error("OBJECT_STORAGE_NOT_CONFIGURED");
       const safeName = path.basename(key);
       const uploadDir = path.join(process.cwd(), "public", "uploads");
       await mkdir(uploadDir, { recursive: true });
-      await writeFile(path.join(uploadDir, safeName), buffer, { flag: "wx" });
+      await writeFile(path.join(uploadDir, safeName), storedBuffer, { flag: "wx" });
       url = `/uploads/${safeName}`;
     }
 
     const altText = String(form.get("alt") || "").slice(0, 240) || null;
+    const storedFileName = isVideo ? file.name : `${file.name.replace(/\.[^.]+$/, "") || "image"}.webp`;
     const asset = await prisma.mediaAsset.create({
-      data: { fileName: file.name.slice(0, 200), url, mimeType: file.type, sizeBytes: file.size, altText: isVideo ? `${altText || file.name} [video]` : altText },
+      data: { fileName: storedFileName.slice(0, 200), url, mimeType: storedMimeType, sizeBytes: storedBuffer.length, altText: isVideo ? `${altText || file.name} [video]` : altText },
     });
-    await recordAuditLog({ userId: session.userId, action: "UPLOAD_MEDIA", entity: "MediaAsset", entityId: asset.id, details: { fileName: file.name, sizeBytes: file.size } });
+    await recordAuditLog({ userId: session.userId, action: "UPLOAD_MEDIA", entity: "MediaAsset", entityId: asset.id, details: { fileName: storedFileName, originalSizeBytes: file.size, storedSizeBytes: storedBuffer.length } });
     return NextResponse.json(asset, { status: 201 });
   } catch (err) {
     return errorResponse(err);

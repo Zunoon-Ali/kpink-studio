@@ -315,6 +315,10 @@ export function ImageUploadField({
   const inputRef = useRef<HTMLInputElement>(null);
 
   async function handleFile(file: File) {
+    if (file.size > 4 * 1024 * 1024) {
+      setError("Image must be 4 MB or smaller before upload.");
+      return;
+    }
     setUploading(true);
     setError("");
     try {
@@ -336,6 +340,7 @@ export function ImageUploadField({
   return (
     <div>
       <span className={labelClass}>{label}</span>
+      <p className="mt-1 text-[10px] text-[var(--kp-text)]/55">Up to 4 MB per upload; images are optimized to WebP under 250 KB.</p>
       <div className="mt-1.5 flex items-center gap-3">
         <button
           type="button"

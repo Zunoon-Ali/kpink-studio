@@ -6,7 +6,7 @@ Copy `.env.example` to `.env` and configure:
 - `AUTH_SECRET` (minimum 32-character random secret)
 - `NEXT_PUBLIC_SITE_URL` (e.g. `https://kpinkstudio.com`)
 - Optional: `AI_PROVIDER_API_KEY`, `REDIS_URL`, SMTP and Google OAuth variables when those features are enabled
-- Image uploads use the configured S3-compatible object store in production. Set `OBJECT_STORAGE_ENDPOINT`, `OBJECT_STORAGE_ACCESS_KEY`, `OBJECT_STORAGE_SECRET_KEY`, `OBJECT_STORAGE_BUCKET`, and `OBJECT_STORAGE_REGION`; set `OBJECT_STORAGE_PUBLIC_URL` when the bucket uses a separate public CDN hostname. Local filesystem uploads are enabled only outside production.
+- Image uploads use the configured S3-compatible object store in production. Set `OBJECT_STORAGE_ENDPOINT`, `OBJECT_STORAGE_ACCESS_KEY`, `OBJECT_STORAGE_SECRET_KEY`, `OBJECT_STORAGE_BUCKET`, and `OBJECT_STORAGE_REGION`; set `OBJECT_STORAGE_PUBLIC_URL` when the bucket uses a separate public CDN hostname. Local filesystem uploads are enabled only outside production. Uploaded photos are accepted up to 4 MB, converted to WebP, and reduced to at most 250 KB; MP4 videos are limited to 4 MB and 15 seconds.
 
 For Neon, use the PostgreSQL connection strings from the Neon project dashboard. `DATABASE_URL` can use the pooled endpoint for the application; `DIRECT_URL` should use the direct endpoint for Prisma migrations. Keep credentials in the deployment platform's secret settings and never commit them. Both values must use a format supported by the installed Prisma PostgreSQL connector (`postgresql://...` or `postgres://...`).
 
@@ -28,7 +28,7 @@ npm run cms:seed-demo
 Before applying migrations to production, verify the selected Neon project and take a database backup or Neon branch snapshot. `migrate deploy` applies pending migrations without resetting existing data. Avoid `migrate reset` and `db push` in production. After deployment, check migration status with `npx prisma migrate status` and verify storefront pages and admin access.
 
 ## 3. Object Storage
-Production uploads require a public-read URL through the configured S3-compatible bucket/CDN. Provide the storage endpoint, bucket, access key, secret key and region as deployment secrets. Set `OBJECT_STORAGE_PUBLIC_URL` to the stable public base when it differs from the endpoint URL. Test an upload, public image load, replacement and removal after deployment. Local `/public/uploads` storage is for non-production use only and is not durable across ephemeral deployments.
+Production uploads require a public-read URL through the configured S3-compatible bucket/CDN. Provide the storage endpoint, bucket, access key, secret key and region as deployment secrets. Set `OBJECT_STORAGE_PUBLIC_URL` to the stable public base when it differs from the endpoint URL. For Supabase Storage, set the bucket's maximum file size to 4 MB; the upload route stores photos as WebP up to 250 KB and accepts videos up to 4 MB. Test an upload, public image load, replacement and removal after deployment. Local `/public/uploads` storage is for non-production use only and is not durable across ephemeral deployments.
 
 ## 4. Build & Start
 ```bash

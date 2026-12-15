@@ -20,6 +20,7 @@ export default function AdminMediaPage() {
   const { data, isLoading, isError, error: qErr, refetch } = useAdminResource<MediaItem>("media", { page, pageSize: 24 });
 
   const upload = useCallback(async (file: File) => {
+    if (file.size > 4 * 1024 * 1024) { setError("Image must be 4 MB or smaller before upload."); return; }
     setUploading(true); setError(""); setNotice("");
     try {
       const form = new FormData();
@@ -46,7 +47,7 @@ export default function AdminMediaPage() {
 
   return (
     <div className="mx-auto max-w-6xl pb-10">
-      <AdminPageHeader eyebrow="Library" title="Media" description="Uploaded images stored for products, banners, blogs and pages."
+      <AdminPageHeader eyebrow="Library" title="Media" description="Images up to 4 MB are optimized to WebP under 250 KB before storage."
         actions={
           <button type="button" onClick={() => document.getElementById("media-file-input")?.click()} disabled={uploading} className="inline-flex items-center gap-2 rounded-full bg-[var(--kp-accent)] px-5 py-3 text-xs font-semibold text-white disabled:opacity-60">
             {uploading ? <LoaderCircle size={16} className="animate-spin" /> : <ImagePlus size={16} />} {uploading ? "Uploading…" : "Upload image"}

@@ -140,6 +140,7 @@ export default function AdminProductsPage() {
   }
   async function uploadImages(files: FileList | null) {
     if (!files?.length) return;
+    if (Array.from(files).some((file) => file.size > 4 * 1024 * 1024)) { setError("Each photo must be 4 MB or smaller before upload."); return; }
     if (form.images.filter((image) => image.mediaType !== "video").length + files.length > 12) { setError("A product can have up to 12 photos."); return; }
     setUploading(true); setError("");
     try {
@@ -157,6 +158,7 @@ export default function AdminProductsPage() {
 
   async function uploadVideo(file: File | undefined) {
     if (!file) return;
+    if (file.size > 4 * 1024 * 1024) { setError("The MP4 video must be 4 MB or smaller and 15 seconds or shorter."); return; }
     if (form.images.some((image) => image.mediaType === "video")) { setError("Only one product video can be added."); return; }
     setUploading(true); setError("");
     try { const body = new FormData(); body.append("file", file); body.append("mediaType", "video"); const response = await fetch("/api/admin/upload", { method: "POST", body }); const result = await response.json(); if (!response.ok) throw new Error(result.error || "Video upload failed."); setForm((value) => ({ ...value, images: [...value.images, { url: result.url, altText: file.name, mediaType: "video", isPrimary: false, brightness: 100, contrast: 100, saturation: 100 }] })); }
@@ -248,7 +250,7 @@ export default function AdminProductsPage() {
               </label>
             </div>
             <label className={`mt-3 inline-flex cursor-pointer items-center rounded-full border border-[var(--kp-soft-pink)] px-4 py-2 text-xs font-medium ${uploading ? "opacity-60" : ""}`}>Add MP4 video (15 sec max)<input type="file" accept="video/mp4,.mp4" className="hidden" disabled={uploading || form.images.some((image) => image.mediaType === "video")} onChange={(event) => { void uploadVideo(event.target.files?.[0]); event.target.value = ""; }} /></label>
-            <p className="mt-2 text-[10px] text-[var(--kp-text)]/55">Select multiple photos at once. Drag media to reorder; the first photo is the cover. Max 12 photos at 5 MB each and one MP4 video up to 15 seconds.</p>
+            <p className="mt-2 text-[10px] text-[var(--kp-text)]/55">Select multiple photos at once. Drag media to reorder; the first photo is the cover. Max 12 photos; each upload is up to 4 MB and optimized to WebP under 250 KB. One MP4 video up to 4 MB and 15 seconds.</p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
