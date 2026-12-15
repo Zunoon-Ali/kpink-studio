@@ -679,7 +679,7 @@ body { font-weight: var(--kp-body-weight, 400); }
 .font-display, .font-serif-display, .brand-name, .footer-brand-name { font-weight: var(--kp-heading-weight, 600); }
 .store-header { background: var(--kp-nav, var(--kp-cream)); }
 .store-header > div[class*="bg-[var(--cream)]"] { background-color: var(--kp-nav) !important; }
-.store-header .desktop-nav a, .store-header .mobile-nav a { color: var(--kp-text); }
+.store-header .store-nav a, .store-header .mobile-nav a { color: var(--kp-text); }
 .store-footer { background: var(--kp-footer, var(--burgundy)) !important; }
 .store-footer .footer-brand-name, .store-footer .footer-label { color: var(--kp-dark-text, var(--gold-light)); }
 body [class*="bg-[var(--kp-accent)]"] { background-color: var(--kp-button) !important; color: var(--kp-button-text) !important; }
@@ -794,4 +794,19 @@ html.dark .auth-card a[href^="/api/auth/google"] { background: transparent !impo
   .animate-marquee-right {
     animation: none;
   }
+}
+
+/* Storefront dark colours use readable foreground tokens; keep the ticker moving. */
+html.dark .storefront-main .marquee-strip {
+  background: linear-gradient(125deg, #382535 0%, #30212f 55%, #271c29 100%) !important;
+  border-block: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+}
+html.dark .storefront-main .marquee-strip .font-display { color: #f8e8ee !important; }
+html.dark .storefront-main .marquee-strip .not-italic { color: #e8ca82 !important; }
+html.dark .store-header .store-nav a { color: #f8e8ee !important; }
+html.dark .store-header .store-nav a:hover { color: #f3b2c9 !important; }
+html.dark .store-header .navbar-logo span { text-shadow: none; }
+@media (prefers-reduced-motion: reduce) {
+  .storefront-main .marquee-strip .animate-marquee-left { animation: marquee-left 44s linear infinite !important; }
+  .storefront-main .marquee-strip .animate-marquee-right { animation: marquee-right 50s linear infinite !important; }
 }

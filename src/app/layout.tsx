@@ -74,7 +74,7 @@ async function ThemeInjector() {
   const themeCss = themeCssVars(themeFromSettings(settings));
   const customFonts = themeCss.match(/--font-[^;]+;/g)?.join("") ?? "";
   const lightColors = themeCss.replace(/--font-[^;]+;/g, "");
-  return <style id="kpink-theme" dangerouslySetInnerHTML={{ __html: `:root{${customFonts}}:root:not(.dark){${lightColors}}:root.dark{${lightColors}--kp-bg:var(--kp-dark-bg);--page-bg:var(--kp-dark-bg);--kp-cream:var(--kp-dark-cream);--cream:var(--kp-dark-cream);--kp-soft-pink:var(--kp-dark-soft-pink);--kp-text:var(--kp-dark-text);--dark-brown:var(--kp-dark-text);--kp-card:var(--kp-dark-card);--kp-nav:var(--kp-dark-nav);--kp-footer:var(--kp-dark-footer);}` }} />;
+  return <style id="kpink-theme" dangerouslySetInnerHTML={{ __html: `:root{${customFonts}}:root:not(.dark){${lightColors}}:root.dark{${lightColors}--kp-bg:var(--kp-dark-bg);--page-bg:var(--kp-dark-bg);--kp-cream:var(--kp-dark-cream);--cream:var(--kp-dark-cream);--kp-soft-pink:var(--kp-dark-soft-pink);--kp-text:var(--kp-dark-text);--dark-brown:var(--kp-dark-text);--maroon:var(--kp-dark-text);--burgundy:var(--kp-dark-bg);--blush-pink:#f1c4d4;--rose-pink:#eea0bb;--hot-pink:#ffb0ca;--kp-accent:#ef9fbb;--gold:#dec27e;--gold-light:#f0dda9;--kp-card:var(--kp-dark-card);--kp-nav:var(--kp-dark-nav);--kp-footer:var(--kp-dark-footer);}` }} />;
 }
 
 export default function RootLayout({

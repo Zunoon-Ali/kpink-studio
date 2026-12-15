@@ -71,7 +71,7 @@ export function Navbar({ links }: { links?: NavLink[] }) {
             <Logo variant="cream" showTagline className="navbar-logo" />
           </Link>
 
-          <nav className="hidden items-center gap-8 md:flex" aria-label="Main navigation">
+          <nav className="store-nav hidden items-center gap-8 md:flex" aria-label="Main navigation">
             {navLinks.map((l) => (
               <Link
                 key={l.href + l.label}

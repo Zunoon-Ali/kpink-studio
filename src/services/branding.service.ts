@@ -94,7 +94,7 @@ export const brandingService: IBrandingService = {
         id: "default",
       },
     });
-    revalidateTag("site-settings", "max");
+    revalidateTag("site-settings", { expire: 0 });
     await recordAuditLog({
       userId: actorId,
       action: "UPDATE_BRANDING",

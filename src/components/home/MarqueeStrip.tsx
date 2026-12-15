@@ -16,7 +16,7 @@ export function MarqueeStrip({ words }: { words?: string[] }) {
   );
 
   return (
-    <section className="my-6 -rotate-2 overflow-hidden bg-[var(--blush-pink)] py-5 shadow-sm">
+    <section className="marquee-strip my-6 -rotate-2 overflow-hidden bg-[var(--blush-pink)] py-5 shadow-sm">
       <div className="flex w-max animate-marquee-left">
         {row}
         {row}
