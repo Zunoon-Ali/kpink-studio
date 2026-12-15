@@ -123,7 +123,7 @@ export default function AdminBrandingPage() {
         <section className="rounded-2xl border border-[var(--kp-soft-pink)] bg-white p-5 sm:p-7">
           <p className="text-[10px] font-semibold uppercase tracking-[.18em] text-[var(--kp-accent)]">02 · Your palette</p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {COLOR_FIELDS.map(([key, label]) => <label key={key} className="flex items-center gap-3 rounded-xl border border-[var(--kp-soft-pink)] p-3 text-xs font-medium"><input type="color" className="h-10 w-12 cursor-pointer rounded-lg border-0 bg-transparent" value={String(form[key])} onChange={(e) => update(key, e.target.value)} /><span>{label}<small className="mt-1 block font-mono text-[10px] text-[var(--kp-text)]/55">{String(form[key]).toUpperCase()}</small></span></label>)}
+            {COLOR_FIELDS.slice(0, 6).map(([key, label]) => <label key={key} className="flex items-center gap-3 rounded-xl border border-[var(--kp-soft-pink)] p-3 text-xs font-medium"><input type="color" className="h-10 w-12 cursor-pointer rounded-lg border-0 bg-transparent" value={String(form[key])} onChange={(e) => update(key, e.target.value)} /><span>{label}<small className="mt-1 block font-mono text-[10px] text-[var(--kp-text)]/55">{String(form[key]).toUpperCase()}</small></span></label>)}
           </div>
           <p className="mt-6 text-[10px] font-semibold uppercase tracking-[.18em] text-[var(--kp-accent)]">Buttons, cards, navigation &amp; footer</p>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
