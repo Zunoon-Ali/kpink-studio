@@ -96,7 +96,7 @@ function LoginForm() {
             </button>
           </div>
           <div className="-mt-2 text-right"><Link href="/login/forgot-password" className="text-xs font-medium text-[var(--maroon)] underline">Forgot password?</Link></div>
-          {error && <p className="rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
+          {error && <p role="alert" className="auth-error rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
           <button
             type="submit"
             disabled={loading}

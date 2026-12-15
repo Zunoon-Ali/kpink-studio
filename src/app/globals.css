@@ -810,3 +810,20 @@ html.dark .store-header .navbar-logo span { text-shadow: none; }
   .storefront-main .marquee-strip .animate-marquee-left { animation: marquee-left 44s linear infinite !important; }
   .storefront-main .marquee-strip .animate-marquee-right { animation: marquee-right 50s linear infinite !important; }
 }
+html.dark .kp-royal-hero a.kp-hero-btn-primary {
+  background: #f0dda9 !important;
+  border-color: #f0dda9 !important;
+  color: #321b2b !important;
+  -webkit-text-fill-color: #321b2b !important;
+}
+html.dark .kp-royal-hero a.kp-hero-btn-primary:hover {
+  background: #fff9ed !important;
+  border-color: #fff9ed !important;
+  color: #321b2b !important;
+  -webkit-text-fill-color: #321b2b !important;
+}
+html.dark .auth-card .auth-error {
+  border-color: #a34b66 !important;
+  background: #3a202b !important;
+  color: #ffe3eb !important;
+}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Script from "next/script";
 import { Fraunces, DM_Sans, Caveat, Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { GsapProvider } from "@/providers/GsapProvider";
@@ -89,8 +90,8 @@ export default function RootLayout({
       className={`${fraunces.variable} ${dmSans.variable} ${caveat.variable} ${playfair.variable} ${jakarta.variable}`}
     >
       <head>
-        {process.env.NODE_ENV !== "production" && <script dangerouslySetInnerHTML={{ __html: `(function(){try{if('serviceWorker'in navigator){navigator.serviceWorker.getRegistrations().then(function(registrations){return Promise.all(registrations.map(function(registration){return registration.unregister()}))}).catch(function(){});}if('caches'in window){caches.keys().then(function(names){return Promise.all(names.filter(function(name){return name.indexOf('kpink-static-')===0}).map(function(name){return caches.delete(name)}))}).catch(function(){});}}catch(e){}})()` }} />}
-        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('kpink-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})()` }} />
+        {process.env.NODE_ENV !== "production" && <Script id="dev-service-worker-cleanup" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: `(function(){try{if('serviceWorker'in navigator){navigator.serviceWorker.getRegistrations().then(function(registrations){return Promise.all(registrations.map(function(registration){return registration.unregister()}))}).catch(function(){});}if('caches'in window){caches.keys().then(function(names){return Promise.all(names.filter(function(name){return name.indexOf('kpink-static-')===0}).map(function(name){return caches.delete(name)}))}).catch(function(){});}}catch(e){}})()` }} />}
+        <Script id="kpink-theme-preference" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('kpink-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})()` }} />
         <Suspense fallback={null}>
           <ThemeInjector />
         </Suspense>
