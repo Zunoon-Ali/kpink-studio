@@ -134,8 +134,8 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryProvider>
-      <div className="flex min-h-screen bg-[var(--kp-bg)] text-[var(--kp-text)]">
-        <aside className="hidden w-64 shrink-0 flex-col border-r border-[var(--kp-soft-pink)] bg-[var(--kp-cream)]/90 p-5 backdrop-blur-sm lg:flex">
+      <div className="admin-shell flex min-h-screen bg-[var(--kp-bg)] text-[var(--kp-text)]">
+        <aside className="admin-sidebar sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto overscroll-contain border-r border-[var(--kp-soft-pink)] bg-[var(--kp-cream)]/90 p-5 backdrop-blur-sm lg:flex">
           <Link href="/admin/dashboard" className="block">
             <Logo variant="cream" showTagline />
           </Link>

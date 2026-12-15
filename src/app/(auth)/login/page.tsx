@@ -60,8 +60,8 @@ function LoginForm() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--cream)] px-4 text-[var(--dark-brown)]">
-      <div className="w-full max-w-md rounded-3xl border border-[var(--gold)]/40 bg-white/90 p-8 shadow-lg backdrop-blur-sm">
+    <div className="auth-page flex min-h-screen items-center justify-center bg-[var(--cream)] px-4 text-[var(--dark-brown)]">
+      <div className="auth-card w-full max-w-md rounded-3xl border border-[var(--gold)]/40 bg-white/90 p-8 shadow-lg backdrop-blur-sm">
         <div className="text-center">
           <Image src="/logo.png" alt="K Pink Studio" width={72} height={72} className="mx-auto rounded-full border border-[var(--gold)]/40" />
           <h1 className="mt-3 font-display text-2xl font-semibold text-[var(--maroon)]">

@@ -690,6 +690,69 @@ html.dark .store-header .brand-name small { color: var(--kp-text) !important; op
 html.dark .store-footer { background: var(--kp-footer) !important; color: var(--kp-text); }
 html.dark .kp-discover-cta { color: var(--kp-text) !important; }
 
+/* Keep the CMS workspace independent from storefront colour customizations. */
+.admin-shell {
+  --kp-bg: #f6f7fb;
+  --kp-cream: #ffffff;
+  --kp-soft-pink: #e3e7ef;
+  --kp-accent: #9d3158;
+  --kp-text: #202938;
+  --dark-brown: #202938;
+  --cream: #ffffff;
+  --maroon: #58243c;
+  --burgundy: #321b2b;
+  --gold: #b18b45;
+  --kp-night-gradient: linear-gradient(145deg, #1c2432, #18202d);
+  background: var(--kp-bg);
+  color: var(--kp-text);
+}
+.admin-sidebar { scrollbar-width: thin; }
+html.dark .admin-shell {
+  --kp-bg: #111722;
+  --kp-cream: #1b2431;
+  --kp-soft-pink: #354154;
+  --kp-accent: #f08ab4;
+  --kp-text: #f1f5f9;
+  --dark-brown: #f1f5f9;
+  --cream: #1b2431;
+  --maroon: #ffc0d8;
+  --burgundy: #111722;
+  --gold: #d8bd7c;
+  --kp-night-gradient: linear-gradient(145deg, #202b3a, #1a2432);
+  background: #111722 !important;
+  color: #f1f5f9;
+}
+html.dark body > div.admin-shell { background: #111722 !important; }
+html.dark .admin-shell .admin-panel,
+html.dark .admin-shell [class~="bg-white"],
+html.dark .admin-shell [class*="bg-white/"] { background: #1b2431 !important; color: #f1f5f9; }
+html.dark .admin-shell :where(h1,h2,h3,h4,p,span,a,label,th,td) { color: inherit; }
+html.dark .admin-shell [class*="text-[var(--kp-accent)]"] { color: #f08ab4 !important; }
+html.dark .admin-shell [class*="text-[var(--kp-text)]"] { color: #f1f5f9 !important; }
+html.dark .admin-shell [class*="bg-[var(--kp-accent)]"] { background: #a53262 !important; color: #fff !important; }
+html.dark .admin-shell [class*="bg-[var(--kp-accent)]"]:hover { background: #c54779 !important; color: #fff !important; }
+html.dark .admin-shell input,
+html.dark .admin-shell textarea,
+html.dark .admin-shell select { background-color: #151d29; color: #f1f5f9; border-color: #45536a; }
+html.dark .admin-shell input::placeholder,
+html.dark .admin-shell textarea::placeholder { color: #aab5c4; }
+html.dark .admin-shell option { background: #1b2431; color: #f1f5f9; }
+html.dark .admin-shell .admin-sidebar { background: #151d29 !important; border-color: #354154; }
+html.dark .admin-shell .admin-sidebar a { color: #e6ebf2; }
+html.dark .admin-shell .admin-sidebar a:hover { background: #30394a; color: #ffc0d8; }
+html.dark .admin-shell .admin-sidebar p { color: #b5c0ce; }
+
+/* Login and verification screens keep readable contrast in both themes. */
+html.dark .auth-page { background: radial-gradient(ellipse at 50% 0%, #392c3b 0%, #171b26 72%) !important; color: #f1f5f9; }
+html.dark .auth-card { background: #202632 !important; border-color: #596579 !important; color: #f1f5f9; }
+html.dark .auth-card :where(h1,p) { color: #f1f5f9; }
+html.dark .auth-card :where(a) { color: #ffb4d0 !important; }
+html.dark .auth-card input { background: #151b25 !important; border-color: #596579 !important; color: #f8fafc !important; }
+html.dark .auth-card input::placeholder { color: #aeb9c8 !important; }
+html.dark .auth-card button[type="submit"] { background: #a53262 !important; color: #fff !important; }
+html.dark .auth-card button[type="submit"]:hover { background: #c54779 !important; }
+html.dark .auth-card a[href^="/api/auth/google"] { background: transparent !important; color: #ffb4d0 !important; }
+
 /* ---------- Prose helper ---------- */
 .prose-kp { font-size: 0.95rem; line-height: 1.8; color: var(--dark-brown); }
 .prose-kp p { margin-bottom: 1rem; }
