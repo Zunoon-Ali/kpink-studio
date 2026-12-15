@@ -8,12 +8,8 @@ import { prisma } from "@/lib/db/prisma";
 import { recordAuditLog } from "@/lib/security/audit";
 import { isStorageConfigured } from "@/lib/env";
 
-export const runtime = "nodejs";
-
 const MAX_IMAGE_UPLOAD_BYTES = 4 * 1024 * 1024;
 const MAX_IMAGE_STORED_BYTES = 250 * 1024;
-const MAX_VIDEO_BYTES = 4 * 1024 * 1024;
-const MAX_VIDEO_DURATION_SECONDS = 15;
 const ALLOWED: Record<string, { ext: string; signature: (b: Buffer) => boolean }> = {
   "image/jpeg": { ext: "jpg", signature: (b) => b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
   "image/png": { ext: "png", signature: (b) => b.length > 8 && b.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) },
@@ -21,33 +17,6 @@ const ALLOWED: Record<string, { ext: string; signature: (b: Buffer) => boolean }
   "image/gif": { ext: "gif", signature: (b) => ["GIF87a", "GIF89a"].includes(b.toString("ascii", 0, 6)) },
   "image/avif": { ext: "avif", signature: (b) => b.length > 12 && b.toString("ascii", 4, 8) === "ftyp" && /avif|avis/.test(b.toString("ascii", 8, 32)) },
 };
-
-function mp4DurationSeconds(buffer: Buffer): number | null {
-  function box(type: string, start: number, end: number): number | null {
-    let offset = start;
-    while (offset + 8 <= end) {
-      let size = buffer.readUInt32BE(offset);
-      const name = buffer.toString("ascii", offset + 4, offset + 8);
-      let header = 8;
-      if (size === 1) { if (offset + 16 > end) return null; const large = buffer.readBigUInt64BE(offset + 8); if (large > BigInt(Number.MAX_SAFE_INTEGER)) return null; size = Number(large); header = 16; }
-      else if (size === 0) size = end - offset;
-      if (size < header || offset + size > end) return null;
-      if (name === type) return offset;
-      if (name === "moov" || name === "mvhd") { const nested = box(type, offset + header, offset + size); if (nested !== null) return nested; }
-      offset += size;
-    }
-    return null;
-  }
-  const mvhd = box("mvhd", 0, buffer.length);
-  if (mvhd === null || mvhd + 28 > buffer.length) return null;
-  const version = buffer[mvhd + 8];
-  const timescaleOffset = version === 1 ? mvhd + 28 : mvhd + 20;
-  const durationOffset = version === 1 ? mvhd + 32 : mvhd + 24;
-  if (timescaleOffset + 4 > buffer.length || durationOffset + (version === 1 ? 8 : 4) > buffer.length) return null;
-  const timescale = buffer.readUInt32BE(timescaleOffset);
-  const duration = version === 1 ? Number(buffer.readBigUInt64BE(durationOffset)) : buffer.readUInt32BE(durationOffset);
-  return timescale > 0 ? duration / timescale : null;
-}
 
 async function optimizeImage(buffer: Buffer, animated: boolean): Promise<Buffer> {
   const settings = [
@@ -144,25 +113,15 @@ export async function POST(req: Request) {
     const form = await req.formData();
     const file = form.get("file");
     if (!(file instanceof File)) return NextResponse.json({ error: "A file is required" }, { status: 400 });
-    const isVideo = form.get("mediaType") === "video";
-    const format = isVideo && file.type === "video/mp4"
-      ? { ext: "mp4", signature: (b: Buffer) => b.length > 12 && b.toString("ascii", 4, 8) === "ftyp" }
-      : ALLOWED[file.type];
-    if (!format) return NextResponse.json({ error: "Unsupported media. Photos: JPG, PNG, WebP, GIF or AVIF. Video: MP4 only." }, { status: 400 });
-    const maxBytes = isVideo ? MAX_VIDEO_BYTES : MAX_IMAGE_UPLOAD_BYTES;
-    if (file.size < 1 || file.size > maxBytes) return NextResponse.json({ error: "Images and videos must be 4 MB or smaller before upload." }, { status: 400 });
+    const format = ALLOWED[file.type];
+    if (!format) return NextResponse.json({ error: "Product video files are disabled. Add a supported public video URL in the product form instead." }, { status: 400 });
+    if (file.size < 1 || file.size > MAX_IMAGE_UPLOAD_BYTES) return NextResponse.json({ error: "Images must be 4 MB or smaller before upload." }, { status: 400 });
 
     const buffer = Buffer.from(await file.arrayBuffer());
     if (!format.signature(buffer)) return NextResponse.json({ error: "The file contents do not match the selected media type." }, { status: 400 });
-    if (isVideo) {
-      const duration = mp4DurationSeconds(buffer);
-      if (duration === null) return NextResponse.json({ error: "Could not read MP4 duration. Please export a standard MP4 and try again." }, { status: 400 });
-      if (duration > MAX_VIDEO_DURATION_SECONDS) return NextResponse.json({ error: "Product videos must be 15 seconds or shorter." }, { status: 400 });
-    }
-    const storedBuffer = isVideo ? buffer : await optimizeImage(buffer, file.type === "image/gif");
-    const storedExt = isVideo ? format.ext : "webp";
-    const storedMimeType = isVideo ? file.type : "image/webp";
-    const key = `kpink/${randomUUID()}.${storedExt}`;
+    const storedBuffer = await optimizeImage(buffer, file.type === "image/gif");
+    const storedMimeType = "image/webp";
+    const key = `kpink/${randomUUID()}.webp`;
     let url: string;
     if (isStorageConfigured()) {
       const objectUrl = await objectRequest("PUT", key, storedBuffer, storedMimeType);
@@ -177,9 +136,9 @@ export async function POST(req: Request) {
     }
 
     const altText = String(form.get("alt") || "").slice(0, 240) || null;
-    const storedFileName = isVideo ? file.name : `${file.name.replace(/\.[^.]+$/, "") || "image"}.webp`;
+    const storedFileName = `${file.name.replace(/\.[^.]+$/, "") || "image"}.webp`;
     const asset = await prisma.mediaAsset.create({
-      data: { fileName: storedFileName.slice(0, 200), url, mimeType: storedMimeType, sizeBytes: storedBuffer.length, altText: isVideo ? `${altText || file.name} [video]` : altText },
+      data: { fileName: storedFileName.slice(0, 200), url, mimeType: storedMimeType, sizeBytes: storedBuffer.length, altText },
     });
     await recordAuditLog({ userId: session.userId, action: "UPLOAD_MEDIA", entity: "MediaAsset", entityId: asset.id, details: { fileName: storedFileName, originalSizeBytes: file.size, storedSizeBytes: storedBuffer.length } });
     return NextResponse.json(asset, { status: 201 });

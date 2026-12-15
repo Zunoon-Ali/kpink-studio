@@ -5,6 +5,7 @@ import Image from "next/image";
 import { ArrowDown, ArrowUp, ImagePlus, LoaderCircle, PackagePlus, Pencil, Plus, Search, Star, Trash2, X } from "lucide-react";
 import { AdminPageHeader, Badge, EmptyState, ErrorState, Panel, TableSkeleton, ConfirmDialog, Pagination } from "@/components/admin/ui";
 import { useAdminList } from "@/lib/query/hooks";
+import { productVideoSource } from "@/lib/media/video-source";
 
 type Status = "DRAFT" | "CONCEPT" | "COMING_SOON" | "PUBLISHED" | "MADE_TO_ORDER" | "OUT_OF_STOCK" | "ARCHIVED";
 type GalleryImage = { url: string; altText: string; isPrimary: boolean; brightness: number; contrast: number; saturation: number; mediaType?: "image" | "video" };
@@ -138,10 +139,19 @@ export default function AdminProductsPage() {
   function removeImage(index: number) {
     setForm((v) => { const images = v.images.filter((_, i) => i !== index); const cover = images.findIndex((img) => img.mediaType !== "video"); return { ...v, images: images.map((img, i) => ({ ...img, isPrimary: i === cover })) }; });
   }
+  function updateVideoUrl(url: string) {
+    setForm((current) => {
+      const photos = current.images.filter((image) => image.mediaType !== "video");
+      return {
+        ...current,
+        images: url.trim() ? [...photos, { url: url.trim(), altText: "Product video", mediaType: "video", isPrimary: false, brightness: 100, contrast: 100, saturation: 100 }] : photos,
+      };
+    });
+  }
   async function uploadImages(files: FileList | null) {
     if (!files?.length) return;
     if (Array.from(files).some((file) => file.size > 4 * 1024 * 1024)) { setError("Each photo must be 4 MB or smaller before upload."); return; }
-    if (form.images.filter((image) => image.mediaType !== "video").length + files.length > 12) { setError("A product can have up to 12 photos."); return; }
+    if (form.images.filter((image) => image.mediaType !== "video").length + files.length > 3) { setError("A product can have up to 3 photos."); return; }
     setUploading(true); setError("");
     try {
       for (const file of Array.from(files)) {
@@ -156,18 +166,11 @@ export default function AdminProductsPage() {
     finally { setUploading(false); }
   }
 
-  async function uploadVideo(file: File | undefined) {
-    if (!file) return;
-    if (file.size > 4 * 1024 * 1024) { setError("The MP4 video must be 4 MB or smaller and 15 seconds or shorter."); return; }
-    if (form.images.some((image) => image.mediaType === "video")) { setError("Only one product video can be added."); return; }
-    setUploading(true); setError("");
-    try { const body = new FormData(); body.append("file", file); body.append("mediaType", "video"); const response = await fetch("/api/admin/upload", { method: "POST", body }); const result = await response.json(); if (!response.ok) throw new Error(result.error || "Video upload failed."); setForm((value) => ({ ...value, images: [...value.images, { url: result.url, altText: file.name, mediaType: "video", isPrimary: false, brightness: 100, contrast: 100, saturation: 100 }] })); }
-    catch (reason) { setError(reason instanceof Error ? reason.message : "Video upload failed."); }
-    finally { setUploading(false); }
-  }
-
   async function save(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setSaving(true); setError(""); setNotice("");
+    event.preventDefault();
+    const video = form.images.find((image) => image.mediaType === "video");
+    if (video && !productVideoSource(video.url)) { setError("Use a public YouTube, Vimeo, Google Drive, TikTok, Instagram, Facebook, or direct MP4 link."); return; }
+    setSaving(true); setError(""); setNotice("");
     const payload = {
       ...form,
       basePrice: form.basePrice === "" ? null : Number(form.basePrice),
@@ -230,7 +233,7 @@ export default function AdminProductsPage() {
               {form.images.map((img, i) => (
                 <div key={`${img.url}-${i}`} draggable onDragStart={() => setDraggedImage(i)} onDragOver={(event) => event.preventDefault()} onDrop={() => { if (draggedImage !== null) reorderImage(draggedImage, i); setDraggedImage(null); }} className={`w-44 cursor-grab rounded-xl border border-[var(--kp-soft-pink)] bg-white p-2.5 ${draggedImage === i ? "opacity-50" : ""}`}>
                   <div className="group relative aspect-square overflow-hidden rounded-lg bg-[var(--kp-cream)]">
-                    {img.mediaType === "video" ? <video src={img.url} controls muted playsInline className="h-full w-full object-contain" /> : <Image src={img.url} alt={img.altText || form.title} fill sizes="160px" unoptimized style={{ filter: `brightness(${img.brightness}%) contrast(${img.contrast}%) saturate(${img.saturation}%)` }} className="object-contain p-2" />}
+                    {img.mediaType === "video" ? (productVideoSource(img.url)?.kind === "embed" ? <iframe src={productVideoSource(img.url)?.kind === "embed" ? productVideoSource(img.url)!.src : undefined} title="Product video preview" className="h-full w-full border-0" /> : <video src={img.url} controls muted playsInline className="h-full w-full object-contain" />) : <Image src={img.url} alt={img.altText || form.title} fill sizes="160px" unoptimized style={{ filter: `brightness(${img.brightness}%) contrast(${img.contrast}%) saturate(${img.saturation}%)` }} className="object-contain p-2" />}
                     {img.isPrimary && img.mediaType !== "video" && <span className="absolute left-1 top-1 rounded-full bg-[var(--kp-accent)] p-1 text-white"><Star size={9} className="fill-current" /></span>}
                     <div className="absolute inset-x-0 bottom-0 flex justify-center gap-2 bg-black/55 py-1.5 opacity-0 transition-opacity group-hover:opacity-100">
                       <button type="button" aria-label="Move image earlier" onClick={() => moveImage(i, -1)} className="text-white"><ArrowUp size={13} /></button>
@@ -249,14 +252,15 @@ export default function AdminProductsPage() {
                 onChange={(e) => { void uploadImages(e.target.files); e.target.value = ""; }} />
               </label>
             </div>
-            <label className={`mt-3 inline-flex cursor-pointer items-center rounded-full border border-[var(--kp-soft-pink)] px-4 py-2 text-xs font-medium ${uploading ? "opacity-60" : ""}`}>Add MP4 video (15 sec max)<input type="file" accept="video/mp4,.mp4" className="hidden" disabled={uploading || form.images.some((image) => image.mediaType === "video")} onChange={(event) => { void uploadVideo(event.target.files?.[0]); event.target.value = ""; }} /></label>
-            <p className="mt-2 text-[10px] text-[var(--kp-text)]/55">Select multiple photos at once. Drag media to reorder; the first photo is the cover. Max 12 photos; each upload is up to 4 MB and optimized to WebP under 250 KB. One MP4 video up to 4 MB and 15 seconds.</p>
+            <label className={`${labelClass} mt-4 block`}>External video URL (optional)<input className={inputClass} type="url" value={form.images.find((image) => image.mediaType === "video")?.url ?? ""} onChange={(event) => updateVideoUrl(event.target.value)} placeholder="https://youtu.be/… or a public Drive/TikTok/Instagram/Facebook link" /></label>
+            <label className={`${labelClass} mt-3 block`}>External image URL (optional)<input className={inputClass} type="url" value={form.images.find((image) => image.mediaType !== "video" && /^https:\/\//i.test(image.url) && !image.url.includes("storage/v1/object"))?.url ?? ""} onChange={(event) => { const url = event.target.value.trim(); const remote = form.images.find((image) => image.mediaType !== "video" && /^https:\/\//i.test(image.url) && !image.url.includes("storage/v1/object")); if (url && !remote && form.images.filter((image) => image.mediaType !== "video").length >= 3) { setError("A product can have up to 3 photos."); return; } setForm((current) => { const currentRemote = current.images.find((image) => image.mediaType !== "video" && /^https:\/\//i.test(image.url) && !image.url.includes("storage/v1/object")); if (!url) return currentRemote ? { ...current, images: current.images.filter((image) => image !== currentRemote) } : current; const item = { url, altText: "Product image", mediaType: "image" as const, isPrimary: !current.images.some((image) => image.mediaType !== "video"), brightness: 100, contrast: 100, saturation: 100 }; return { ...current, images: currentRemote ? current.images.map((image) => image === currentRemote ? { ...currentRemote, url } : image) : [...current.images, item] }; }); }} placeholder="https://… (public image URL)" /></label>
+            <p className="mt-2 text-[10px] text-[var(--kp-text)]/55">Add up to 3 photos; each file upload accepts up to 4 MB and is optimized to WebP under 250 KB. Public external image URLs do not use your bucket. Video is embedded from YouTube, Vimeo, Google Drive, TikTok, Instagram, Facebook, or a direct MP4 URL; no video file is stored.</p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <label className={`${labelClass} sm:col-span-2`}>Product name<input className={inputClass} required minLength={2} maxLength={160} value={form.title} onChange={(e) => { const title = e.target.value; const slug = title.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); const sku = `KPS-${title.toUpperCase().trim().replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 54)}`; setForm((v) => v.id ? { ...v, title } : { ...v, title, slug, sku }); }} /></label>
             <label className={labelClass}>SKU<input className={inputClass} required minLength={2} maxLength={64} value={form.sku} onChange={(e) => setForm((v) => ({ ...v, sku: e.target.value }))} /></label>
-            <label className={labelClass}>Product link / slug<input className={inputClass} required minLength={2} maxLength={160} pattern="[a-z0-9-]+" value={form.slug} onChange={(e) => setForm((v) => ({ ...v, slug: e.target.value }))} /></label>
+            <label className={labelClass}>Product link / slug<input className={inputClass} required minLength={2} maxLength={160} pattern="[a-z0-9\-]+" value={form.slug} onChange={(e) => setForm((v) => ({ ...v, slug: e.target.value }))} /></label>
             <label className={labelClass}>Category<select className={inputClass} value={form.categoryId} onChange={(e) => setForm((v) => ({ ...v, categoryId: e.target.value }))}><option value="">Uncategorized</option>{categories?.items.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
             <label className={labelClass}>Collection<select className={inputClass} value={form.collectionId} onChange={(e) => setForm((v) => ({ ...v, collectionId: e.target.value }))}><option value="">None</option>{collections?.items.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
             <label className={labelClass}>Brand<select className={inputClass} value={form.brandId} onChange={(e) => setForm((v) => ({ ...v, brandId: e.target.value }))}><option value="">No brand</option>{brands?.items.map((brand) => <option key={brand.id} value={brand.id}>{brand.name}</option>)}</select></label>
@@ -335,7 +339,7 @@ export default function AdminProductsPage() {
                         {product.salePrice != null && product.basePrice != null && <p className="text-[10px] text-[var(--kp-text)]/50 line-through">PKR {Number(product.basePrice).toLocaleString("en-PK")}</p>}
                       </>
                     ) : (
-                      <p className="text-xs font-medium text-[var(--kp-text)]/60">Price on request</p>
+                      <p className="text-[10px] font-medium text-[var(--kp-accent)]">Request price on WhatsApp</p>
                     )}
                   </div>
                   <Badge tone={product.status === "PUBLISHED" ? "green" : "neutral"}>{statusLabels[product.status]}</Badge>

@@ -99,37 +99,54 @@ model Session {
 }
 
 model SiteSettings {
-  id               String   @id @default("default")
-  brandName        String   @default("KPink Studio")
-  tagline          String   @default("Made with Love, Gifted with Meaning.")
-  logoUrl          String?
-  faviconUrl       String?
-  primaryColor     String   @default("#B18B68")
-  softPinkColor    String   @default("#F1E8E2")
-  backgroundColor  String   @default("#FAF8F3")
-  creamColor       String   @default("#F0EEE7")
-  textColor        String   @default("#2E2B27")
-  accentColor      String   @default("#655248")
-  headingFont      String   @default("Playfair Display")
-  bodyFont         String   @default("Plus Jakarta Sans")
-  contactEmail     String   @default("hello@kpinkstudio.com")
-  contactPhone     String?
-  locationText     String   @default("Karachi, Pakistan")
-  brandStory       String   @default("KPink Studio is a creative gifting brand built around handmade inspiration, floral details, and meaningful little surprises.")
-  footerText       String   @default("© 2026 KPink Studio · Handmade in Karachi")
-  announcementText String?  @default("Handmade in Karachi · Made with Love, Gifted with Meaning.")
-  announcementLink String?
-  chatbotEnabled   Boolean  @default(true)
-  chatbotWelcome   String   @default("Assalam-o-Alaikum! Welcome to KPink Studio. How can I help you find the perfect handmade gift today?")
-  adsenseEnabled   Boolean  @default(false)
-  adsenseClientId  String?
-  goldColor        String   @default("#C9A24B")
-  seoTitle         String?
-  seoDescription   String?
-  seoImageUrl      String?
-  homepageSeededAt DateTime?
-  storefrontSeededAt DateTime?
-  updatedAt        DateTime @updatedAt
+  id                   String    @id @default("default")
+  brandName            String    @default("KPink Studio")
+  tagline              String    @default("Made with Love, Gifted with Meaning.")
+  logoUrl              String?
+  faviconUrl           String?
+  primaryColor         String    @default("#B18B68")
+  softPinkColor        String    @default("#F1E8E2")
+  backgroundColor      String    @default("#FAF8F3")
+  creamColor           String    @default("#F0EEE7")
+  textColor            String    @default("#2E2B27")
+  accentColor          String    @default("#655248")
+  headingFont          String    @default("Playfair Display")
+  bodyFont             String    @default("Plus Jakarta Sans")
+  contactEmail         String    @default("hello@kpinkstudio.com")
+  contactPhone         String?
+  locationText         String    @default("Karachi, Pakistan")
+  brandStory           String    @default("KPink Studio is a creative gifting brand built around handmade inspiration, floral details, and meaningful little surprises.")
+  footerText           String    @default("© 2026 KPink Studio · Handmade in Karachi")
+  announcementText     String?   @default("Handmade in Karachi · Made with Love, Gifted with Meaning.")
+  announcementLink     String?
+  chatbotEnabled       Boolean   @default(true)
+  chatbotWelcome       String    @default("Assalam-o-Alaikum! Welcome to KPink Studio. How can I help you find the perfect handmade gift today?")
+  adsenseEnabled       Boolean   @default(false)
+  adsenseClientId      String?
+  goldColor            String    @default("#C9A24B")
+  darkBackgroundColor  String    @default("#21151D")
+  darkCreamColor       String    @default("#2C1D27")
+  darkSoftPinkColor    String    @default("#563345")
+  darkTextColor        String    @default("#FFF2F5")
+  buttonColor          String    @default("#512638")
+  buttonTextColor      String    @default("#FFFFFF")
+  buttonHoverColor     String    @default("#7A3A59")
+  buttonHoverTextColor String    @default("#FFFFFF")
+  cardColor            String    @default("#FBF7EF")
+  darkCardColor        String    @default("#30212B")
+  navColor             String    @default("#FBF7EF")
+  darkNavColor         String    @default("#2C1D27")
+  footerColor          String    @default("#512638")
+  darkFooterColor      String    @default("#21151D")
+  baseFontSize         Int       @default(16)
+  headingFontWeight    Int       @default(600)
+  bodyFontWeight       Int       @default(400)
+  seoTitle             String?
+  seoDescription       String?
+  seoImageUrl          String?
+  homepageSeededAt     DateTime?
+  storefrontSeededAt   DateTime?
+  updatedAt            DateTime  @updatedAt
 }
 
 model SocialLink {
@@ -198,26 +215,26 @@ model Brand {
 }
 
 model Product {
-  id                   String           @id @default(cuid())
+  id                   String                @id @default(cuid())
   title                String
-  slug                 String           @unique
-  sku                  String           @unique
+  slug                 String                @unique
+  sku                  String                @unique
   shortDescription     String?
   description          String
-  basePrice            Decimal?         @db.Decimal(10, 2)
-  salePrice            Decimal?         @db.Decimal(10, 2)
-  costPrice            Decimal?         @db.Decimal(10, 2)
-  materialCost         Decimal?         @db.Decimal(10, 2)
-  labourCost           Decimal?         @db.Decimal(10, 2)
-  crafterCost          Decimal?         @db.Decimal(10, 2)
-  wrappingCost         Decimal?         @db.Decimal(10, 2)
-  packagingCost        Decimal?         @db.Decimal(10, 2)
-  boxingCost           Decimal?         @db.Decimal(10, 2)
-  additionalCost       Decimal?         @db.Decimal(10, 2)
-  status               ProductStatus    @default(DRAFT)
-  inventoryQty         Int              @default(0)
-  isFeatured           Boolean          @default(false)
-  isNewArrival         Boolean          @default(false)
+  basePrice            Decimal?              @db.Decimal(10, 2)
+  salePrice            Decimal?              @db.Decimal(10, 2)
+  costPrice            Decimal?              @db.Decimal(10, 2)
+  materialCost         Decimal?              @db.Decimal(10, 2)
+  labourCost           Decimal?              @db.Decimal(10, 2)
+  crafterCost          Decimal?              @db.Decimal(10, 2)
+  wrappingCost         Decimal?              @db.Decimal(10, 2)
+  packagingCost        Decimal?              @db.Decimal(10, 2)
+  boxingCost           Decimal?              @db.Decimal(10, 2)
+  additionalCost       Decimal?              @db.Decimal(10, 2)
+  status               ProductStatus         @default(DRAFT)
+  inventoryQty         Int                   @default(0)
+  isFeatured           Boolean               @default(false)
+  isNewArrival         Boolean               @default(false)
   materials            String?
   customizationOptions Json?
   tags                 String[]
@@ -226,9 +243,9 @@ model Product {
   categoryId           String?
   collectionId         String?
   brandId              String?
-  category             Category?        @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  collection           Collection?      @relation(fields: [collectionId], references: [id], onDelete: SetNull)
-  brand                Brand?           @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  category             Category?             @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  collection           Collection?           @relation(fields: [collectionId], references: [id], onDelete: SetNull)
+  brand                Brand?                @relation(fields: [brandId], references: [id], onDelete: SetNull)
   variants             ProductVariant[]
   images               ProductImage[]
   bundleItems          BundleItem[]
@@ -236,8 +253,8 @@ model Product {
   reviews              Review[]
   reactionCounts       ProductReactionCount?
   reactionVotes        ProductReactionVote[]
-  createdAt            DateTime         @default(now())
-  updatedAt            DateTime         @updatedAt
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
 
   @@index([status, isFeatured])
   @@index([categoryId])
@@ -262,16 +279,16 @@ model ProductVariant {
 }
 
 model ProductImage {
-  id        String  @id @default(cuid())
-  productId String
-  url       String
-  altText   String  @default("")
-  sortOrder Int     @default(0)
-  isPrimary Boolean @default(false)
-  brightness Int    @default(100)
-  contrast   Int    @default(100)
-  saturation Int    @default(100)
-  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  id         String  @id @default(cuid())
+  productId  String
+  url        String
+  altText    String  @default("")
+  sortOrder  Int     @default(0)
+  isPrimary  Boolean @default(false)
+  brightness Int     @default(100)
+  contrast   Int     @default(100)
+  saturation Int     @default(100)
+  product    Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@index([productId])
 }

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
+import { productVideoSource } from "@/lib/media/video-source";
 
 export type GalleryItem = {
   url: string;
@@ -20,6 +21,7 @@ export function ProductGallery({ images, title }: { images: GalleryItem[]; title
   const isVideo = media.altText.startsWith("[video]");
   const altText = media.altText.replace(/^\[video\]\s?/, "");
   const filter = `brightness(${media.brightness}%) contrast(${media.contrast}%) saturate(${media.saturation}%)`;
+  const videoSource = isVideo ? productVideoSource(media.url) : null;
 
   return (
     <div className={images.length > 1 ? "grid grid-cols-[4.25rem_minmax(0,1fr)] items-start gap-2 sm:grid-cols-[5.25rem_minmax(0,1fr)] sm:gap-3" : "block"}>
@@ -32,7 +34,10 @@ export function ProductGallery({ images, title }: { images: GalleryItem[]; title
         </button>}
       </div>}
       <div className={`relative aspect-[4/5] min-w-0 overflow-hidden rounded-3xl border border-[var(--kp-soft-pink)] bg-[var(--kp-cream)] shadow-sm ${images.length > 1 ? "col-start-2 row-start-1" : ""}`}>
-        {isVideo ? <video src={media.url} controls playsInline preload="metadata" aria-label={altText || `${title} product video`} className="h-full w-full object-contain" /> : <Image src={media.url} alt={altText || title} fill sizes="(max-width: 768px) 80vw, 45vw" unoptimized={media.url.startsWith("http://") || media.url.startsWith("https://")} style={{ filter }} className="object-contain p-2 sm:p-5" priority />}
+        {videoSource?.kind === "embed" ? <iframe src={videoSource.src} title={altText || `${title} product video`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen loading="lazy" referrerPolicy="strict-origin-when-cross-origin" className="h-full w-full border-0" />
+          : videoSource?.kind === "file" ? <video src={videoSource.src} controls playsInline preload="metadata" aria-label={altText || `${title} product video`} className="h-full w-full object-contain" />
+            : isVideo ? <div className="flex h-full items-center justify-center p-6 text-center text-sm text-[var(--kp-text)]/70">This video link is unavailable.</div>
+              : <Image src={media.url} alt={altText || title} fill sizes="(max-width: 768px) 80vw, 45vw" unoptimized={media.url.startsWith("http://") || media.url.startsWith("https://")} style={{ filter }} className="object-contain p-2 sm:p-5" priority />}
       </div>
     </div>
   );

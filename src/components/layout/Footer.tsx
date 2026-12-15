@@ -53,7 +53,7 @@ export function Footer({
   };
 
   return (
-    <footer className="bg-[var(--burgundy)] text-[var(--cream)]">
+    <footer className="store-footer bg-[var(--burgundy)] text-[var(--cream)]">
       <div className="mx-auto max-w-7xl px-6 pt-20 pb-12">
         <div className="grid gap-12 border-b border-[var(--gold)]/25 pb-16 lg:grid-cols-2">
           <div className="max-w-lg">

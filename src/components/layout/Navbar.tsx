@@ -56,7 +56,7 @@ export function Navbar({ links }: { links?: NavLink[] }) {
   return (
     <>
       <header
-        className={`fixed left-0 right-0 top-0 z-40 transition-all duration-300 ${
+        className={`store-header fixed left-0 right-0 top-0 z-40 transition-all duration-300 ${
           hidden && !mobileOpen && !searchOpen ? "-translate-y-full opacity-0" : "translate-y-0 opacity-100"
         }`}
       >

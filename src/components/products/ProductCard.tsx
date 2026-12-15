@@ -39,7 +39,7 @@ export function ProductCard({
   return (
     <Link
       href={`/products/${slug}`}
-      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[1.5rem] border border-[var(--gold)]/35 bg-[var(--kp-cream)] p-3 text-[var(--kp-text)] shadow-[0_8px_30px_rgba(46,16,29,.06)] transition-all duration-300 hover:-translate-y-1 hover:border-[var(--gold)]/70 hover:shadow-[0_18px_40px_rgba(46,16,29,.12)]"
+      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[1.5rem] border border-[var(--gold)]/35 bg-[var(--kp-card)] p-3 text-[var(--kp-text)] shadow-[0_8px_30px_rgba(46,16,29,.06)] transition-all duration-300 hover:-translate-y-1 hover:border-[var(--gold)]/70 hover:shadow-[0_18px_40px_rgba(46,16,29,.12)]"
     >
       <div className="relative aspect-[4/5] w-full shrink-0 overflow-hidden rounded-[1.15rem] border border-[var(--gold)]/15 bg-[var(--kp-soft-pink)]">
         {imageUrl ? (
@@ -84,7 +84,7 @@ export function ProductCard({
         <div className="mt-auto flex min-h-12 items-center justify-between gap-2 border-t border-[var(--gold)]/20 pt-3">
           <span className="min-w-0 text-[13px] font-semibold leading-5 text-[var(--dark-brown)]">
             {displayPrice == null ? (
-              "Price on request"
+              <span className="text-[10px] font-semibold text-[var(--kp-accent)]">Request price on WhatsApp</span>
             ) : (
               <>
                 PKR {displayPrice.toLocaleString("en-PK")}

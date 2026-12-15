@@ -55,7 +55,7 @@ export function DiscoverGrid({ products, content }: { products: DbProductCard[];
             {content.eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[var(--gold)]">{content.eyebrow}</p>}
             {content.title && <h2 className="mt-2 font-display text-4xl font-medium text-[var(--maroon)] sm:text-5xl">{content.title}</h2>}
           </div>}
-          {content?.ctaLabel && content.ctaHref && <MagneticButton href={content.ctaHref} variant="secondary">{content.ctaLabel}</MagneticButton>}
+          {content?.ctaLabel && content.ctaHref && <MagneticButton href={content.ctaHref} variant="secondary" className="kp-discover-cta">{content.ctaLabel}</MagneticButton>}
         </div>
 
         {products.length === 0 ? (

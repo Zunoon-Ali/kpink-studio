@@ -10,6 +10,10 @@ export const loginCodeSchema = z.object({
 });
 
 const costField = z.coerce.number().nonnegative().nullable().optional();
+const optionalPriceField = z.preprocess(
+  (value) => (value === "" || value == null ? null : value),
+  z.coerce.number().nonnegative().nullable().optional()
+);
 
 export const productInputSchema = z.object({
   title: z.string().min(2).max(160),
@@ -17,11 +21,8 @@ export const productInputSchema = z.object({
   sku: z.string().min(2).max(64),
   shortDescription: z.string().max(300).optional(),
   description: z.string().min(10),
-  basePrice: z.preprocess(
-    (value) => (value === "" ? null : value),
-    z.coerce.number().nonnegative().nullable().optional()
-  ),
-  salePrice: z.coerce.number().nonnegative().nullable().optional(),
+  basePrice: optionalPriceField,
+  salePrice: optionalPriceField,
   costPrice: costField,
   materialCost: costField,
   labourCost: costField,
@@ -61,7 +62,13 @@ export const productInputSchema = z.object({
         saturation: z.coerce.number().int().min(0).max(200).default(100),
       })
     )
-    .max(12)
+    .max(4)
+    .superRefine((images, ctx) => {
+      const photoCount = images.filter((image) => !image.altText?.startsWith("[video]")).length;
+      const videoCount = images.length - photoCount;
+      if (photoCount > 3) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "A product can have up to 3 photos." });
+      if (videoCount > 1) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "A product can have one video URL." });
+    })
     .optional(),
   tags: z.array(z.string().max(40)).max(20).default([]),
 });
@@ -120,6 +127,23 @@ export const brandingUpdateSchema = z.object({
   chatbotEnabled: z.boolean().optional(),
   chatbotWelcome: z.string().max(500).optional(),
   goldColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  darkBackgroundColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  darkCreamColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  darkSoftPinkColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  darkTextColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  buttonColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  buttonTextColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  buttonHoverColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  buttonHoverTextColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  cardColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  darkCardColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  navColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  darkNavColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  footerColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  darkFooterColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  baseFontSize: z.coerce.number().int().min(14).max(20).optional(),
+  headingFontWeight: z.coerce.number().int().refine((v) => [400, 500, 600, 700, 800].includes(v)).optional(),
+  bodyFontWeight: z.coerce.number().int().refine((v) => [300, 400, 500, 600, 700].includes(v)).optional(),
   headingFont: z.enum(["Fraunces", "Playfair Display"]).optional(),
   bodyFont: z.enum(["DM Sans", "Plus Jakarta Sans"]).optional(),
   seoTitle: z.string().max(160).nullable().optional(),

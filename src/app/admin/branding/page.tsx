@@ -9,6 +9,10 @@ type BrandingForm = {
   contactEmail: string; contactPhone: string; locationText: string; brandStory: string;
   footerText: string; announcementText: string; announcementLink: string;
   chatbotEnabled: boolean; chatbotWelcome: string;
+  darkBackgroundColor: string; darkCreamColor: string; darkSoftPinkColor: string; darkTextColor: string;
+  buttonColor: string; buttonTextColor: string; buttonHoverColor: string; buttonHoverTextColor: string;
+  cardColor: string; darkCardColor: string; navColor: string; darkNavColor: string; footerColor: string; darkFooterColor: string;
+  baseFontSize: number; headingFontWeight: number; bodyFontWeight: number; headingFont: string; bodyFont: string;
 };
 
 const INITIAL: BrandingForm = {
@@ -18,12 +22,19 @@ const INITIAL: BrandingForm = {
   contactEmail: "hello@kpinkstudio.com", contactPhone: "", locationText: "Karachi, Pakistan",
   brandStory: "", footerText: "", announcementText: "", announcementLink: "",
   chatbotEnabled: true, chatbotWelcome: "",
+  darkBackgroundColor: "#21151D", darkCreamColor: "#2C1D27", darkSoftPinkColor: "#563345", darkTextColor: "#FFF2F5",
+  buttonColor: "#512638", buttonTextColor: "#FFFFFF", buttonHoverColor: "#7A3A59", buttonHoverTextColor: "#FFFFFF",
+  cardColor: "#FBF7EF", darkCardColor: "#30212B", navColor: "#FBF7EF", darkNavColor: "#2C1D27", footerColor: "#512638", darkFooterColor: "#21151D",
+  baseFontSize: 16, headingFontWeight: 600, bodyFontWeight: 400, headingFont: "Fraunces", bodyFont: "DM Sans",
 };
 
 const COLOR_FIELDS: Array<[keyof BrandingForm, string]> = [
   ["primaryColor", "Primary shade"], ["accentColor", "Accent shade"],
   ["softPinkColor", "Soft highlight"], ["backgroundColor", "Page background"],
   ["creamColor", "Section background"], ["textColor", "Text colour"],
+  ["darkBackgroundColor", "Dark page background"], ["darkCreamColor", "Dark sections"], ["darkSoftPinkColor", "Dark borders/highlights"], ["darkTextColor", "Dark mode text"],
+  ["buttonColor", "Button background"], ["buttonTextColor", "Button text"], ["buttonHoverColor", "Button hover background"], ["buttonHoverTextColor", "Button hover text"],
+  ["cardColor", "Card background"], ["darkCardColor", "Dark card background"], ["navColor", "Navigation background"], ["darkNavColor", "Dark navigation background"], ["footerColor", "Footer background"], ["darkFooterColor", "Dark footer background"],
 ];
 
 export default function AdminBrandingPage() {
@@ -113,6 +124,18 @@ export default function AdminBrandingPage() {
           <p className="text-[10px] font-semibold uppercase tracking-[.18em] text-[var(--kp-accent)]">02 · Your palette</p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {COLOR_FIELDS.map(([key, label]) => <label key={key} className="flex items-center gap-3 rounded-xl border border-[var(--kp-soft-pink)] p-3 text-xs font-medium"><input type="color" className="h-10 w-12 cursor-pointer rounded-lg border-0 bg-transparent" value={String(form[key])} onChange={(e) => update(key, e.target.value)} /><span>{label}<small className="mt-1 block font-mono text-[10px] text-[var(--kp-text)]/55">{String(form[key]).toUpperCase()}</small></span></label>)}
+          </div>
+          <p className="mt-6 text-[10px] font-semibold uppercase tracking-[.18em] text-[var(--kp-accent)]">Buttons, cards, navigation &amp; footer</p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {COLOR_FIELDS.slice(6).map(([key, label]) => <label key={key} className="flex items-center gap-3 rounded-xl border border-[var(--kp-soft-pink)] p-3 text-xs font-medium"><input type="color" className="h-10 w-12 cursor-pointer rounded-lg border-0 bg-transparent" value={String(form[key])} onChange={(e) => update(key, e.target.value)} /><span>{label}<small className="mt-1 block font-mono text-[10px] text-[var(--kp-text)]/55">{String(form[key]).toUpperCase()}</small></span></label>)}
+          </div>
+          <p className="mt-6 text-[10px] font-semibold uppercase tracking-[.18em] text-[var(--kp-accent)]">Typography</p>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <label className={labelClass}>Heading font<select className={inputClass} value={form.headingFont} onChange={(e) => update("headingFont", e.target.value)}><option>Fraunces</option><option>Playfair Display</option></select></label>
+            <label className={labelClass}>Body font<select className={inputClass} value={form.bodyFont} onChange={(e) => update("bodyFont", e.target.value)}><option>DM Sans</option><option>Plus Jakarta Sans</option></select></label>
+            <label className={labelClass}>Overall text size<select className={inputClass} value={form.baseFontSize} onChange={(e) => update("baseFontSize", Number(e.target.value))}>{[14, 15, 16, 17, 18, 19, 20].map((size) => <option key={size} value={size}>{size}px</option>)}</select></label>
+            <label className={labelClass}>Heading weight<select className={inputClass} value={form.headingFontWeight} onChange={(e) => update("headingFontWeight", Number(e.target.value))}>{[400, 500, 600, 700, 800].map((weight) => <option key={weight}>{weight}</option>)}</select></label>
+            <label className={labelClass}>Body weight<select className={inputClass} value={form.bodyFontWeight} onChange={(e) => update("bodyFontWeight", Number(e.target.value))}>{[300, 400, 500, 600, 700].map((weight) => <option key={weight}>{weight}</option>)}</select></label>
           </div>
         </section>
 

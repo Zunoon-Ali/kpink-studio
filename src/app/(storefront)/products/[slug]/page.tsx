@@ -11,6 +11,7 @@ import { ProductEngagement } from "@/components/products/ProductEngagement";
 import { RelatedProductsCarousel } from "@/components/products/RelatedProductsCarousel";
 import { prisma } from "@/lib/db/prisma";
 import type { Prisma } from "@prisma/client";
+import { brandingService } from "@/services/branding.service";
 
 export const instant = false;
 
@@ -62,9 +63,13 @@ async function ProductDetailContent({
   const { slug } = await params;
   const product = await productService.getBySlug(slug);
   if (!product || ["DRAFT", "ARCHIVED"].includes(product.status)) notFound();
+  const settings = await brandingService.getSettings();
 
   const rawPrice = product.salePrice ?? product.basePrice;
   const displayPrice = rawPrice == null ? null : Number(rawPrice);
+  const whatsappPhone = (settings.contactPhone || "923333183167").replace(/\D/g, "").replace(/^0/, "92");
+  const quoteMessage = encodeURIComponent(`Assalam-o-Alaikum KPink Studio, please share the price for ${product.title}: ${absoluteSiteUrl(`/products/${product.slug}`)}`);
+  const quoteUrl = `https://wa.me/${whatsappPhone}?text=${quoteMessage}`;
   const purchasable =
     (product.status === "PUBLISHED" || product.status === "MADE_TO_ORDER") &&
     displayPrice != null;
@@ -112,9 +117,8 @@ async function ProductDetailContent({
           <h1 className="mt-2 font-serif-display text-3xl font-semibold sm:text-4xl">
             {product.title}
           </h1>
-          <p className="mt-3 text-2xl font-semibold text-[var(--kp-text)]">
-            {displayPrice == null ? "Price on request" : `PKR ${displayPrice.toLocaleString()}`}
-          </p>
+          {displayPrice == null ? <a href={quoteUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex rounded-full border border-[var(--kp-accent)] px-4 py-2 text-sm font-semibold text-[var(--kp-accent)] transition-colors hover:bg-[var(--kp-accent)] hover:text-white">Request price on WhatsApp ↗</a>
+            : <p className="mt-3 text-2xl font-semibold text-[var(--kp-text)]">PKR {displayPrice.toLocaleString()}</p>}
           <p className="mt-4 leading-relaxed text-[var(--kp-text)]/80">
             {product.description}
           </p>
@@ -124,7 +128,7 @@ async function ProductDetailContent({
             </p>
           )}
 
-          <AddToCartForm
+          {displayPrice !== null && <AddToCartForm
             productId={product.id}
             slug={product.slug}
             title={product.title}
@@ -136,7 +140,7 @@ async function ProductDetailContent({
               name: v.name,
               priceDelta: Number(v.priceDelta),
             }))}
-          />
+          />}
           <ProductEngagement productId={product.id} slug={product.slug} reviews={product.reviews} />
         </div>
       </div>
