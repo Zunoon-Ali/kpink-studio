@@ -677,18 +677,33 @@ html.dark .store-header .brand-name small { color: #ead8e2 !important; }
 html { font-size: var(--kp-base-font-size, 16px); }
 body { font-weight: var(--kp-body-weight, 400); }
 .font-display, .font-serif-display, .brand-name, .footer-brand-name { font-weight: var(--kp-heading-weight, 600); }
-.store-header { background: var(--kp-nav, var(--kp-cream)); }
+.store-header { background: transparent !important; }
 .store-header > div[class*="bg-[var(--cream)]"] { background-color: var(--kp-nav) !important; }
 .store-header .store-nav a, .store-header .mobile-nav a { color: var(--kp-text); }
 .store-footer { background: var(--kp-footer, var(--burgundy)) !important; }
 .store-footer .footer-brand-name, .store-footer .footer-label { color: var(--kp-dark-text, var(--gold-light)); }
 body [class*="bg-[var(--kp-accent)]"] { background-color: var(--kp-button) !important; color: var(--kp-button-text) !important; }
 body [class*="bg-[var(--kp-accent)]"]:hover { background-color: var(--kp-button-hover) !important; color: var(--kp-button-hover-text) !important; }
-html.dark .store-header { background: var(--kp-nav); }
+html.dark .store-header { background: transparent !important; }
 html.dark .store-header .brand-name { color: var(--kp-text) !important; }
 html.dark .store-header .brand-name small { color: var(--kp-text) !important; opacity: .8; }
 html.dark .store-footer { background: var(--kp-footer) !important; color: var(--kp-text); }
-html.dark .kp-discover-cta { color: var(--kp-text) !important; }
+html.dark .kp-discover-cta {
+  background: rgba(255, 255, 255, .1) !important;
+  border-color: #f0dda9 !important;
+  color: #fff7fb !important;
+  -webkit-text-fill-color: #fff7fb !important;
+}
+html.dark .kp-discover-cta > span,
+html.dark .kp-discover-cta > svg { color: #fff7fb !important; -webkit-text-fill-color: #fff7fb !important; }
+html.dark .kp-discover-cta:hover {
+  background: #f0dda9 !important;
+  border-color: #f0dda9 !important;
+  color: #321b2b !important;
+  -webkit-text-fill-color: #321b2b !important;
+}
+html.dark .kp-discover-cta:hover > span,
+html.dark .kp-discover-cta:hover > svg { color: #321b2b !important; -webkit-text-fill-color: #321b2b !important; }
 
 /* Keep the CMS workspace independent from storefront colour customizations. */
 .admin-shell {
@@ -827,3 +842,6 @@ html.dark .auth-card .auth-error {
   background: #3a202b !important;
   color: #ffe3eb !important;
 }
+/* The header pill floats over the hero; only its own surface gets a backdrop. */
+.store-header { background: transparent !important; }
+html.dark .store-header { background: transparent !important; }
