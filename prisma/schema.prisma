@@ -602,3 +602,15 @@ model AuditLog {
 
   @@index([entity, createdAt])
 }
+
+model VisitorEvent {
+  id          String   @id @default(cuid())
+  visitorHash String
+  path        String
+  visitDay    String   @db.VarChar(10)
+  createdAt   DateTime @default(now())
+
+  @@unique([visitDay, visitorHash, path])
+  @@index([createdAt])
+  @@index([path, createdAt])
+}

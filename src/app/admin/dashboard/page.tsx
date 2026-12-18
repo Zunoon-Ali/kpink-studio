@@ -63,6 +63,56 @@ export default async function AdminDashboardPage() {
     },
   ];
 
+  const now = new Date();
+  const todayPKT = new Date(now.getTime() + 5 * 60 * 60 * 1000);
+  const todayKey = todayPKT.toISOString().slice(0, 10);
+  const todayUtc = new Date(Date.UTC(todayPKT.getUTCFullYear(), todayPKT.getUTCMonth(), todayPKT.getUTCDate()));
+  const weekStart = new Date(todayUtc.getTime() - 6 * 24 * 60 * 60 * 1000);
+  const weekStartKey = weekStart.toISOString().slice(0, 10);
+  await prisma.visitorEvent.deleteMany({ where: { createdAt: { lt: new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000) } } }).catch(() => undefined);
+  const [visitorSummary, visitorDaily, popularPages, recentVisits] = await Promise.all([
+    prisma.$queryRaw<Array<{ visitors: number; pageviews: number }>>`
+      SELECT COUNT(DISTINCT "visitorHash")::int AS visitors, COUNT(*)::int AS pageviews
+      FROM "public"."VisitorEvent" WHERE "visitDay" = ${todayKey}
+    `.catch(() => []),
+    prisma.$queryRaw<Array<{ day: Date; visitors: number; pageviews: number }>>`
+      SELECT "visitDay"::date AS day,
+             COUNT(DISTINCT "visitorHash")::int AS visitors,
+             COUNT(*)::int AS pageviews
+      FROM "public"."VisitorEvent" WHERE "visitDay" >= ${weekStartKey}
+      GROUP BY "visitDay" ORDER BY "visitDay"
+    `.catch(() => []),
+    prisma.$queryRaw<Array<{ path: string; visitors: number; pageviews: number }>>`
+      SELECT "path", COUNT(DISTINCT "visitorHash")::int AS visitors, COUNT(*)::int AS pageviews
+      FROM "public"."VisitorEvent" WHERE "visitDay" >= ${weekStartKey}
+      GROUP BY "path" ORDER BY visitors DESC, pageviews DESC LIMIT 6
+    `.catch(() => []),
+    prisma.$queryRaw<Array<{ path: string; createdAt: Date }>>`
+      SELECT "path", "createdAt" FROM "public"."VisitorEvent"
+      ORDER BY "createdAt" DESC LIMIT 8
+    `.catch(() => []),
+  ]);
+  const anonymousVisitors = await prisma.$queryRaw<Array<{ visitor: string; pages: number; lastPage: string; lastSeen: Date }>>`
+    SELECT LEFT("visitorHash", 10) AS visitor,
+           COUNT(*)::int AS pages,
+           (ARRAY_AGG("path" ORDER BY "createdAt" DESC))[1] AS "lastPage",
+           MAX("createdAt") AS "lastSeen"
+    FROM "public"."VisitorEvent"
+    WHERE "createdAt" >= ${new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)}
+    GROUP BY "visitorHash"
+    ORDER BY "lastSeen" DESC
+    LIMIT 8
+  `.catch(() => []);
+  const todayVisitors = visitorSummary[0]?.visitors ?? 0;
+  const todayPageviews = visitorSummary[0]?.pageviews ?? 0;
+  const dailyByDate = new Map(visitorDaily.map((row) => [new Date(row.day).toISOString().slice(0, 10), row]));
+  const visitorDays = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(weekStart.getTime() + index * 24 * 60 * 60 * 1000);
+    const key = date.toISOString().slice(0, 10);
+    return { key, label: date.toLocaleDateString("en-PK", { weekday: "short", day: "numeric", timeZone: "UTC" }), ...(dailyByDate.get(key) ?? { visitors: 0, pageviews: 0 }) };
+  });
+  const maxDailyVisitors = Math.max(1, ...visitorDays.map((day) => day.visitors));
+
   return (
     <div className="mx-auto max-w-6xl">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -105,6 +155,41 @@ export default async function AdminDashboardPage() {
           );
         })}
       </div>
+
+      <section className="mt-8 rounded-3xl border border-[var(--gold)]/30 bg-white/90 p-5 shadow-sm sm:p-6" aria-labelledby="visitor-analytics-heading">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-[var(--gold)]">Store traffic · past 7 days</p>
+            <h2 id="visitor-analytics-heading" className="mt-1 font-display text-xl font-semibold text-[var(--maroon)]">Visitors &amp; page views</h2>
+          </div>
+          <Link href="/admin/orders" className="text-xs font-semibold text-[var(--maroon)] underline">Customer contacts from orders →</Link>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-2xl bg-[var(--cream)]/75 p-4"><span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--dark-brown)]/65">Approx. unique visitors today</span><p className="mt-1 font-display text-3xl font-semibold text-[var(--maroon)]">{todayVisitors}</p></div>
+          <div className="rounded-2xl bg-[var(--cream)]/75 p-4"><span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--dark-brown)]/65">Unique page visits today</span><p className="mt-1 font-display text-3xl font-semibold text-[var(--maroon)]">{todayPageviews}</p></div>
+        </div>
+        <div className="mt-5 grid gap-6 lg:grid-cols-2">
+          <div>
+            <h3 className="text-xs font-semibold text-[var(--dark-brown)]">Daily visitors</h3>
+            <div className="mt-3 grid grid-cols-7 items-end gap-2" aria-label="Visitors per day over the last seven days">
+              {visitorDays.map((day) => <div key={day.key} className="flex min-w-0 flex-col items-center gap-1.5"><span className="text-[10px] font-semibold text-[var(--dark-brown)]">{day.visitors}</span><div className="flex h-20 w-full items-end rounded-md bg-[var(--cream)]"><div className="w-full rounded-md bg-[var(--kp-accent)]" style={{ height: `${Math.max(day.visitors ? 12 : 0, (day.visitors / maxDailyVisitors) * 100)}%` }} /></div><span className="text-[9px] text-[var(--dark-brown)]/65">{day.label}</span></div>)}
+            </div>
+          </div>
+          <div>
+            <h3 className="text-xs font-semibold text-[var(--dark-brown)]">Most visited pages</h3>
+            {popularPages.length ? <ul className="mt-2 divide-y divide-[var(--gold)]/15">{popularPages.map((page) => <li key={page.path} className="flex items-center justify-between gap-3 py-2 text-xs"><span className="min-w-0 truncate font-mono text-[var(--dark-brown)]">{page.path}</span><span className="shrink-0 text-[var(--dark-brown)]/70">{page.visitors} visitors · {page.pageviews} views</span></li>)}</ul> : <p className="mt-2 text-xs text-[var(--dark-brown)]/65">No visits recorded yet.</p>}
+          </div>
+        </div>
+        <div className="mt-5 border-t border-[var(--gold)]/20 pt-4">
+          <h3 className="text-xs font-semibold text-[var(--dark-brown)]">Recent anonymous visitors</h3>
+          {anonymousVisitors.length ? <ul className="mt-2 grid gap-2 sm:grid-cols-2">{anonymousVisitors.map((visitor) => <li key={visitor.visitor} className="flex min-w-0 items-center justify-between gap-2 rounded-lg bg-[var(--cream)]/65 px-3 py-2 text-[11px]"><span className="min-w-0"><strong className="font-mono text-[var(--maroon)]">Visitor {visitor.visitor}</strong><span className="ml-2 text-[var(--dark-brown)]/65">{visitor.pages} page visits · last: <span className="font-mono">{visitor.lastPage}</span></span></span><time className="shrink-0 text-[var(--dark-brown)]/60">{visitor.lastSeen.toLocaleString("en-PK", { timeZone: "Asia/Karachi", dateStyle: "short", timeStyle: "short" })}</time></li>)}</ul> : <p className="mt-2 text-xs text-[var(--dark-brown)]/65">Anonymous visitor IDs will appear here.</p>}
+        </div>
+        <div className="mt-5 border-t border-[var(--gold)]/20 pt-4">
+          <h3 className="text-xs font-semibold text-[var(--dark-brown)]">Recent page visits</h3>
+          {recentVisits.length ? <ul className="mt-2 grid gap-2 sm:grid-cols-2">{recentVisits.map((visit, index) => <li key={`${visit.path}-${visit.createdAt.toISOString()}-${index}`} className="flex min-w-0 items-center justify-between gap-2 rounded-lg bg-[var(--cream)]/65 px-3 py-2 text-[11px]"><span className="truncate font-mono text-[var(--dark-brown)]">{visit.path}</span><time className="shrink-0 text-[var(--dark-brown)]/60">{visit.createdAt.toLocaleString("en-PK", { timeZone: "Asia/Karachi", dateStyle: "short", timeStyle: "short" })}</time></li>)}</ul> : <p className="mt-2 text-xs text-[var(--dark-brown)]/65">Your storefront visits will appear here.</p>}
+        </div>
+        <p className="mt-4 rounded-xl border border-[var(--gold)]/20 bg-[var(--cream)]/50 p-3 text-[10px] leading-5 text-[var(--dark-brown)]/70">Visitor counts are approximate: people sharing the same network and browser may count as one. A page is counted once per visitor per day. Raw IPs and page query strings are not saved; records older than 30 days are removed. Email and phone appear only when customers provide them with an order or contact request.</p>
+      </section>
 
       <section aria-label="Studio notifications" className="mt-7 grid gap-3 sm:grid-cols-3">
         <Link href="/admin/orders" className="rounded-2xl border border-[var(--gold)]/35 bg-white/90 p-4 text-sm hover:border-[var(--gold)]">

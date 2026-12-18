@@ -37,6 +37,12 @@ export default function PrivacyPolicyPage() {
         </p>
       </section>
       <section>
+        <h2>Store Visit Statistics</h2>
+        <p>
+          We count visits to public pages to understand whether people are finding the shop and which pages are useful. For this count, the server creates a protected pseudonymous identifier from network and browser signals; raw IP addresses and page query strings are not stored in the visitor analytics table. These analytics records are automatically removed after 30 days. We do not use a visitor's IP address to discover their email address or phone number. Contact details are available to us only when you provide them, for example with an order or contact request.
+        </p>
+      </section>
+      <section>
         <h2>Data Security</h2>
         <p>
           We take reasonable steps to protect your information. Payment is handled

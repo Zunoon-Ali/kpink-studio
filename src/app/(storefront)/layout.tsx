@@ -12,12 +12,14 @@ import { getNavItems, getSocialLinks, getActivePopup } from "@/lib/cms";
 import type { PopupCampaign } from "@prisma/client";
 import { io } from "next/cache";
 import { brandingService } from "@/services/branding.service";
+import { VisitorTracker } from "@/components/analytics/VisitorTracker";
 
 function StaticChrome({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-[var(--cream)] text-[var(--dark-brown)]">
       <PageLoader />
       <CustomCursor />
+      <VisitorTracker />
       <Navbar links={[]} />
       <StoreStructuredData brandName="KPink Studio" description="Handmade pipe-cleaner bouquets, gajra, crochet keepsakes and thoughtful gifts, crafted in Karachi, Pakistan." logoUrl={null} />
       <main className="storefront-main min-w-0 flex-1 pt-20">{children}</main>
@@ -51,6 +53,7 @@ async function DynamicChrome({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen flex-col bg-[var(--cream)] text-[var(--dark-brown)]">
       <PageLoader />
       <CustomCursor />
+      <VisitorTracker />
       <Navbar links={navLinks} />
       <StoreStructuredData brandName={settings.brandName} description={settings.seoDescription || settings.brandStory} logoUrl={settings.logoUrl} />
       <main className="storefront-main min-w-0 flex-1 pt-20">{children}</main>
